@@ -103,6 +103,7 @@ public partial class App : Application
 #endif
             window.Show();
             StartupTrace.Mark("window shown");
+            Core.Archives.ArchiveWriter.WarmCapabilities();
         }
         catch (Exception failure)
         {

@@ -126,7 +126,7 @@ public static class ArchiveCreationFormats
         _ => "RAR",
     };
 
-    /// <summary>Whether this format can be written now: RAR once its tool is found, TAR.XZ while Windows' tar.exe is there, the rest always.</summary>
+    /// <summary>Whether this format can be written now: RAR once its tool is found, TAR.XZ when the system tar can actually encode XZ, the rest always.</summary>
     public static bool IsAvailable(this ArchiveCreationFormat format) => ArchiveWriter.CanCreate(format);
 
     /// <summary>

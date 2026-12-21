@@ -43,7 +43,8 @@ Archives are read with [SharpCompress](https://github.com/adamhathcock/sharpcomp
 the system libarchive, which Windows doesn't offer. Windows' own `tar.exe` is used for one
 thing only — compressing a finished tarball to XZ, in its "raw" mode, because nothing
 in-process writes XZ — since it crashes on file names outside the ANSI code page. TAR.XZ is
-hidden from Compress on a system without `tar.exe`. Entries that would land outside their
+hidden from Compress if a cached, bounded round-trip probe shows that the system
+`tar.exe` is missing or cannot encode raw XZ (including older Windows Server builds). Entries that would land outside their
 folder (`..`, drive letters, alternate data streams, device names) are refused.
 
 RAR archives open out of the box; *creating* one needs RARLAB's `Rar.exe`. FileFluss uses an

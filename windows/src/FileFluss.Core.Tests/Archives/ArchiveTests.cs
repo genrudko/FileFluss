@@ -375,6 +375,42 @@ public sealed class ArchiveTests : IDisposable
 
     // MARK: - Writing
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task XzAvailabilityRequiresActualRawCompression(bool supported)
+    {
+        var executable = Path.Combine(_root,"tar.exe");
+        File.WriteAllText(executable,"probe seam, not executed");
+        string? work = null;
+        bool available = await ArchiveWriter.ProbeTarXzAsync(executable,(exe,args,dir,ct) =>
+        {
+            Assert.Equal(executable,exe);
+            Assert.Contains("-J",args);
+            Assert.Equal("FileFluss XZ capability probe",File.ReadAllText(Path.Combine(dir,"data.tar")));
+            work = dir;
+            if (!supported) throw ArchiveException.ToolFailed("tar",1,"Unsupported compression option --xz");
+            File.WriteAllBytes(Path.Combine(dir,"data.tar.xz"),Convert.FromBase64String("/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAcRmlsZUZsdXNzIFhaIGNhcGFiaWxpdHkgcHJvYmUAAAAAQisT9tSJFTIAATUdRBux4R+2830BAAAAAARZWg=="));
+            return Task.CompletedTask;
+        });
+        Assert.Equal(supported,available);
+        Assert.NotNull(work);
+        Assert.False(Directory.Exists(work));
+    }
+
+    [Fact]
+    public async Task XzAvailabilityRejectsFakeSuccessAndMissingTool()
+    {
+        var executable = Path.Combine(_root,"tar.exe");
+        Assert.False(await ArchiveWriter.ProbeTarXzAsync(executable,(_,_,_,_) => throw new InvalidOperationException()));
+        File.WriteAllText(executable,"probe seam");
+        Assert.False(await ArchiveWriter.ProbeTarXzAsync(executable,(_,_,dir,_) =>
+        {
+            File.WriteAllText(Path.Combine(dir,"data.tar.xz"),"not an XZ stream");
+            return Task.CompletedTask;
+        }));
+    }
+
     public static TheoryData<ArchiveCreationFormat> WritableFormats()
     {
         var data = new TheoryData<ArchiveCreationFormat> { ArchiveCreationFormat.Zip, ArchiveCreationFormat.SevenZip, ArchiveCreationFormat.TarGzip, ArchiveCreationFormat.TarBzip2 };

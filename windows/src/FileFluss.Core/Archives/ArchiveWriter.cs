@@ -8,6 +8,7 @@ using FileFluss.Core.Diagnostics;
 using FileFluss.Core.Providers;
 using SharpCompress.Common;
 using SharpCompress.Compressors.BZip2;
+using SharpCompress.Compressors.Xz;
 using SharpCompress.Writers.SevenZip;
 using CompressionMode = SharpCompress.Compressors.CompressionMode;
 
@@ -33,10 +34,49 @@ public static class ArchiveWriter
     /// <summary>Windows' own bsdtar, used only to XZ-compress a finished tarball.</summary>
     public static string SystemTar => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "tar.exe");
 
+    // Older Windows bsdtar builds exist but cannot encode XZ. Probe the actual
+    // raw encoding path once; prewarm off the dispatcher during app startup.
+    private static readonly Lazy<Task<bool>> TarXzSupport = new(() => Task.Run(() =>
+        ProbeTarXzAsync(SystemTar, (exe,args,dir,ct) => RunToolAsync(exe,args,dir,null,ct))));
+
+    public static void WarmCapabilities() => _ = TarXzSupport.Value;
+
+    internal static async Task<bool> ProbeTarXzAsync(string executable,
+        Func<string,IReadOnlyList<string>,string,CancellationToken,Task> run)
+    {
+        if (!File.Exists(executable)) return false;
+        DirectoryInfo? work = null;
+        try
+        {
+            work = Directory.CreateTempSubdirectory("ff-xz-probe-");
+            byte[] expected = "FileFluss XZ capability probe"u8.ToArray();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+            await File.WriteAllBytesAsync(Path.Combine(work.FullName,"data.tar"),expected,timeout.Token).ConfigureAwait(false);
+            await run(executable,["-c","--format","raw","-J","-f","data.tar.xz","data.tar"],work.FullName,timeout.Token).ConfigureAwait(false);
+            using var file = File.OpenRead(Path.Combine(work.FullName,"data.tar.xz"));
+            using var decoded = new XZStream(file);
+            byte[] actual = new byte[expected.Length];
+            decoded.ReadExactly(actual);
+            return actual.AsSpan().SequenceEqual(expected) && decoded.ReadByte() == -1;
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            // A missing feature, malformed output, denied temp access or timeout
+            // is not a usable encoder. Do not expose a broken menu action.
+            SupportLogger.Shared.Log("tar XZ capability unavailable: " + e.Message,"archive");
+            return false;
+        }
+        finally
+        {
+            try { work?.Delete(recursive:true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
     /// <summary>Whether <paramref name="format"/> can be written on this system right now.</summary>
     public static bool CanCreate(ArchiveCreationFormat format) => format switch
     {
-        ArchiveCreationFormat.TarXz => File.Exists(SystemTar),
+        ArchiveCreationFormat.TarXz => TarXzSupport.Value.GetAwaiter().GetResult(),
         ArchiveCreationFormat.Rar => RarTool.Find() is not null,
         _ => true,
     };
@@ -317,9 +357,9 @@ public static class ArchiveWriter
 
     private static async Task WriteTarXzAsync(string directory, IReadOnlyList<string> names, string partial, Action<string>? onFileAdded, ByteProgress? onBytes, CancellationToken cancellationToken)
     {
-        if (!File.Exists(SystemTar))
+        if (!CanCreate(ArchiveCreationFormat.TarXz))
         {
-            throw ArchiveException.ToolMissing("tar");
+            throw ArchiveException.ToolMissing("tar (XZ)");
         }
 
         // The working folder sits beside the result, so the final move is a rename.
