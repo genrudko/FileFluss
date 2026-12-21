@@ -77,6 +77,20 @@ try {
         if (-not (Find-Named $main $name)) { throw "Russian control missing: $name" }
     }
     $mainHwnd = [IntPtr]$main.Current.NativeWindowHandle
+    # Storage details arrive asynchronously; validate the real WPF progress
+    # control and localized caption, not only a view-model calculation.
+    $capacityCondition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'SidebarCapacityBar')
+    $deadline = (Get-Date).AddSeconds(30)
+    $capacity = $null
+    do {
+        $capacity = $main.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $capacityCondition)
+        if ($capacity -and -not $capacity.Current.IsOffscreen -and $capacity.Current.Name -and $capacity.Current.BoundingRectangle.Width -gt 20) { break }
+        Start-Sleep -Milliseconds 300
+    } while ((Get-Date) -lt $deadline)
+    if (-not $capacity -or $capacity.Current.IsOffscreen -or -not $capacity.Current.Name -or $capacity.Current.BoundingRectangle.Width -le 20) { throw 'No visible sidebar storage capacity bar with a caption.' }
+    $range = $capacity.GetCurrentPattern([System.Windows.Automation.RangeValuePattern]::Pattern).Current
+    if ($range.Minimum -ne 0 -or $range.Maximum -ne 1 -or $range.Value -lt 0 -or $range.Value -gt 1) { throw 'Invalid sidebar capacity range.' }
+    Write-Host ('PASS: sidebar capacity bar: ' + $capacity.Current.Name + '; used=' + $range.Value)
     Save-Window $main 'main-ru.png'
     Write-Host 'PASS: unpacked application displays Russian main controls.'
     $add = Find-Named $main 'Добавить облачный аккаунт…'
@@ -127,7 +141,7 @@ try {
     if ($process.ExitCode -ne 0) { throw "Unexpected exit code $($process.ExitCode)" }
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $_ | Out-String | Set-Content (Join-Path $Evidence 'smoke-error.txt')
     Write-Host "SMOKE FAILED: $($_.Exception.Message)"

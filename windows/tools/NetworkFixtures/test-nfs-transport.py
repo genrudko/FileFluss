@@ -163,6 +163,8 @@ class Fixture:
             return (u32(0, 2, 0o755, 2, 65534, 65534)
                     + u64(4096, 4096) + u32(0, 0) + u64(1, 1)
                     + u32(1700000000, 0, 1700000000, 0, 1700000000, 0))
+        if name == "nfs" and proc == 18:  # FSSTAT
+            return u32(0,0) + u64(128 << 20,32 << 20,24 << 20,1000,800,700) + u32(0)
         if name == "nfs" and proc == 4:  # ACCESS
             return u32(0, 0, 0x3f)
         raise RuntimeError(f"Unexpected RPC: {name} procedure {proc}")
@@ -262,20 +264,51 @@ def soft_timeout_regression(lib):
             lib.nfs_destroy_context(ctx)
         fixture.close()
 
+def capacity_shim_regression(shim_path, fixture):
+    """Check actual packaged ABI returns server total and caller-available space."""
+    shim = ctypes.CDLL(str(Path(shim_path).resolve()))
+    ctx = ctypes.c_void_p
+    shim.ff_nfs_connect_ex.argtypes = [ctypes.c_char_p,ctypes.c_char_p,ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.POINTER(ctx),ctypes.c_void_p,ctypes.c_uint32]
+    shim.ff_nfs_connect_ex.restype = ctypes.c_int
+    shim.ff_nfs_disconnect.argtypes = [ctx]
+    shim.ff_nfs_disconnect.restype = None
+    shim.ff_nfs_capacity.argtypes = [ctx,ctypes.c_char_p,ctypes.POINTER(ctypes.c_uint64),ctypes.POINTER(ctypes.c_uint64)]
+    shim.ff_nfs_capacity.restype = ctypes.c_int
+    shim.ff_nfs_space.argtypes = [ctx,ctypes.c_char_p,ctypes.POINTER(ctypes.c_uint64)]
+    shim.ff_nfs_space.restype = ctypes.c_int
+    handle = ctx()
+    try:
+        error = ctypes.create_string_buffer(2048)
+        rc = shim.ff_nfs_connect_ex(b"127.0.0.1",b"/fixture",3,65534,65534,ctypes.byref(handle),error,len(error))
+        assert rc == 0 and handle.value, (rc,error.value,fixture.errors)
+        available,total=ctypes.c_uint64(),ctypes.c_uint64()
+        rc=shim.ff_nfs_capacity(handle,b"/",ctypes.byref(available),ctypes.byref(total))
+        assert rc == 0 and available.value == 24 << 20 and total.value == 128 << 20, (rc,available.value,total.value)
+        rc=shim.ff_nfs_space(handle,b"/",ctypes.byref(available))
+        assert rc == 0 and available.value == 24 << 20, (rc,available.value)
+        assert not fixture.errors, fixture.errors
+        print("PASS native capacity ABI", available.value,total.value,flush=True)
+    finally:
+        if handle.value:
+            shim.ff_nfs_disconnect(handle)
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--library", required=True)
     parser.add_argument("--auto", action="store_true", help="Also test loopback portmapper on TCP/111")
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--soft-timeout-regression", action="store_true")
+    parser.add_argument("--capacity-shim")
     args = parser.parse_args()
     lib, dll_dir = load_lib(args.library)
     try:
         if args.soft_timeout_regression:
             soft_timeout_regression(lib)
-        for auto in ([False, True] if args.auto else [False]):
+        for auto in ([False, True] if args.auto or args.capacity_shim else [False]):
             fixture = Fixture(auto)
             try:
+                if auto and args.capacity_shim:
+                    capacity_shim_regression(args.capacity_shim, fixture)
                 for _ in range(args.repeat):
                     test(lib, fixture, auto)
             finally:

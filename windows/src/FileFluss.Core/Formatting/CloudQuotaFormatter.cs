@@ -10,6 +10,15 @@ namespace FileFluss.Core.Formatting;
 /// </summary>
 public static class CloudQuotaFormatter
 {
+    /// <summary>Compact sidebar caption: free of total, or known used bytes without a limit.</summary>
+    public static string CapacitySummary(CloudStorageQuota? quota)
+    {
+        if (quota is not { UsedBytes: >= 0 }) return string.Empty;
+        return quota.FreeBytes is { } free && quota.TotalBytes is { } total
+            ? FileFluss.Core.Storage.LocalVolumeFormatter.Summary(free, total)
+            : Localization.L("{0} used", ByteFormatter.Format(quota.UsedBytes));
+    }
+
     public static string Summary(CloudStorageQuota quota, string accountDisplayName)
     {
         var used = ByteFormatter.Format(Math.Max(0L, quota.UsedBytes));

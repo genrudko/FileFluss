@@ -17,6 +17,7 @@ internal interface IShareSession : IDisposable
     void Remove(string path, bool directory);
     void Rename(string path, string destination, bool replace);
     long? FreeSpace(string path);
+    CloudStorageQuota? Quota(string path);
 }
 
 internal static class SharePaths
@@ -325,6 +326,9 @@ internal abstract class NetworkShareProvider<T> : CloudProvider where T : class
             return true;
         }, cancellationToken);
     }
+
+    public override Task<CloudStorageQuota?> StorageQuotaAsync(CancellationToken cancellationToken = default)
+        => Run(s => s.Quota("/"), cancellationToken);
 
     public override Task<long?> AvailableSpaceAsync(string path, CancellationToken cancellationToken = default)
     {

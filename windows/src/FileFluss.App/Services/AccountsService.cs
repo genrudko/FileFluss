@@ -22,6 +22,7 @@ public sealed class AccountsService : Observable
     private readonly ProviderHub _hub;
     private readonly ICredentialStore _credentials;
     private readonly Dictionary<Guid, CloudStorageQuota> _quotaCache = [];
+    private readonly Dictionary<Guid, DateTimeOffset> _quotaAttemptedAt = [];
     private readonly HashSet<Guid> _staleQuotas = [];
     private readonly Dictionary<Guid, Task<CloudStorageQuota?>> _quotaRequests = [];
 
@@ -322,6 +323,7 @@ public sealed class AccountsService : Observable
             _hub.Remove(id);
             _needingSignIn.Remove(id);
             _quotaCache.Remove(id);
+            _quotaAttemptedAt.Remove(id);
             _staleQuotas.Remove(id);
 
             // Find again: the list may have been replaced entry by entry while disconnecting.
@@ -565,9 +567,10 @@ public sealed class AccountsService : Observable
     /// </summary>
     public Task<CloudStorageQuota?> QuotaAsync(Guid id)
     {
-        if (!_staleQuotas.Contains(id) && _quotaCache.TryGetValue(id, out var cached) && DateTimeOffset.Now - cached.FetchedAt < QuotaTtl)
+        if (!_staleQuotas.Contains(id) && _quotaAttemptedAt.TryGetValue(id, out var attempted)
+            && DateTimeOffset.Now - attempted < QuotaTtl)
         {
-            return Task.FromResult<CloudStorageQuota?>(cached);
+            return Task.FromResult<CloudStorageQuota?>(_quotaCache.GetValueOrDefault(id));
         }
 
         if (_quotaRequests.TryGetValue(id, out var running))
@@ -586,13 +589,15 @@ public sealed class AccountsService : Observable
 
     private async Task<CloudStorageQuota?> FetchQuotaAsync(Guid id)
     {
+        _staleQuotas.Remove(id);
         try
         {
             // Started on the thread pool: a provider's synchronous first steps must not hold up the UI.
             if (_hub.Get(id) is { } provider && await Task.Run(() => provider.StorageQuotaAsync()) is { } fresh)
             {
+                if (Find(id) is null) return null;
                 _quotaCache[id] = fresh;
-                _staleQuotas.Remove(id);
+                _quotaAttemptedAt[id] = DateTimeOffset.Now;
                 QuotaChanged?.Invoke(this, id);
                 return fresh;
             }
@@ -604,6 +609,7 @@ public sealed class AccountsService : Observable
         finally
         {
             _quotaRequests.Remove(id);
+            if (Find(id) is not null) _quotaAttemptedAt[id] = DateTimeOffset.Now;
         }
 
         return _quotaCache.GetValueOrDefault(id);

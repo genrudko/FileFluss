@@ -89,6 +89,19 @@ public partial class MainWindow : Window, IShell
             ApplyActivePanel();
             View(PanelSide.Left).FocusList();
         };
+        var storageTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
+        storageTimer.Tick += (_, _) =>
+        {
+            if (!IsVisible || WindowState == WindowState.Minimized) return;
+            foreach (var sidebar in new[] { vm.LeftSidebar, vm.RightSidebar })
+            {
+                if (sidebar.IsCompact) continue;
+                if (sidebar.IsSectionExpanded("drives")) _ = sidebar.RefreshDriveCapacitiesAsync();
+                if (sidebar.IsSectionExpanded("cloud")) sidebar.RefreshQuotas();
+            }
+        };
+        Loaded += (_, _) => storageTimer.Start();
+        Closed += (_, _) => storageTimer.Stop();
         Closing += OnClosing;
         SourceInitialized += (_, _) => DeviceNotifications.Register(this, () =>
         {

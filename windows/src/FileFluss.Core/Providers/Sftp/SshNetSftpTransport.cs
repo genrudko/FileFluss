@@ -3,6 +3,7 @@
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Text;
+using FileFluss.Core.Models;
 using Renci.SshNet;
 using Renci.SshNet.Common;
 using Renci.SshNet.Sftp;
@@ -189,6 +190,13 @@ internal sealed class SshNetSftpTransport : ISftpTransport
         // GetAttributes resolves the path with realpath first, which follows the link.
         var attributes = await _client.GetAttributesAsync(path, cancellationToken).ConfigureAwait(false);
         return ToEntry(NameOf(path), attributes);
+    }
+
+    public async Task<CloudStorageQuota?> QuotaAsync(string path, CancellationToken cancellationToken)
+    {
+        var status = await _client.GetStatusAsync(path, cancellationToken).ConfigureAwait(false);
+        var unit = status.BlockSize != 0 ? status.BlockSize : status.FileSystemBlockSize;
+        return CloudStorageQuota.FromBlocks(status.AvailableBlocks, status.TotalBlocks, unit);
     }
 
     public Task DownloadAsync(string path, Stream target, Action<long> onTotal, CancellationToken cancellationToken)

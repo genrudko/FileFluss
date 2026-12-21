@@ -463,6 +463,8 @@ public sealed partial class MainViewModel : Observable
                     await Task.WhenAll(Left.RefreshAsync(), Right.RefreshAsync());
                     LeftSidebar.RebuildDrives();
                     RightSidebar.RebuildDrives();
+                    LeftSidebar.RefreshQuotas();
+                    RightSidebar.RefreshQuotas();
                     break;
                 case KeyboardCommand.OpenSearch:
                     Shell.ShowSearch();
@@ -1201,6 +1203,11 @@ public sealed partial class MainViewModel : Observable
         {
             _services.Accounts.InvalidateQuota(id);
         }
+        else
+        {
+            _ = LeftSidebar.RefreshDriveCapacitiesAsync();
+            _ = RightSidebar.RefreshDriveCapacitiesAsync();
+        }
     }
 
     private void InvalidateProviders(Guid accountId)
@@ -1749,6 +1756,11 @@ public sealed partial class MainViewModel : Observable
         if (panel.Location.AccountId is { } id)
         {
             _services.Accounts.InvalidateQuota(id);
+        }
+        else
+        {
+            _ = LeftSidebar.RefreshDriveCapacitiesAsync();
+            _ = RightSidebar.RefreshDriveCapacitiesAsync();
         }
 
         await panel.RefreshAsync(quiet: true);

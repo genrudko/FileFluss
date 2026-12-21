@@ -81,3 +81,7 @@ The upstream soft-timeout correction (74822b4) additionally prevents
 retrans=0 from shortening a valid request deadline. Regression tests
 require a delayed GETATTR to succeed within the configured timeout and
 an unanswered GETATTR to fail at the actual deadline without retransmission.
+
+### Sidebar storage capacity (0.1.0-beta.3)
+
+SMB filesystem size information, NFS statvfs and optional SFTP statvfs report available and total space. The sidebar reuses the account quota cache, displays free/total and used-space bar when known, and never invents an upper limit. Unknown limits show used bytes only when available; unsupported providers have no bar. Mapped Windows drives use the existing asynchronous local drive probe. A red bar indicates 90% or more used. Compact icon-only mode hides capacity details.

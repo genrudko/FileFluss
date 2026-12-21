@@ -299,7 +299,14 @@ internal sealed class SmbSession : IShareSession
             return true;
         });
 
-    public long? FreeSpace(string path)
+    public long? FreeSpace(string path) => ReadSpace(path).Free;
+    public CloudStorageQuota? Quota(string path)
+    {
+        var space = ReadSpace(path);
+        return CloudStorageQuota.FromCapacity(space.Free, space.Total);
+    }
+
+    private (long? Free, long? Total) ReadSpace(string path)
     {
         var status = _store.GetFileSystemInformation(out var result, FileSystemInformationClass.FileFsFullSizeInformation);
         if (status != NTStatus.STATUS_SUCCESS)
@@ -308,15 +315,17 @@ internal sealed class SmbSession : IShareSession
             // should fall back; permission and transport failures remain visible.
             if (status is not (NTStatus.STATUS_INVALID_INFO_CLASS or NTStatus.STATUS_NOT_SUPPORTED)) Check(status, path);
             status = _store.GetFileSystemInformation(out result, FileSystemInformationClass.FileFsSizeInformation);
-            if (status is NTStatus.STATUS_INVALID_INFO_CLASS or NTStatus.STATUS_NOT_SUPPORTED) return null;
+            if (status is NTStatus.STATUS_INVALID_INFO_CLASS or NTStatus.STATUS_NOT_SUPPORTED) return (null,null);
             Check(status,path);
         }
         return result switch
         {
             FileFsFullSizeInformation full when full.CallerAvailableAllocationUnits >= 0 =>
-                checked(full.CallerAvailableAllocationUnits * full.SectorsPerAllocationUnit * full.BytesPerSector),
+                (checked(full.CallerAvailableAllocationUnits * full.SectorsPerAllocationUnit * full.BytesPerSector),
+                 full.TotalAllocationUnits > 0 ? checked(full.TotalAllocationUnits * full.SectorsPerAllocationUnit * full.BytesPerSector) : null),
             FileFsSizeInformation size when size.AvailableAllocationUnits >= 0 =>
-                checked(size.AvailableAllocationUnits * size.SectorsPerAllocationUnit * size.BytesPerSector),
+                (checked(size.AvailableAllocationUnits * size.SectorsPerAllocationUnit * size.BytesPerSector),
+                 size.TotalAllocationUnits > 0 ? checked(size.TotalAllocationUnits * size.SectorsPerAllocationUnit * size.BytesPerSector) : null),
             _ => throw CloudProviderException.InvalidResponse()
         };
     }

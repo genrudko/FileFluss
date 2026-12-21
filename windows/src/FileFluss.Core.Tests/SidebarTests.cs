@@ -28,6 +28,26 @@ public sealed class CloudQuotaFormatterTests
     }
 
     [Fact]
+    public void CapacityBarsUseReportedLimitsAndKeepUnknownLimitsUnknown()
+    {
+        var known = Assert.IsType<CloudStorageQuota>(CloudStorageQuota.FromCapacity(4 * GB,16 * GB));
+        Assert.Equal(0.75, known.UsedFraction);
+        Assert.Equal("4.00 GB free of 16.0 GB", CloudQuotaFormatter.CapacitySummary(known));
+        Assert.Equal("402 KB used", CloudQuotaFormatter.CapacitySummary(new CloudStorageQuota(412000,null)));
+        Assert.Null(new CloudStorageQuota(412000,null).UsedFraction);
+        Assert.Null(CloudStorageQuota.FromCapacity(1,0));
+        Assert.Null(CloudStorageQuota.FromCapacity(2,1));
+        Assert.Null(CloudStorageQuota.FromCapacity(-1,100));
+        Assert.Null(CloudStorageQuota.FromBlocks(1,ulong.MaxValue,4096));
+        Assert.Null(CloudStorageQuota.FromBlocks(1,2,0));
+        Assert.Equal(4096,CloudStorageQuota.FromBlocks(1,2,4096)!.FreeBytes);
+        Assert.Equal(1.0,new CloudStorageQuota(110,100).UsedFraction);
+        Assert.Equal(0,new CloudStorageQuota(110,100).FreeBytes);
+        Assert.Equal(string.Empty,CloudQuotaFormatter.CapacitySummary(null));
+        Assert.Equal(string.Empty,CloudQuotaFormatter.CapacitySummary(new CloudStorageQuota(-1,100)));
+    }
+
+    [Fact]
     public void PercentClampsRoundsAndKeepsSmallUsageVisible()
     {
         Assert.Equal("100%", CloudQuotaFormatter.PercentString(1_100_000_000, 1_000_000_000));

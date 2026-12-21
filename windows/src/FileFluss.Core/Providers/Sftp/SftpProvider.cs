@@ -528,6 +528,17 @@ public sealed class SftpProvider : CloudProvider
         }
     }
 
+    public override async Task<CloudStorageQuota?> StorageQuotaAsync(CancellationToken cancellationToken = default)
+    {
+        string root;
+        lock (_gate)
+            root = _credentials?.RemotePath ?? throw CloudProviderException.NotAuthenticated();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        return await RunAsync(root, transport => transport.QuotaAsync(
+            ResolveRemotePath(root, transport.WorkingDirectory), timeout.Token), timeout.Token).ConfigureAwait(false);
+    }
+
     // MARK: - Listing
 
     public override async Task<IReadOnlyList<CloudFileItem>> ListDirectoryAsync(string path, CancellationToken cancellationToken = default)

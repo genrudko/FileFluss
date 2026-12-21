@@ -3,6 +3,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using FileFluss.Core.Diagnostics;
+using FileFluss.Core.Models;
 
 namespace FileFluss.Core.Providers.Sftp;
 
@@ -140,6 +141,10 @@ internal interface ISftpTransport : IDisposable
 
     /// <summary>Attributes with symlinks followed; a dangling link reports the link itself.</summary>
     Task<SftpEntry> StatAsync(string path, CancellationToken cancellationToken);
+
+    /// <summary>Optional statvfs extension; no shell or directory-size traversal.</summary>
+    Task<CloudStorageQuota?> QuotaAsync(string path, CancellationToken cancellationToken)
+        => Task.FromResult<CloudStorageQuota?>(null);
 
     /// <param name="onTotal">Cumulative bytes so far.</param>
     Task DownloadAsync(string path, Stream target, Action<long> onTotal, CancellationToken cancellationToken);

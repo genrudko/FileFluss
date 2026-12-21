@@ -110,6 +110,8 @@ internal static class NfsNative
         [MarshalAs(UnmanagedType.LPUTF8Str)] string destination,int replace);
     [DllImport(Library, CallingConvention=CallingConvention.Cdecl)]
     internal static extern int ff_nfs_space(IntPtr context,[MarshalAs(UnmanagedType.LPUTF8Str)] string path,out ulong available);
+    [DllImport(Library, CallingConvention=CallingConvention.Cdecl)]
+    internal static extern int ff_nfs_capacity(IntPtr context,[MarshalAs(UnmanagedType.LPUTF8Str)] string path,out ulong available,out ulong total);
 }
 
 internal sealed class NfsSession : IShareSession
@@ -265,6 +267,11 @@ internal sealed class NfsSession : IShareSession
     public void Remove(string path,bool directory)=>Check(NfsNative.ff_nfs_remove(_context,Wire(path),directory?1:0),path);
     public void Rename(string path,string destination,bool replace)
         => Check(NfsNative.ff_nfs_rename(_context,Wire(path),Wire(destination),replace?1:0),path);
+    public CloudStorageQuota? Quota(string path)
+    {
+        Check(NfsNative.ff_nfs_capacity(_context,Wire(path),out var available,out var total),path);
+        return CloudStorageQuota.FromBlocks(available,total,1);
+    }
     public long? FreeSpace(string path)
     {
         Check(NfsNative.ff_nfs_space(_context,Wire(path),out var available),path);

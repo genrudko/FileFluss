@@ -157,6 +157,12 @@ internal sealed class FakeSftpTransport(FakeSshServer server) : ISftpTransport
         return Task.FromResult<IReadOnlyList<SftpEntry>>(entries);
     }
 
+    public Task<CloudStorageQuota?> QuotaAsync(string path, CancellationToken cancellationToken)
+    {
+        Tree.Log.Enqueue("STATVFS " + path);
+        return Task.FromResult(CloudStorageQuota.FromBlocks(10,40,4096));
+    }
+
     public Task<SftpEntry> LStatAsync(string path, CancellationToken cancellationToken)
         => Tree.Get(path) is { } node
             ? Task.FromResult(ToEntry(PosixTestTree.Clean(path).Split('/')[^1], node))
@@ -330,6 +336,17 @@ public class SftpProviderTests
         ["privateKey"] = key,
         ["passphrase"] = passphrase,
     });
+
+    [Fact]
+    public async Task StorageQuotaUsesConfiguredRootWithoutShell()
+    {
+        _server.Tree.Dir("/home/u");
+        using var provider = Signed();
+        var quota = Assert.IsType<CloudStorageQuota>(await provider.StorageQuotaAsync());
+        Assert.Equal(40960, quota.FreeBytes);
+        Assert.Equal(163840, quota.TotalBytes);
+        Assert.Contains("STATVFS /home/u", _server.Tree.Log);
+    }
 
     // MARK: - Connect and host keys
 

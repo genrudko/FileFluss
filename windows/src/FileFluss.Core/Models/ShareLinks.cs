@@ -15,7 +15,25 @@ public sealed record CloudStorageQuota(long UsedBytes, long? TotalBytes)
     public DateTimeOffset FetchedAt { get; init; } = DateTimeOffset.Now;
 
     /// <summary>Null when there is no positive total — a zero total means "unlimited" (macOS).</summary>
-    public long? FreeBytes => TotalBytes is { } total && total > 0 ? Math.Max(0, total - UsedBytes) : null;
+    public long? FreeBytes => TotalBytes is > 0 and var total && UsedBytes >= 0
+        ? total - Math.Min(UsedBytes, total) : null;
+
+    /// <summary>A bounded usage fraction, or null when the total/usage is unknown.</summary>
+    public double? UsedFraction => TotalBytes is > 0 and var total && UsedBytes >= 0
+        ? Math.Clamp((double)UsedBytes / total, 0, 1) : null;
+
+    /// <summary>Convert server-reported available and total bytes, never invent a limit.</summary>
+    public static CloudStorageQuota? FromCapacity(long? free, long? total)
+        => total is > 0 and var limit && free is >= 0 and var available && available <= limit
+            ? new CloudStorageQuota(limit - available, limit) : null;
+
+    /// <summary>Unsigned statvfs/block counts; reject overflow and inconsistent counters.</summary>
+    public static CloudStorageQuota? FromBlocks(ulong available, ulong total, ulong unit)
+    {
+        if (unit == 0 || total == 0 || available > total || total > (ulong)long.MaxValue / unit)
+            return null;
+        return FromCapacity((long)(available * unit), (long)(total * unit));
+    }
 }
 
 /// <summary>

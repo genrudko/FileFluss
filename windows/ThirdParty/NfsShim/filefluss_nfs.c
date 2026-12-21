@@ -154,12 +154,22 @@ FF_EXPORT int ff_nfs_rename(struct ff_context *c,const char *path,const char *de
        check protects ordinary conflicts, not concurrent writers. */
     return ff_status(nfs_rename(c->nfs,path,destination));
 }
-FF_EXPORT int ff_nfs_space(struct ff_context *c,const char *path,uint64_t *available)
+static uint64_t ff_space_bytes(uint64_t unit,uint64_t blocks)
+{
+    return unit&&blocks>UINT64_MAX/unit?UINT64_MAX:unit*blocks;
+}
+FF_EXPORT int ff_nfs_capacity(struct ff_context *c,const char *path,uint64_t *available,uint64_t *total)
 {
     struct nfs_statvfs_64 sv;
     int rc=nfs_statvfs64(c->nfs,path,&sv);
     if(rc<0)return ff_status(rc);
     uint64_t unit=sv.f_frsize?sv.f_frsize:sv.f_bsize;
-    *available=unit&&sv.f_bavail>UINT64_MAX/unit?UINT64_MAX:unit*sv.f_bavail;
+    *available=ff_space_bytes(unit,sv.f_bavail);
+    *total=ff_space_bytes(unit,sv.f_blocks);
     return 0;
+}
+FF_EXPORT int ff_nfs_space(struct ff_context *c,const char *path,uint64_t *available)
+{
+    uint64_t total;
+    return ff_nfs_capacity(c,path,available,&total);
 }

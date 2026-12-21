@@ -186,6 +186,23 @@ public sealed class NetworkShareProviderTests
     }
 
     [Fact]
+    public async Task ShareQuotaUsesReportedCapacity()
+    {
+        var session = new MemoryShare();
+        using var smb = new SmbProvider(Guid.NewGuid(), new MemoryCredentialStore(), (_,_)=>session);
+        using var nfs = new NfsProvider(Guid.NewGuid(), new MemoryCredentialStore(), (_,_)=>session);
+        await smb.ConnectAsync(SmbValues(), SilentConnectPrompt.Instance);
+        await nfs.ConnectAsync(NfsValues(), SilentConnectPrompt.Instance);
+        foreach (var provider in new CloudProvider[] {smb,nfs})
+        {
+            var quota = Assert.IsType<CloudStorageQuota>(await provider.StorageQuotaAsync());
+            Assert.Equal(2000000,quota.TotalBytes);
+            Assert.Equal(1000000,quota.FreeBytes);
+            Assert.Equal(0.5,quota.UsedFraction);
+        }
+    }
+
+    [Fact]
     public void ProtocolStatusMapping()
     {
         Assert.Equal(CloudErrorKind.NotFound,Assert.Throws<CloudProviderException>(()=>SmbSession.Check(NTStatus.STATUS_OBJECT_NAME_NOT_FOUND,"/x")).Kind);
@@ -223,6 +240,7 @@ public sealed class NetworkShareProviderTests
         public void Rename(string path,string destination,bool replace)
         { if(!replace&&_data.ContainsKey(destination))throw CloudProviderException.InvalidResponse();_data[destination]=_data[path];_data.Remove(path); }
         public long? FreeSpace(string path)=>1000000;
+        public CloudStorageQuota? Quota(string path)=>CloudStorageQuota.FromCapacity(1000000,2000000);
         public void Dispose(){}
     }
 }
@@ -310,6 +328,19 @@ public sealed class NetworkShareFixtureTests
             Assert.Equal(4,(await p.GetFileMetadataAsync(root+"/sub/moved.bin")).Size);
             long? free=await p.AvailableSpaceAsync(root);
             Assert.True(free is null or >=0);
+            var quota = await p.StorageQuotaAsync();
+            if (p.ProviderType == CloudProviderType.Nfs)
+            {
+                // The disposable Ganesha MEM FSAL reports zero total/free/available
+                // blocks for both v3 and v4. Do not invent capacity for it.
+                Assert.Null(quota);
+            }
+            else
+            {
+                Assert.NotNull(quota);
+                Assert.True(quota.TotalBytes > 0);
+                Assert.True(quota.FreeBytes >= 0 && quota.FreeBytes <= quota.TotalBytes);
+            }
             await p.DeleteItemAsync(root);
             Assert.Equal(CloudErrorKind.NotFound,(await Assert.ThrowsAsync<CloudProviderException>(()=>p.GetFileMetadataAsync(root))).Kind);
         }

@@ -17,7 +17,11 @@
         </Style>
 
         <DataTemplate x:Key="EntryTemplate" DataType="{x:Type vm:SidebarEntry}">
-            <Grid x:Name="Row" Margin="8,0,6,0" ToolTip="{Binding ToolTip}" Background="Transparent">
+            <Grid x:Name="Row" Margin="8,3,6,3" ToolTip="{Binding ToolTip}" Background="Transparent">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="20" />
                     <ColumnDefinition Width="*" />
@@ -25,17 +29,48 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="Glyph" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center"
-                           HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                           HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
                 <Image x:Name="Picture" Source="{Binding Image}" Width="16" Height="16" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                 <TextBlock x:Name="Title" Grid.Column="1" Text="{Binding Title}" Margin="8,0,4,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <TextBlock x:Name="Trailing" Grid.Column="2" Text="{Binding Trailing}" FontSize="10.5" Margin="4,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <Ellipse x:Name="Dot" Grid.Column="3" Width="7" Height="7" Margin="4,0,2,0" VerticalAlignment="Center" Visibility="Collapsed"
                          Fill="{DynamicResource DisconnectedBrush}" />
+                <StackPanel x:Name="CapacityDetails" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
+                            Margin="8,3,2,2" Visibility="Collapsed">
+                    <ProgressBar x:Name="CapacityBar" Height="5" Margin="0,1,0,3" Minimum="0" Maximum="1"
+                                 Value="{Binding CapacityUsedFraction, Mode=OneWay}" Visibility="Collapsed"
+                                 Foreground="{DynamicResource ActivePanelBrush}" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                 AutomationProperties.AutomationId="SidebarCapacityBar" AutomationProperties.Name="{Binding CapacityText}">
+                        <ProgressBar.Template>
+                            <ControlTemplate TargetType="ProgressBar">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="2.5" ClipToBounds="True">
+                                    <Grid ClipToBounds="True">
+                                        <Border x:Name="PART_Track" />
+                                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left"
+                                                Background="{TemplateBinding Foreground}" CornerRadius="2.5" />
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </ProgressBar.Template>
+                    </ProgressBar>
+                    <TextBlock Text="{Binding CapacityText}" TextTrimming="CharacterEllipsis" FontSize="10.5"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
             </Grid>
             <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding HasCapacity}" Value="True">
+                    <Setter TargetName="CapacityDetails" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasCapacityLimit}" Value="True">
+                    <Setter TargetName="CapacityBar" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCapacityLow}" Value="True">
+                    <Setter TargetName="CapacityBar" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                </DataTrigger>
                 <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
                     <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Glyph}" Value="{x:Null}">
                     <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
@@ -47,16 +82,11 @@
                 <DataTrigger Binding="{Binding IsConnected}" Value="False">
                     <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding Kind}" Value="Account">
-                    <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Kind}" Value="Drive">
-                    <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
                 <!-- Last, so it wins over the dot: icon-only rows show the icon, centred, and nothing else. -->
                 <DataTrigger Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
                     <Setter TargetName="Row" Property="HorizontalAlignment" Value="Center" />
                     <Setter TargetName="Row" Property="Margin" Value="0" />
+                    <Setter TargetName="CapacityDetails" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Title" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Trailing" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Dot" Property="Visibility" Value="Collapsed" />

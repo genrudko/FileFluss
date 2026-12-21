@@ -30,6 +30,7 @@ public sealed class SidebarEntry : Observable
     private string? _trailing;
     private string? _toolTip;
     private ImageSource? _image;
+    private CloudStorageQuota? _capacity;
 
     public required SidebarEntryKind Kind { get; init; }
 
@@ -78,6 +79,29 @@ public sealed class SidebarEntry : Observable
 
     /// <summary>Green when connected, grey when not; null hides the dot.</summary>
     public bool? IsConnected { get; init; }
+
+    /// <summary>Last provider-reported usage, never an inferred quota.</summary>
+    public CloudStorageQuota? Capacity
+    {
+        get => _capacity;
+        set
+        {
+            if (Set(ref _capacity, value))
+            {
+                OnPropertyChanged(nameof(HasCapacity));
+                OnPropertyChanged(nameof(HasCapacityLimit));
+                OnPropertyChanged(nameof(CapacityText));
+                OnPropertyChanged(nameof(CapacityUsedFraction));
+                OnPropertyChanged(nameof(IsCapacityLow));
+            }
+        }
+    }
+
+    public bool HasCapacity => Capacity is { UsedBytes: >= 0 };
+    public bool HasCapacityLimit => Capacity?.UsedFraction is not null;
+    public string CapacityText => CloudQuotaFormatter.CapacitySummary(Capacity);
+    public double CapacityUsedFraction => Capacity?.UsedFraction ?? 0;
+    public bool IsCapacityLow => Capacity?.UsedFraction >= 0.9;
 
     public bool IsOffline { get; init; }
 
@@ -142,6 +166,7 @@ public sealed class SidebarViewModel : Observable
     private readonly AppServices _services;
     private readonly PanelViewModel _panel;
     private int _drivesGeneration;
+    private bool _refreshingDriveCapacities;
 
     public SidebarViewModel(PanelSide side, PanelViewModel panel, AppServices services)
     {
@@ -400,6 +425,27 @@ public sealed class SidebarViewModel : Observable
     /// </summary>
     public void RebuildDrives() => _ = RebuildDrivesAsync();
 
+    public async Task RefreshDriveCapacitiesAsync()
+    {
+        if (_refreshingDriveCapacities) return;
+        _refreshingDriveCapacities = true;
+        try
+        {
+            var drives = await LocalDriveProbe.ProbeAsync();
+            foreach (var entry in Drives.Where(e => !e.IsOffline && e.Location is { IsLocal: true }))
+            {
+                var drive = drives.FirstOrDefault(d => string.Equals(d.Root, entry.Location!.Path, StringComparison.OrdinalIgnoreCase));
+                entry.Capacity = CloudStorageQuota.FromCapacity(drive?.Free, drive?.Total);
+                entry.ToolTip = entry.HasCapacity ? $"{entry.Title}: {entry.CapacityText}" : entry.Title;
+            }
+        }
+        catch (Exception e)
+        {
+            Core.Diagnostics.SupportLogger.Shared.Log($"Drive capacity refresh failed: {e.Message}", "Sidebar");
+        }
+        finally { _refreshingDriveCapacities = false; }
+    }
+
     private async Task RebuildDrivesAsync()
     {
         var generation = ++_drivesGeneration;
@@ -437,6 +483,8 @@ public sealed class SidebarViewModel : Observable
                 Title = drive.Label,
                 Location = PanelLocation.Local(root),
                 ToolTip = tooltip,
+                Capacity = CloudStorageQuota.FromCapacity(drive.Free, drive.Total),
+                Glyph = drive.Type == DriveType.Network ? Glyphs.NetworkDrive : Glyphs.HardDrive,
                 DriveId = online.FirstOrDefault(d => d.RootPath is { } r && string.Equals(r.TrimEnd('\\'), root.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))?.Id,
             };
 
@@ -485,7 +533,8 @@ public sealed class SidebarViewModel : Observable
                 Title = account.DisplayName,
                 Location = PanelLocation.Cloud(account.Id, account.EffectiveRootPath),
                 Account = account,
-                Glyph = Glyphs.Cloud,
+                Glyph = account.ProviderType is CloudProviderType.Nfs or CloudProviderType.Smb ? Glyphs.NetworkDrive : Glyphs.Cloud,
+                Capacity = account.IsConnected && !account.IsOfflineMode ? _services.Accounts.CachedQuota(account.Id) : null,
                 IsConnected = _services.Accounts.IsSignedIn(account),
                 IsOffline = account.IsOfflineMode,
                 RestingTrailing = account.IsOfflineMode ? L("Offline") : null,
@@ -536,7 +585,7 @@ public sealed class SidebarViewModel : Observable
     /// <see cref="AccountsService.QuotaChanged"/>. The service's cache (two minutes) makes
     /// rebuilds free, and both sidebars asking at once share one request.
     /// </summary>
-    private void RefreshQuotas()
+    public void RefreshQuotas()
     {
         foreach (var account in _services.Accounts.Accounts)
         {
@@ -565,6 +614,7 @@ public sealed class SidebarViewModel : Observable
             if (entry.Account is { } account && _services.Accounts.Find(account.Id) is { } current)
             {
                 entry.ToolTip = AccountToolTip(current);
+                entry.Capacity = current.IsConnected && !current.IsOfflineMode ? _services.Accounts.CachedQuota(current.Id) : null;
             }
         }
     }
