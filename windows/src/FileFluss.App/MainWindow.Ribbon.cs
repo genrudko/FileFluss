@@ -200,10 +200,10 @@ public partial class MainWindow
         RibbonHost.Children.Add(quick);
         if(settings.RibbonCollapsed){UpdateRibbonState();return;}
 
-        var groups=new StackPanel{Orientation=Orientation.Horizontal};
+        var groups=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,12)};
         void Group(string title,params ButtonBase[] actions)
         {
-            var panel=new DockPanel{LastChildFill=true,Margin=new Thickness(8,1,8,1),Height=108};
+            var panel=new DockPanel{LastChildFill=true,Margin=new Thickness(8,1,8,1),Height=120};
             var caption=new TextBlock{Text=L(title),FontSize=11,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,4,0,2)};
             caption.SetResourceReference(TextBlock.ForegroundProperty,"TextFillColorSecondaryBrush");
             DockPanel.SetDock(caption,Dock.Bottom);panel.Children.Add(caption);

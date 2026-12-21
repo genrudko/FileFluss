@@ -607,7 +607,11 @@ try {
         $speed=Find-Id $details 'TransferMeasuredSpeed'
         $speed -and $speed.Current.Name -notin @('','—','--')
     } 'No measured transfer rate appeared.' 20
-    Start-Sleep -Milliseconds 700
+    Wait-Until {
+        $grid=Find-Id $details 'TransferActiveFiles'
+        $grid -and -not $grid.Current.IsOffscreen -and $grid.Current.BoundingRectangle.Height -ge 45
+    } 'Live per-file grid has no visible viewport.' 5
+    Start-Sleep -Milliseconds 500
     Save-Window $details 'transfer-live-ru.png'
     $arrivedLarge=Join-Path $modernDestination 'ff-modern-speed.bin'
     Wait-Until {
@@ -615,6 +619,11 @@ try {
         (Find-Id $details 'TransferMeasuredPercent').Current.Name -match '100'
     } 'Rate-limited transfer did not complete.' 45
     if ((Get-FileHash $arrivedLarge).Hash -ne (Get-FileHash $large).Hash) {throw 'Rate-limited copy hash mismatch.'}
+    Wait-Until {
+        $grid=Find-Id $details 'TransferFinishedFiles'
+        $grid -and -not $grid.Current.IsOffscreen -and $grid.Current.BoundingRectangle.Height -ge 45
+    } 'Finished per-file grid has no visible viewport.' 5
+    Save-Window $details 'transfer-complete-ru.png'
     Close-ModernDialog $details
     Write-Host 'PASS: real rate-limited 8 MiB transfer, live measured speed and verified arrival.'
     Write-Host 'PASS: embedded preview, folder tree, advanced search, rename preview and verified prepared copy.'
@@ -654,7 +663,7 @@ try {
     Write-Host 'PASS: new ribbon renders in both Windows color themes.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;darkRibbon=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }
