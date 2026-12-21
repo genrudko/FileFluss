@@ -98,6 +98,7 @@ function Assert-Publish([string] $Folder, [string] $Arch) {
         'de\FileFluss.Core.resources.dll',
         'fr\FileFluss.Core.resources.dll',
         'es\FileFluss.Core.resources.dll',
+        'ru\FileFluss.Core.resources.dll',
         'zh-Hans\FileFluss.Core.resources.dll',
         'zh-Hant\FileFluss.Core.resources.dll'
     )

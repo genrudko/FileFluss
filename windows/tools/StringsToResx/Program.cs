@@ -46,6 +46,7 @@ internal static class Program
         ("de", ".de"),
         ("fr", ".fr"),
         ("es", ".es"),
+        ("ru", ".ru"),
         ("zh-Hans", ".zh-Hans"),
         ("zh-Hant", ".zh-Hant"),
     ];

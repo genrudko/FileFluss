@@ -12,7 +12,7 @@ single source of truth for every shared string.
 | Cryptomator vaults | Open format 8 vaults (Cryptomator 1.6 and later) on any account in the panel, with no Cryptomator installed: unlock with the password, browse, copy, rename and delete as cleartext while the files stay encrypted in the cloud; "Copy Encrypted…" when dropping onto a cloud folder, creating a vault Cryptomator can open; a Vaults section in the sidebar; passwords optionally kept with DPAPI |
 | Tools | Transfers with details and conflict handling, search across disks and accounts, offline index of drives and accounts (browse and search them while unplugged or offline), compare folders, sync, storage analysis, share links, Quick Look previews |
 | Windows integration | Map any account as a network drive in File Explorer (local WebDAV server), drag and paste cloud files into Explorer, Recycle Bin, shell icons and Properties, Open With, Open in Terminal (Windows Terminal, PowerShell, cmd, Git Bash), Explorer or Commander keyboard layouts, light and dark mode |
-| Languages | English, German, French, Spanish, Simplified and Traditional Chinese |
+| Languages | English, German, French, Spanish, Russian, Simplified and Traditional Chinese |
 | Updates | Installed copies update in place from GitHub releases, checksum-verified |
 
 ## Install
@@ -84,6 +84,10 @@ dotnet run --project windows/tools/StringsToResx
 CI runs the same tool with `--check` and fails when the checked-in `.resx` files are stale.
 `-- --missing` lists the keys the Windows sources look up that no catalogue has yet.
 
+The Windows Russian translations live in `windows/Localization/ru.lproj/Windows.strings`.
+Regenerate the resources with the same command after editing that catalog. Russian
+can be selected in Settings or inherited from the Windows display language.
+
 ## Test
 
 ```
@@ -106,10 +110,21 @@ builds both architectures (win-x64, win-arm64) into `windows/artifacts/release/`
 installer (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php); without it the script
 warns and builds the rest), a portable zip per architecture, and `SHA256SUMS.txt`, which the
 in-app updater requires — it installs nothing it cannot match against that file. The script
-checks each publish for the parts that are easy to lose: `Assets\`, the de / fr / es / zh-Hans / zh-Hant
+checks each publish for the parts that are easy to lose: `Assets\`, the de / fr / es / ru / zh-Hans / zh-Hant
 satellite assemblies, SQLite's native `e_sqlite3.dll` and the stamped version. For a local
 signed build, set `FILEFLUSS_SIGN_PFX` and `FILEFLUSS_SIGN_PASSWORD` to Authenticode-sign
 with a .pfx; unsigned builds work, but SmartScreen warns on first run.
+
+For a private portable build, run the script with the candidate version and
+`-SkipInstaller` on Windows with the .NET 10 SDK. Keep the source revision, SDK
+version and `SHA256SUMS.txt` with the archives. The Russian satellite is built
+from the fork's GPL-3.0 source and adds no third-party dependency.
+
+To check a candidate and roll back, use a disposable Windows user with fixture
+accounts. Keep the previous portable folder, close FileFluss, and back up that
+user's `%LOCALAPPDATA%\FileFluss` folder before starting the candidate from a
+freshly extracted directory. To revert, exit the candidate, restore that user's
+profile folder from the backup, and launch the previous executable.
 
 Releases are cut by tag, **together with the Mac app**: pushing `vX.Y.Z` runs
 `.github/workflows/release.yml`, whose Windows job does the tests, Inno Setup and signing,

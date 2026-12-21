@@ -15,6 +15,7 @@ public enum AppLanguage
     TraditionalChinese,
     French,
     Spanish,
+    Russian,
 }
 
 /// <summary>
@@ -133,6 +134,7 @@ public static class Localization
         AppLanguage.English => CultureInfo.GetCultureInfo("en"),
         AppLanguage.German => CultureInfo.GetCultureInfo("de"),
         AppLanguage.French => CultureInfo.GetCultureInfo("fr"),
+        AppLanguage.Russian => CultureInfo.GetCultureInfo("ru"),
         AppLanguage.Spanish => CultureInfo.GetCultureInfo("es"),
         AppLanguage.SimplifiedChinese => CultureInfo.GetCultureInfo("zh-Hans"),
         AppLanguage.TraditionalChinese => CultureInfo.GetCultureInfo("zh-Hant"),
@@ -146,6 +148,7 @@ public static class Localization
         AppLanguage.German => "Deutsch",
         AppLanguage.French => "Français",
         AppLanguage.Spanish => "Español",
+        AppLanguage.Russian => "Русский",
         AppLanguage.SimplifiedChinese => "简体中文",
         AppLanguage.TraditionalChinese => "繁體中文",
         _ => language.ToString(),

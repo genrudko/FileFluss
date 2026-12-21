@@ -17,9 +17,9 @@ public partial class LocalizationWindowsTests
 {
     private static readonly ResourceManager Resources = new("FileFluss.Core.Resources.Strings", typeof(Localization).Assembly);
 
-    public static TheoryData<string> Translations => new() { "de", "fr", "es", "zh-Hans", "zh-Hant" };
+    public static TheoryData<string> Translations => new() { "de", "fr", "es", "ru", "zh-Hans", "zh-Hant" };
 
-    public static TheoryData<string> AllLanguages => new() { string.Empty, "de", "fr", "es", "zh-Hans", "zh-Hant" };
+    public static TheoryData<string> AllLanguages => new() { string.Empty, "de", "fr", "es", "ru", "zh-Hans", "zh-Hant" };
 
     [Theory]
     [MemberData(nameof(Translations))]
@@ -109,6 +109,31 @@ public partial class LocalizationWindowsTests
         finally
         {
             Localization.Use(AppLanguage.English);
+        }
+    }
+
+    [Fact]
+    public void RussianCanBeSelectedOrInheritedFromWindows()
+    {
+        var originalLanguage = Localization.Current;
+        var originalCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+            Localization.Use(AppLanguage.Russian);
+            Assert.Equal("Русский", Localization.DisplayName(AppLanguage.Russian));
+            Assert.Equal("ru", Localization.Culture.Name);
+            Assert.Equal("Поиск по всем источникам (Ctrl+F)", Localization.L("Search all sources (⌘F)"));
+
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ru-RU");
+            Localization.Use(AppLanguage.System);
+            Assert.Equal("Код подтверждения", Localization.L("Confirmation code"));
+            Assert.Equal("Удалить «test.txt»? Хранилище: Диск.", Localization.L("Are you sure you want to delete \"{0}\" from {1}?", "test.txt", "Диск"));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = originalCulture;
+            Localization.Use(originalLanguage);
         }
     }
 
