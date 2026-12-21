@@ -67,3 +67,12 @@ and closes cached descriptors immediately for stateless NFSv3 replacement.
 Windows-targeted cross-build and Linux protocol tests do not establish
 Windows UI/runtime qualification; validate the actual portable/installed
 app on Windows before acceptance.
+
+### Windows NFS transport fix (0.1.0-beta.2)
+
+The bundled libnfs 6.0.2 includes the upstream #592 backport for
+WSAENOTCONN (10057) during RPC service transitions. The patch is applied
+only to the exact pinned source, checked by SHA-256. Windows CI exercises
+both automatic portmapper discovery and explicit mount/NFS ports using a
+loopback-only simulated RPC peer, with no external storage access.
+The connect wrapper now retains the original native error before teardown.

@@ -17,6 +17,7 @@ if(WIN32)
   # Upstream applies this C compiler warning flag to resource compilation too.
   set(C_ACCEPTS_WALL OFF CACHE BOOL "Avoid passing C warnings to windres" FORCE)
 endif()
+include("${CMAKE_CURRENT_LIST_DIR}/ApplyLibnfsTransportFix.cmake")
 add_subdirectory("${LIBNFS_SOURCE_DIR}" libnfs-build)
 add_library(filefluss_nfs SHARED filefluss_nfs.c)
 target_include_directories(filefluss_nfs PRIVATE "${LIBNFS_SOURCE_DIR}/include")

@@ -15,6 +15,8 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -44,16 +46,28 @@ static int ff_status(int code)
     }
 }
 FF_EXPORT int ff_nfs_abi(void){return 1;}
-FF_EXPORT int ff_nfs_connect(const char *host,const char *export_path,int version,int uid,int gid,struct ff_context **output)
+/* Copy the native error before destroying its owning context. Keep the
+ * original entry point for ABI-compatible updates of the native pair. */
+static void ff_connect_error(char *buffer,uint32_t capacity,const char *message)
+{
+    if(buffer&&capacity){
+        snprintf(buffer,capacity,"%s",message?message:"NFS connection failed");
+        buffer[capacity-1]='\0';
+    }
+}
+FF_EXPORT int ff_nfs_connect_ex(const char *host,const char *export_path,int version,int uid,int gid,struct ff_context **output,char *error,uint32_t error_capacity)
 {
     struct ff_context *c;
     int result;
-    if(!output)return -EINVAL;
+    ff_connect_error(error,error_capacity,"");
+    if(!output){ff_connect_error(error,error_capacity,"Invalid NFS output pointer");return -EINVAL;}
     *output=NULL;
-    if(!host||!export_path||(version!=3&&version!=4)||uid<0||gid<0)return -EINVAL;
+    if(!host||!export_path||(version!=3&&version!=4)||uid<0||gid<0){
+        ff_connect_error(error,error_capacity,"Invalid NFS connection arguments");return -EINVAL;
+    }
 #ifdef _WIN32
     WSADATA data;
-    if(WSAStartup(MAKEWORD(2,2),&data)!=0)return -10004;
+    if(WSAStartup(MAKEWORD(2,2),&data)!=0){ff_connect_error(error,error_capacity,"Winsock initialization failed");return -10004;}
 #endif
     c=(struct ff_context*)calloc(1,sizeof(*c));
     if(!c){result=-ENOMEM;goto fail;}
@@ -72,11 +86,21 @@ FF_EXPORT int ff_nfs_connect(const char *host,const char *export_path,int versio
     if(result<0)goto fail;
     *output=c;return 0;
 fail:
+    if(c&&c->nfs){
+        const char *detail=nfs_get_error(c->nfs);
+        ff_connect_error(error,error_capacity,detail&&*detail?detail:"NFS connection failed");
+    }else{
+        ff_connect_error(error,error_capacity,"Cannot allocate NFS context");
+    }
     if(c){if(c->nfs)nfs_destroy_context(c->nfs);free(c);}
 #ifdef _WIN32
     WSACleanup();
 #endif
     return ff_status(result);
+}
+FF_EXPORT int ff_nfs_connect(const char *host,const char *export_path,int version,int uid,int gid,struct ff_context **output)
+{
+    return ff_nfs_connect_ex(host,export_path,version,uid,gid,output,NULL,0);
 }
 FF_EXPORT void ff_nfs_disconnect(struct ff_context *c)
 {

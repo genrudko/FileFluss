@@ -82,6 +82,10 @@ internal static class NfsNative
     internal static extern int ff_nfs_connect(
         [MarshalAs(UnmanagedType.LPUTF8Str)] string host,[MarshalAs(UnmanagedType.LPUTF8Str)] string export,
         int version,int uid,int gid,out IntPtr context);
+    [DllImport(Library, CallingConvention=CallingConvention.Cdecl)]
+    internal static extern int ff_nfs_connect_ex(
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string host,[MarshalAs(UnmanagedType.LPUTF8Str)] string export,
+        int version,int uid,int gid,out IntPtr context,[Out] byte[] error,uint errorCapacity);
     [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] internal static extern void ff_nfs_disconnect(IntPtr context);
     [DllImport(Library, CallingConvention=CallingConvention.Cdecl)]
     internal static extern int ff_nfs_stat(IntPtr context,[MarshalAs(UnmanagedType.LPUTF8Str)] string path,out Stat stat);
@@ -127,7 +131,11 @@ internal sealed class NfsSession : IShareSession
             var ip = addresses.FirstOrDefault(x=>x.AddressFamily==AddressFamily.InterNetwork)
                 ?? throw CloudProviderException.CommandFailed(Localization.L("NFS requires an IPv4 address."));
             ct.ThrowIfCancellationRequested();
-            Check(NfsNative.ff_nfs_connect(ip.ToString(),export,settings.Version,settings.Uid,settings.Gid,out _context),"/");
+            var detail = new byte[2048];
+            int result = NfsNative.ff_nfs_connect_ex(ip.ToString(),export,settings.Version,settings.Uid,settings.Gid,out _context,detail,(uint)detail.Length);
+            int end = Array.IndexOf(detail,(byte)0);
+            string message = System.Text.Encoding.UTF8.GetString(detail,0,end < 0 ? detail.Length : end);
+            Check(result,"/",message);
             if (_context==IntPtr.Zero) throw CloudProviderException.InvalidResponse();
             ct.ThrowIfCancellationRequested();
         }
@@ -136,9 +144,11 @@ internal sealed class NfsSession : IShareSession
         catch (SocketException e) { Dispose(); throw CloudProviderException.Network(e); }
         catch { Dispose(); throw; }
     }
-    internal static void Check(int result,string path)
+    internal static void Check(int result,string path,string? nativeDetail = null)
     {
         if (result>=0) return;
+        string? detail = string.IsNullOrWhiteSpace(nativeDetail) ? null :
+            new string(nativeDetail.Where(c => !char.IsControl(c)).Take(1024).ToArray()).Trim();
         throw result switch {
             -10001 => CloudProviderException.NotFound(path),
             -10002 => CloudProviderException.CommandFailed(Localization.L("Access denied.")),
@@ -146,7 +156,7 @@ internal sealed class NfsSession : IShareSession
             -10004 => CloudProviderException.Network(new IOException(Localization.L("The request timed out."))),
             -10005 => CloudProviderException.CommandFailed(Localization.L("A file or folder with that name already exists.")),
             -10006 => CloudProviderException.CommandFailed(Localization.L("Network symbolic links and reparse points are not followed.")),
-            _ => CloudProviderException.CommandFailed("NFS: "+result.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            _ => CloudProviderException.CommandFailed("NFS: "+result.ToString(System.Globalization.CultureInfo.InvariantCulture)+(string.IsNullOrEmpty(detail) ? "" : " — "+detail))
         };
     }
 

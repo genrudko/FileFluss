@@ -15,6 +15,11 @@ Source: https://github.com/sahlberg/libnfs
 Pinned source commit: 18c5c73ee88bb7dc8da0d55dc95164bb77e49dc6
 Corresponding source: libnfs-6.0.2.tar.gz
 Source archive SHA256: e38f88ae024a7dccd3a7c453915f6edbdf6fd4fdacee19f67bb61388d54eb5f3
+Backport: upstream c16350fe81b792c16d5ba5cbf7c1a5cfb9f95719 (PR #592).
+Upstream commit: https://github.com/sahlberg/libnfs/commit/c16350fe81b792c16d5ba5cbf7c1a5cfb9f95719
+Co-authored-by: Kai Liu <kliu@skyjos.com>.
+LGPL-2.1-or-later; exact change and source checksums in
+NfsShim/ApplyLibnfsTransportFix.cmake. Applied during configuration.
 
 FileFluss itself and the NfsShim source are GPL-3.0-or-later.
 Both libraries are dynamically linked, separate and replaceable. The

@@ -47,6 +47,12 @@ public sealed class NetworkShareProviderTests
         // Invalid version must be rejected before attempting any network access.
         Assert.True(NfsNative.ff_nfs_connect("127.0.0.1", "/", 2, 0, 0, out var context) < 0);
         Assert.Equal(IntPtr.Zero, context);
+        byte[] error = new byte[256];
+        Assert.True(NfsNative.ff_nfs_connect_ex("127.0.0.1", "/", 2, 0, 0, out context, error, (uint)error.Length) < 0);
+        Assert.Equal(IntPtr.Zero, context);
+        int end = Array.IndexOf(error, (byte)0);
+        Assert.True(end > 0);
+        Assert.Contains("Invalid NFS connection arguments", System.Text.Encoding.UTF8.GetString(error, 0, end));
     }
 
     private sealed class DummySmbClient : IDisposable
