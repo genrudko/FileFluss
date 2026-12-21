@@ -4851,4 +4851,25 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="User ID (UID)" xml:space="preserve">
     <value>Идентификатор пользователя (UID)</value>
   </data>
+  <data name="New Tab" xml:space="preserve">
+    <value>Новая вкладка</value>
+  </data>
+  <data name="Close Tab" xml:space="preserve">
+    <value>Закрыть вкладку</value>
+  </data>
+  <data name="Next Tab" xml:space="preserve">
+    <value>Следующая вкладка</value>
+  </data>
+  <data name="Previous Tab" xml:space="preserve">
+    <value>Предыдущая вкладка</value>
+  </data>
+  <data name="Open in New Tab" xml:space="preserve">
+    <value>Открыть в новой вкладке</value>
+  </data>
+  <data name="Restore open tabs" xml:space="preserve">
+    <value>Восстанавливать открытые вкладки</value>
+  </data>
+  <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
+    <value>Восстанавливать несколько вкладок в каждой панели. Для одной вкладки действует настройка запуска ниже.</value>
+  </data>
 </root>

@@ -4851,4 +4851,25 @@ Trust this key and connect?</value>
   <data name="User ID (UID)" xml:space="preserve">
     <value>User ID (UID)</value>
   </data>
+  <data name="New Tab" xml:space="preserve">
+    <value>New Tab</value>
+  </data>
+  <data name="Close Tab" xml:space="preserve">
+    <value>Close Tab</value>
+  </data>
+  <data name="Next Tab" xml:space="preserve">
+    <value>Next Tab</value>
+  </data>
+  <data name="Previous Tab" xml:space="preserve">
+    <value>Previous Tab</value>
+  </data>
+  <data name="Open in New Tab" xml:space="preserve">
+    <value>Open in New Tab</value>
+  </data>
+  <data name="Restore open tabs" xml:space="preserve">
+    <value>Restore open tabs</value>
+  </data>
+  <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
+    <value>Restore multiple tabs in each panel. A single tab follows the startup setting below.</value>
+  </data>
 </root>

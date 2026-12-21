@@ -4851,4 +4851,25 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="User ID (UID)" xml:space="preserve">
     <value>Benutzer-ID (UID)</value>
   </data>
+  <data name="New Tab" xml:space="preserve">
+    <value>Neuer Tab</value>
+  </data>
+  <data name="Close Tab" xml:space="preserve">
+    <value>Tab schließen</value>
+  </data>
+  <data name="Next Tab" xml:space="preserve">
+    <value>Nächster Tab</value>
+  </data>
+  <data name="Previous Tab" xml:space="preserve">
+    <value>Vorheriger Tab</value>
+  </data>
+  <data name="Open in New Tab" xml:space="preserve">
+    <value>In neuem Tab öffnen</value>
+  </data>
+  <data name="Restore open tabs" xml:space="preserve">
+    <value>Offene Tabs wiederherstellen</value>
+  </data>
+  <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
+    <value>Mehrere Tabs in jedem Bereich wiederherstellen. Für einen einzelnen Tab gilt die folgende Starteinstellung.</value>
+  </data>
 </root>

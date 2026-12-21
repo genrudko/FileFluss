@@ -50,6 +50,16 @@ public static class SmokeWindow {
         uint owner; GetWindowThreadProcessId(WindowFromPoint(new POINT(x,y)),out owner);
         if(owner != pid) throw new InvalidOperationException("Drag point does not belong to isolated FileFluss process.");
     }
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    public static bool OwnsForeground(uint pid) {
+        uint owner; GetWindowThreadProcessId(GetForegroundWindow(),out owner); return owner == pid;
+    }
+    public static void MiddleClick(int x,int y,uint pid) {
+        CheckPoint(x,y,pid); SetCursorPos(x,y);
+        mouse_event(0x20,0,0,0,UIntPtr.Zero);
+        try { System.Threading.Thread.Sleep(60); }
+        finally { mouse_event(0x40,0,0,0,UIntPtr.Zero); }
+    }
     public static void Drag(int sx,int sy,int dx,int dy,uint pid) {
         CheckPoint(sx,sy,pid); CheckPoint(dx,dy,pid);
         SetCursorPos(sx,sy); System.Threading.Thread.Sleep(120);
@@ -71,6 +81,57 @@ function Find-Named($root, [string]$name) {
 function Find-Id($root, [string]$id) {
     $condition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
     return $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
+}
+function Wait-Until([scriptblock]$condition,[string]$failure,[int]$seconds=12) {
+    $deadline=(Get-Date).AddSeconds($seconds)
+    do {
+        try { if (& $condition) { return } } catch [System.Windows.Automation.ElementNotAvailableException] { }
+        Start-Sleep -Milliseconds 200
+    } while ((Get-Date) -lt $deadline)
+    throw $failure
+}
+function Tab-Buttons($panel) {
+    $condition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NavigationTabSelect')
+    foreach ($item in $panel.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)) {
+        if (-not $item.Current.IsOffscreen) { $item }
+    }
+}
+function Tab-Titles($panel) {
+    return (@(Tab-Buttons $panel) | ForEach-Object {$_.Current.Name}) -join '|'
+}
+function Wait-Tabs($panel,[string]$titles) {
+    Wait-Until { (Tab-Titles $panel) -eq $titles } "Tab order expected $titles."
+}
+function Select-Tab($panel,[int]$index) {
+    $tabs=@(Tab-Buttons $panel)
+    if ($index -lt 0 -or $index -ge $tabs.Count) { throw "Tab index $index missing." }
+    $tabs[$index].GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+function Send-TabKey([string]$keys,[uint32]$ownerPid) {
+    if (-not [SmokeWindow]::OwnsForeground($ownerPid)) { throw 'FileFluss does not own foreground for keyboard test.' }
+    [System.Windows.Forms.SendKeys]::SendWait($keys)
+    Start-Sleep -Milliseconds 150
+}
+function Visible-Row($panel,[string]$name,[string]$view='NavigationFileList') {
+    $list=Find-Id $panel $view
+    if (-not $list -or $list.Current.IsOffscreen) { return $false }
+    $row=Find-Named $list $name
+    return $row -and -not $row.Current.IsOffscreen
+}
+function Wait-Row($panel,[string]$name,[string]$view='NavigationFileList') {
+    Wait-Until { Visible-Row $panel $name $view } "Expected visible $view row $name."
+}
+function Middle-Open($panel,[string]$folder,[uint32]$ownerPid) {
+    Wait-Row $panel $folder
+    $row=Find-Named (Find-Id $panel 'NavigationFileList') $folder
+    $rect=$row.Current.BoundingRectangle
+    [SmokeWindow]::MiddleClick([int]($rect.X+[Math]::Min(48,$rect.Width/2)),[int]($rect.Y+$rect.Height/2),$ownerPid)
+}
+function Toggle-Panes($root) {
+    $button=Find-Id $root 'NavigationPaneMode'
+    if (-not $button) { throw 'Pane mode control missing.' }
+    $button.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    Start-Sleep -Milliseconds 400
 }
 function Drag-ToFavorite($source, $destination, [uint32]$ownerPid) {
     if (-not $source -or -not $destination -or $source.Current.IsOffscreen -or $destination.Current.IsOffscreen) {
@@ -211,7 +272,64 @@ try {
         throw 'Pin operation unexpectedly copied or moved directory contents.'
     }
     Write-Host 'PASS: drag onto a favorite row pinned the folder without copying or moving contents.'
+    # Exercise real tab controls, keyboard routing, middle click, independent
+    # history/sort/view, OLE reorder, and both panel groups.
+    $left=Find-Id $main 'LeftNavigationPanel'
+    if (-not $left) { throw 'Left panel automation root missing.' }
+    Wait-Tabs $left 'ui-fixture'
+    Select-Tab $left 0
+    Send-TabKey '^t' ([uint32]$process.Id)
+    Wait-Tabs $left 'ui-fixture|ui-fixture'
+    Middle-Open $left 'ff-pin-row' ([uint32]$process.Id)
+    Wait-Tabs $left 'ui-fixture|ui-fixture|ff-pin-row'
+    Wait-Row $left 'marker.txt'
+    Send-TabKey '%{UP}' ([uint32]$process.Id)
+    Wait-Row $left 'ff-pin-target'
+    Send-TabKey '%{LEFT}' ([uint32]$process.Id)
+    Wait-Row $left 'marker.txt'
+    Send-TabKey '%{RIGHT}' ([uint32]$process.Id)
+    Wait-Row $left 'ff-pin-target'
+    Send-TabKey '%{LEFT}' ([uint32]$process.Id)
+    Wait-Row $left 'marker.txt'
+    Send-TabKey '^2' ([uint32]$process.Id)
+    Send-TabKey '^+2' ([uint32]$process.Id)
+    Wait-Row $left 'marker.txt' 'NavigationFileGallery'
+    Send-TabKey '^{TAB}' ([uint32]$process.Id)
+    Wait-Row $left 'ff-pin-target'
+    Send-TabKey '^+{TAB}' ([uint32]$process.Id)
+    Wait-Row $left 'marker.txt' 'NavigationFileGallery'
+    Write-Host 'PASS: new tabs, middle click, back/forward and independent gallery state.'
+    $tabs=@(Tab-Buttons $left)
+    $source=$tabs[2].Current.BoundingRectangle
+    $target=$tabs[0].Current.BoundingRectangle
+    [SmokeWindow]::Drag([int]($source.X+$source.Width/2),[int]($source.Y+$source.Height/2),
+        [int]($target.X+8),[int]($target.Y+$target.Height/2),[uint32]$process.Id)
+    Wait-Tabs $left 'ff-pin-row|ui-fixture|ui-fixture'
+    Select-Tab $left 1
+    Wait-Row $left 'ff-pin-target'
+    Send-TabKey '^w' ([uint32]$process.Id)
+    Wait-Tabs $left 'ff-pin-row|ui-fixture'
+    Select-Tab $left 0
+    Wait-Row $left 'marker.txt' 'NavigationFileGallery'
+    Write-Host 'PASS: actual tab mouse reorder and Ctrl+W.'
+    Toggle-Panes $main
+    $right=Find-Id $main 'RightNavigationPanel'
+    if (-not $right) { throw 'Right panel automation root missing.' }
+    Wait-Tabs $right 'ui-fixture'
+    Select-Tab $right 0
+    Send-TabKey '^w' ([uint32]$process.Id)
+    Wait-Tabs $right 'ui-fixture'
+    Middle-Open $right 'ff-pin-target' ([uint32]$process.Id)
+    Wait-Tabs $right 'ui-fixture|ff-pin-target'
+    Wait-Row $right 'marker.txt'
+    Wait-Tabs $left 'ff-pin-row|ui-fixture'
+    Save-Window $main 'tabs-dual.png'
+    Select-Tab $left 0
+    Wait-Row $left 'marker.txt' 'NavigationFileGallery'
+    Toggle-Panes $main
+    Wait-Tabs $left 'ff-pin-row|ui-fixture'
     Save-Window $main 'main-ru.png'
+    Write-Host 'PASS: independent left/right tab groups and single-pane mode.'
     Write-Host 'PASS: unpacked application displays Russian main controls.'
     $add = Find-Named $main 'Добавить облачный аккаунт…'
     if (-not $add) { throw 'Add account button missing.' }
@@ -265,9 +383,58 @@ try {
         if ($matches.Count -ne 1) { throw "Favorite persistence incorrect for $name." }
     }
     Write-Host 'PASS: both dragged favorites persisted with the original directory paths.'
+    $leftSaved=$persisted.LeftTabs
+    $rightSaved=$persisted.RightTabs
+    if ($leftSaved.Tabs.Count -ne 2 -or $leftSaved.ActiveIndex -ne 0 -or
+        $rightSaved.Tabs.Count -ne 2 -or $rightSaved.ActiveIndex -ne 1) { throw 'Tab groups or active indexes not persisted.' }
+    $rowPath=Join-Path $fixture 'ff-pin-row'
+    if ($leftSaved.Tabs[0].Location.path -ne $rowPath -or
+        $leftSaved.Tabs[1].Location.path -ne $fixture -or
+        $leftSaved.Tabs[0].ViewMode -ne 'Gallery' -or
+        $leftSaved.Tabs[1].ViewMode -ne 'List' -or
+        $leftSaved.Tabs[0].SortField -ne 'Date' -or
+        $leftSaved.Tabs[0].SortAscending -ne $false -or
+        $leftSaved.Tabs[0].History[$leftSaved.Tabs[0].HistoryIndex].path -ne $rowPath -or
+        $leftSaved.Tabs[0].History[1].path -ne $fixture -or
+        $rightSaved.Tabs[1].Location.path -ne (Join-Path $fixture 'ff-pin-target')) {
+        throw 'Independent tab navigation/view/sort/history data not persisted.'
+    }
+    Write-Host 'PASS: exact tab order, active indexes, independent history and view options persisted.'
+    # Relaunch the SAME extracted EXE and settings to verify actual restoration.
+    $process=Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
+    $main=$null
+    Wait-Until {
+        $process.Refresh()
+        if ($process.HasExited) { throw "Restored app exited: $($process.ExitCode)" }
+        if ($process.MainWindowHandle -ne 0) {
+            $script:restoredMain=[System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+            return $null -ne (Find-Id $script:restoredMain 'LeftNavigationPanel')
+        }
+        return $false
+    } 'Restored main window missing.' 40
+    $main=$script:restoredMain
+    $mainHwnd=[IntPtr]$main.Current.NativeWindowHandle
+    [void][SmokeWindow]::ShowWindow($mainHwnd,3)
+    [void][SmokeWindow]::SetForegroundWindow($mainHwnd)
+    $left=Find-Id $main 'LeftNavigationPanel'
+    Wait-Tabs $left 'ff-pin-row|ui-fixture'
+    Wait-Row $left 'marker.txt' 'NavigationFileGallery'
+    Select-Tab $left 0
+    Send-TabKey '%{RIGHT}' ([uint32]$process.Id)
+    Wait-Row $left 'ff-pin-target' 'NavigationFileGallery'
+    Send-TabKey '%{LEFT}' ([uint32]$process.Id)
+    Wait-Row $left 'marker.txt' 'NavigationFileGallery'
+    Toggle-Panes $main
+    $right=Find-Id $main 'RightNavigationPanel'
+    Wait-Tabs $right 'ui-fixture|ff-pin-target'
+    Wait-Row $right 'marker.txt'
+    Save-Window $main 'tabs-restored.png'
+    if (-not [SmokeWindow]::PostMessage($mainHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero) -or
+        -not $process.WaitForExit(30000) -or $process.ExitCode -ne 0) { throw 'Restored application did not exit cleanly.' }
+    Write-Host 'PASS: both tab groups restored after restart, including history and gallery.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $_ | Out-String | Set-Content (Join-Path $Evidence 'smoke-error.txt')
     Write-Host "SMOKE FAILED: $($_.Exception.Message)"

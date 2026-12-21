@@ -44,6 +44,7 @@ public partial class SidebarView : UserControl
         _springTimer.Tick += OnSpringTimer;
         foreach (var list in new[] { FavoritesList, DrivesList, AccountsList, VaultsList })
         {
+            list.PreviewMouseDown += OnEntryMiddleClick;
             list.PreviewMouseLeftButtonDown += OnEntryMouseDown;
             list.PreviewMouseLeftButtonUp += OnEntryMouseUp;
             list.PreviewMouseMove += OnEntryMouseMove;
@@ -190,6 +191,16 @@ public partial class SidebarView : UserControl
 
     // MARK: - Clicking
 
+    private async void OnEntryMiddleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Middle || sender is not ListBox list || Vm is not { } vm
+            || EntryAt(list,e.GetPosition(list))?.Location is not { } location) return;
+        e.Handled = true;
+        Main.ActiveSide = vm.Side;
+        await Panel.NewTabAsync(location);
+        Main.Shell.FocusPanel(vm.Side);
+    }
+
     private void OnEntryMouseDown(object sender, MouseButtonEventArgs e)
     {
         var list = (ListBox)sender;
@@ -283,6 +294,12 @@ public partial class SidebarView : UserControl
         if (entry.Location is { } location)
         {
             menu.Items.Add(ContextMenus.Item(L("Open"), Glyphs.OpenInNew, null, async () => await Panel.NavigateAsync(location)));
+            menu.Items.Add(ContextMenus.Item(L("Open in New Tab"), null, null, async () =>
+            {
+                Main.ActiveSide = vm.Side;
+                await Panel.NewTabAsync(location);
+                Main.Shell.FocusPanel(vm.Side);
+            }));
             if (!Main.SinglePaneMode)
             {
                 menu.Items.Add(ContextMenus.Item(L("Open in Other Panel"), null, null, async () => await other.NavigateAsync(location)));

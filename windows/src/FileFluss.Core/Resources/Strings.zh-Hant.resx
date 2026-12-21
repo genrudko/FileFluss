@@ -4851,4 +4851,25 @@ RAR 是 RARLAB 的試用軟體：最多可使用 40 天，之後需要在 rarlab
   <data name="User ID (UID)" xml:space="preserve">
     <value>使用者 ID (UID)</value>
   </data>
+  <data name="New Tab" xml:space="preserve">
+    <value>新增分頁</value>
+  </data>
+  <data name="Close Tab" xml:space="preserve">
+    <value>關閉分頁</value>
+  </data>
+  <data name="Next Tab" xml:space="preserve">
+    <value>下一個分頁</value>
+  </data>
+  <data name="Previous Tab" xml:space="preserve">
+    <value>上一個分頁</value>
+  </data>
+  <data name="Open in New Tab" xml:space="preserve">
+    <value>在新分頁中開啟</value>
+  </data>
+  <data name="Restore open tabs" xml:space="preserve">
+    <value>還原已開啟的分頁</value>
+  </data>
+  <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
+    <value>還原每個面板中的多個分頁。單一分頁遵循下方的啟動設定。</value>
+  </data>
 </root>

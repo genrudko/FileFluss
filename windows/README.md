@@ -173,3 +173,7 @@ without them is an older Mac-only one and is skipped — and still reads the old
 | `Packaging` | | `build-release.ps1`, the Inno Setup script `FileFluss.iss`, and `make-icon.ps1`, which builds the app icon from the macOS one (the logo without its tile, filling the icon as Windows icons do). |
 
 Porting a provider: [docs/PROVIDER-PORTING.md](docs/PROVIDER-PORTING.md).
+
+### Navigation tabs (0.2.0)
+
+Each panel has its own tabs; Ctrl+T duplicates the current location into a new tab, Ctrl+W closes it (the last tab stays open), Ctrl+Tab/Ctrl+Shift+Tab cycle. Middle-click a folder or sidebar destination, or use Open in New Tab. Drag tabs within the same panel to reorder. Inactive tabs retain navigation state, not file listings or separate connections. Multi-tab sessions restore on normal exit/relaunch by default; disable Restore open tabs in General settings to use startup folders instead. A single tab respects the existing startup choice. Archive tabs resume inside the archive during the session; on restart they remember its containing folder. Each tab retains its own history, sort order, list/gallery and hidden-files option; filter and selection are session-only.

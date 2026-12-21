@@ -71,6 +71,12 @@ public enum KeyboardCommand
     OpenSettings,
     IndexCurrentSource,
     OpenInTerminal,
+
+    // Navigation tabs (Windows)
+    NewTab,
+    CloseTab,
+    NextTab,
+    PreviousTab,
 }
 
 public enum KeyboardSection
@@ -202,6 +208,10 @@ public static class KeyboardCommandInfo
         KeyboardCommand.OpenInOtherPanel => "Open in Other Panel",
         KeyboardCommand.FocusPathBar => "Go to Folder…",
         KeyboardCommand.JumpToRoot => "Jump to Root",
+        KeyboardCommand.NewTab => "New Tab",
+        KeyboardCommand.CloseTab => "Close Tab",
+        KeyboardCommand.NextTab => "Next Tab",
+        KeyboardCommand.PreviousTab => "Previous Tab",
         KeyboardCommand.QuickLook => "Quick Look",
         KeyboardCommand.CopyToOtherPanel => "Copy to Other Panel",
         KeyboardCommand.MoveToOtherPanel => "Move to Other Panel",
@@ -253,7 +263,8 @@ public static class KeyboardCommandInfo
     {
         KeyboardCommand.ToggleActivePanel or KeyboardCommand.ParentDirectory or KeyboardCommand.OpenDirectory or
             KeyboardCommand.HistoryBack or KeyboardCommand.HistoryForward or KeyboardCommand.OpenInOtherPanel or
-            KeyboardCommand.TargetToSource or KeyboardCommand.FocusPathBar or KeyboardCommand.JumpToRoot => KeyboardSection.PanelNavigation,
+            KeyboardCommand.TargetToSource or KeyboardCommand.FocusPathBar or KeyboardCommand.JumpToRoot or
+            KeyboardCommand.NewTab or KeyboardCommand.CloseTab or KeyboardCommand.NextTab or KeyboardCommand.PreviousTab => KeyboardSection.PanelNavigation,
         KeyboardCommand.QuickLook or KeyboardCommand.CopyToOtherPanel or KeyboardCommand.MoveToOtherPanel or
             KeyboardCommand.Rename or KeyboardCommand.NewFolder or KeyboardCommand.DeleteToTrash or KeyboardCommand.Duplicate => KeyboardSection.FileOperations,
         KeyboardCommand.CopyFiles or KeyboardCommand.CutFiles or KeyboardCommand.PasteFiles or KeyboardCommand.CopyPath => KeyboardSection.Clipboard,
@@ -337,6 +348,10 @@ public static class KeyboardCommandInfo
         [KeyboardCommand.OpenSettings] = ShortcutBinding.Ctrl("comma"),
         [KeyboardCommand.IndexCurrentSource] = ShortcutBinding.CtrlAlt("i"),
         [KeyboardCommand.OpenInTerminal] = ShortcutBinding.CtrlAlt("t"),
+        [KeyboardCommand.NewTab] = ShortcutBinding.Ctrl("t"),
+        [KeyboardCommand.CloseTab] = ShortcutBinding.Ctrl("w"),
+        [KeyboardCommand.NextTab] = ShortcutBinding.Ctrl("tab"),
+        [KeyboardCommand.PreviousTab] = ShortcutBinding.CtrlShift("tab"),
     };
 
     /// <summary>Total Commander's keys where Windows doesn't already own them.</summary>
@@ -386,6 +401,10 @@ public static class KeyboardCommandInfo
         [KeyboardCommand.OpenSettings] = ShortcutBinding.Ctrl("comma"),
         [KeyboardCommand.IndexCurrentSource] = ShortcutBinding.CtrlAlt("i"),
         [KeyboardCommand.OpenInTerminal] = ShortcutBinding.CtrlAlt("t"),
+        [KeyboardCommand.NewTab] = ShortcutBinding.Ctrl("t"),
+        [KeyboardCommand.CloseTab] = ShortcutBinding.Ctrl("w"),
+        [KeyboardCommand.NextTab] = ShortcutBinding.Ctrl("tab"),
+        [KeyboardCommand.PreviousTab] = ShortcutBinding.CtrlShift("tab"),
     };
 
     public static IReadOnlyDictionary<KeyboardCommand, ShortcutBinding> Defaults(KeyboardPreset preset)

@@ -28,7 +28,7 @@ public sealed record BreadcrumbSegment(string Title, PanelLocation Location, boo
 /// <see cref="FileProvider"/>, so navigation, history, sorting, filtering and the status line
 /// exist once. Same account in both panels? Each panel keeps its own location and history.
 /// </summary>
-public sealed class PanelViewModel : Observable
+public sealed partial class PanelViewModel : Observable
 {
     private readonly AppServices _services;
     private readonly List<PanelLocation> _history = [];
@@ -95,7 +95,7 @@ public sealed class PanelViewModel : Observable
         };
         services.Accounts.AccountChanged += async (_, id) =>
         {
-            if (_location.AccountId == id)
+            if (_location.AccountId == id && !_deferredStartupTab)
             {
                 // Going offline or online swaps the live provider for the index view and back.
                 var provider = _services.ProviderFor(_location);
@@ -136,6 +136,7 @@ public sealed class PanelViewModel : Observable
         // The path bar and title show a drive's remembered name and never wait for the volume;
         // when a fresher one has been read in the background, show it.
         LocalFileProvider.DriveLabelChanged += (_, root) => Application.Current?.Dispatcher.BeginInvoke(() => OnDriveLabelChanged(root), DispatcherPriority.Background);
+        InitializeTabs();
     }
 
     internal void OnDriveLabelChanged(string root)
@@ -827,17 +828,27 @@ public sealed class PanelViewModel : Observable
     public Task NavigateAsync(PanelLocation location, string? selectName = null)
         => NavigateCoreAsync(location, addToHistory: true, selectName is null ? [] : [selectName]);
 
-    private async Task NavigateCoreAsync(PanelLocation location, bool addToHistory, IReadOnlyCollection<string> select)
+    private async Task NavigateCoreAsync(PanelLocation location, bool addToHistory, IReadOnlyCollection<string> select,
+        NavigationTabState? tabState = null, bool deferLoad = false)
     {
+        _navigationRevision++;
+        _deferredStartupTab = deferLoad;
         var provider = _services.ProviderFor(location);
-        var changed = location != _location;
+        var changed = location != _location || tabState is not null;
+        if (changed)
+        {
+            // Invalidate the outgoing load before any binding can run on the new tab.
+            ++_loadGeneration;
+            _loadCancellation?.Cancel();
+            _watchDebounce.Stop();
+        }
         _location = location;
         _provider = provider;
         if (changed)
         {
             // An archive no panel shows any more lets go of what it unpacked.
             _services.Archives.Show(this, location);
-            if (addToHistory)
+            if (tabState is null && addToHistory)
             {
                 if (_historyIndex < _history.Count - 1)
                 {
@@ -855,7 +866,14 @@ public sealed class PanelViewModel : Observable
             IsLoading = true;
             ClearRows();
             Selection = [];
-            FilterText = string.Empty;
+            Error = null;
+            LockedVaultPath = null;
+            UnlockedVaultPath = null;
+            QuotaText = string.Empty;
+            _listedLocation = null;
+            _loadedProvider = null;
+            if (tabState is not null) RestoreTabOptions(tabState);
+            else FilterText = string.Empty;
             NeedsReauthentication = false;
             Watch();
             RefreshOfflineDetails();
@@ -883,6 +901,10 @@ public sealed class PanelViewModel : Observable
         OnPropertyChanged(nameof(OfflineBanner));
         OnPropertyChanged(nameof(EmptyText));
 
+        OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(CanGoForward));
+        UpdateActiveTabTitle();
+        if (deferLoad) return;
         _ = UpdateQuotaAsync();
         await LoadAsync(select, quiet: false);
     }
@@ -979,6 +1001,7 @@ public sealed class PanelViewModel : Observable
     /// <param name="select">Names to select once listed; null keeps whatever is selected when the listing arrives.</param>
     private async Task LoadAsync(IReadOnlyCollection<string>? select, bool quiet)
     {
+        if (_deferredStartupTab) return;
         var generation = ++_loadGeneration;
         _loadCancellation?.Cancel();
         _loadCancellation = new CancellationTokenSource();
@@ -1633,7 +1656,7 @@ public sealed class PanelViewModel : Observable
 
         async Task WatchAsync()
         {
-            var watcher = await Task.Run(() => CreateWatcher(path));
+            var watcher = await Task.Run(() => CreateWatcher(path, generation));
             if (generation == _watchGeneration)
             {
                 _watcher = watcher;
@@ -1645,7 +1668,7 @@ public sealed class PanelViewModel : Observable
         }
     }
 
-    private FileSystemWatcher? CreateWatcher(string path)
+    private FileSystemWatcher? CreateWatcher(string path, int generation)
     {
         try
         {
@@ -1659,11 +1682,11 @@ public sealed class PanelViewModel : Observable
                 IncludeSubdirectories = false,
                 NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size | NotifyFilters.LastWrite | NotifyFilters.Attributes,
             };
-            FileSystemEventHandler changed = (_, _) => OnWatcherEvent();
+            FileSystemEventHandler changed = (_, _) => OnWatcherEvent(generation);
             watcher.Created += changed;
             watcher.Deleted += changed;
             watcher.Changed += changed;
-            watcher.Renamed += (_, _) => OnWatcherEvent();
+            watcher.Renamed += (_, _) => OnWatcherEvent(generation);
 
             // Too many changes at once (its buffer overflowed), or the folder itself went away
             // or its share dropped: the watcher has missed changes or stopped. List again, and
@@ -1693,11 +1716,16 @@ public sealed class PanelViewModel : Observable
     /// A copy into the folder raises thousands of events: only one hop to the UI thread is in
     /// flight at a time, however many arrive meanwhile.
     /// </summary>
-    private void OnWatcherEvent()
+    private void OnWatcherEvent(int generation)
     {
+        if (generation != Volatile.Read(ref _watchGeneration)) return;
         if (Interlocked.Exchange(ref _watchSignalled, 1) == 0)
         {
-            Application.Current?.Dispatcher.BeginInvoke(OnFolderChanged, DispatcherPriority.Background);
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                if (generation == _watchGeneration) OnFolderChanged();
+                else Volatile.Write(ref _watchSignalled, 0);
+            }, DispatcherPriority.Background);
         }
     }
 

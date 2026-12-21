@@ -678,3 +678,11 @@
 "Signed in to Google Drive with an own OAuth client" = "Signed in to Google Drive with an own OAuth client";
 "The bundled NFS library is missing or incompatible." = "The bundled NFS library is missing or incompatible.";
 "User ID (UID)" = "User ID (UID)";
+
+"New Tab" = "New Tab";
+"Close Tab" = "Close Tab";
+"Next Tab" = "Next Tab";
+"Previous Tab" = "Previous Tab";
+"Open in New Tab" = "Open in New Tab";
+"Restore open tabs" = "Restore open tabs";
+"Restore multiple tabs in each panel. A single tab follows the startup setting below." = "Restore multiple tabs in each panel. A single tab follows the startup setting below.";

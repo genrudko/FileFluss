@@ -32,6 +32,9 @@ public sealed class AppSettings : INotifyPropertyChanged
     private PanelLocation? _lastSessionRight;
     private PanelLocation? _specificLeft;
     private PanelLocation? _specificRight;
+    private bool _restoreOpenTabs = true;
+    private NavigationTabLayout? _leftTabs;
+    private NavigationTabLayout? _rightTabs;
     private bool _automaticUpdateChecks = true;
     private DateTimeOffset? _lastUpdateCheck;
     private bool _shareLinkPreferDirectDownload = true;
@@ -103,6 +106,11 @@ public sealed class AppSettings : INotifyPropertyChanged
     public PanelLocation? SpecificLeft { get => _specificLeft; set => Set(ref _specificLeft, value); }
 
     public PanelLocation? SpecificRight { get => _specificRight; set => Set(ref _specificRight, value); }
+
+    /// <summary>Restore multi-tab sessions; a lone tab retains the normal startup preference.</summary>
+    public bool RestoreOpenTabs { get => _restoreOpenTabs; set => Set(ref _restoreOpenTabs, value); }
+    public NavigationTabLayout? LeftTabs { get => _leftTabs; set => Set(ref _leftTabs, value); }
+    public NavigationTabLayout? RightTabs { get => _rightTabs; set => Set(ref _rightTabs, value); }
 
     [JsonPropertyName("automaticUpdateChecksEnabled")]
     public bool AutomaticUpdateChecks { get => _automaticUpdateChecks; set => Set(ref _automaticUpdateChecks, value); }

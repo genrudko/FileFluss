@@ -4851,4 +4851,25 @@ Faire confiance à cette clé et se connecter ?</value>
   <data name="User ID (UID)" xml:space="preserve">
     <value>ID utilisateur (UID)</value>
   </data>
+  <data name="New Tab" xml:space="preserve">
+    <value>Nouvel onglet</value>
+  </data>
+  <data name="Close Tab" xml:space="preserve">
+    <value>Fermer l’onglet</value>
+  </data>
+  <data name="Next Tab" xml:space="preserve">
+    <value>Onglet suivant</value>
+  </data>
+  <data name="Previous Tab" xml:space="preserve">
+    <value>Onglet précédent</value>
+  </data>
+  <data name="Open in New Tab" xml:space="preserve">
+    <value>Ouvrir dans un nouvel onglet</value>
+  </data>
+  <data name="Restore open tabs" xml:space="preserve">
+    <value>Restaurer les onglets ouverts</value>
+  </data>
+  <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
+    <value>Restaurer plusieurs onglets dans chaque panneau. Un seul onglet suit le réglage de démarrage ci-dessous.</value>
+  </data>
 </root>

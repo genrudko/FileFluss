@@ -30,6 +30,8 @@ public sealed partial class MainViewModel
     /// </summary>
     private async Task<bool> TryOpenArchiveAsync(PanelViewModel panel, CloudFileItem item, ArchiveFormat format)
     {
+        var tab = panel.ActiveTab;
+        var location = panel.Location;
         string localFile;
         Guid? accountId = null;
         if (panel.IsLocal)
@@ -84,8 +86,12 @@ public sealed partial class MainViewModel
         }
 
         SupportLogger.Shared.Log($"opened archive {item.Name} — {tree.Entries.Count} entries, format {format}", "archive");
-        await panel.NavigateAsync(PanelLocation.Archive(item.Path, accountId));
-        Shell.FocusPanel(panel.Side);
+        // Downloading/reading an archive must not replace a different tab the user selected meanwhile.
+        if (ReferenceEquals(panel.ActiveTab,tab) && panel.Location == location)
+        {
+            await panel.NavigateAsync(PanelLocation.Archive(item.Path, accountId));
+            Shell.FocusPanel(panel.Side);
+        }
         return true;
     }
 

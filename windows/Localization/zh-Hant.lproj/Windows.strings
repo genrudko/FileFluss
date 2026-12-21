@@ -687,3 +687,11 @@
 "Signed in to Google Drive with an own OAuth client" = "已使用自有 OAuth 用戶端登入 Google Drive";
 "The bundled NFS library is missing or incompatible." = "隨附的 NFS 程式庫遺失或不相容。";
 "User ID (UID)" = "使用者 ID (UID)";
+
+"New Tab" = "新增分頁";
+"Close Tab" = "關閉分頁";
+"Next Tab" = "下一個分頁";
+"Previous Tab" = "上一個分頁";
+"Open in New Tab" = "在新分頁中開啟";
+"Restore open tabs" = "還原已開啟的分頁";
+"Restore multiple tabs in each panel. A single tab follows the startup setting below." = "還原每個面板中的多個分頁。單一分頁遵循下方的啟動設定。";

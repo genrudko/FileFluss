@@ -4851,4 +4851,25 @@ Ahora: {2}
   <data name="User ID (UID)" xml:space="preserve">
     <value>ID de usuario (UID)</value>
   </data>
+  <data name="New Tab" xml:space="preserve">
+    <value>Nueva pestaña</value>
+  </data>
+  <data name="Close Tab" xml:space="preserve">
+    <value>Cerrar pestaña</value>
+  </data>
+  <data name="Next Tab" xml:space="preserve">
+    <value>Pestaña siguiente</value>
+  </data>
+  <data name="Previous Tab" xml:space="preserve">
+    <value>Pestaña anterior</value>
+  </data>
+  <data name="Open in New Tab" xml:space="preserve">
+    <value>Abrir en una pestaña nueva</value>
+  </data>
+  <data name="Restore open tabs" xml:space="preserve">
+    <value>Restaurar pestañas abiertas</value>
+  </data>
+  <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
+    <value>Restaurar varias pestañas en cada panel. Una sola pestaña sigue el ajuste de inicio de abajo.</value>
+  </data>
 </root>

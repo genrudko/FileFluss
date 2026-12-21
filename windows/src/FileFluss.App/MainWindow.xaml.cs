@@ -377,6 +377,11 @@ public partial class MainWindow : Window, IShell
         MainMenu.Items.Add(view);
 
         var go = new MenuItem { Header = "_" + L("Go") };
+        go.Items.Add(Cmd(KeyboardCommand.NewTab));
+        go.Items.Add(Cmd(KeyboardCommand.CloseTab));
+        go.Items.Add(Cmd(KeyboardCommand.NextTab));
+        go.Items.Add(Cmd(KeyboardCommand.PreviousTab));
+        go.Items.Add(new Separator());
         go.Items.Add(Cmd(KeyboardCommand.OpenDirectory));
         go.Items.Add(Cmd(KeyboardCommand.ParentDirectory));
         go.Items.Add(Cmd(KeyboardCommand.HistoryBack));

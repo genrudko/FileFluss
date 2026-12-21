@@ -95,6 +95,9 @@ public partial class PanelView : UserControl
     {
         switch (e.PropertyName)
         {
+            case nameof(PanelViewModel.ActiveTab):
+                RevealActiveTab();
+                break;
             case nameof(PanelViewModel.SortField):
             case nameof(PanelViewModel.SortAscending):
                 UpdateHeaders();
@@ -198,9 +201,10 @@ public partial class PanelView : UserControl
         // and doesn't select or scroll to anything: the user may be reading further down.
         var keepOffset = Vm is { IsRefreshLoad: true } ? _offsetBeforeRows : null;
         var refresh = Vm?.IsRefreshLoad == true;
+        var revision = Vm?.NavigationRevision;
         Dispatcher.BeginInvoke(() =>
         {
-            if (Vm is not { } vm)
+            if (Vm is not { } vm || vm.NavigationRevision != revision)
             {
                 return;
             }
@@ -703,8 +707,9 @@ public partial class PanelView : UserControl
 
     private async Task CommitRenameAsync(FileRowViewModel row)
     {
-        if (_committingRename || Vm is not { } vm)
+        if (_committingRename || Vm is not { } vm || !vm.AllRows.Contains(row))
         {
+            row.IsRenaming = false;
             return;
         }
 

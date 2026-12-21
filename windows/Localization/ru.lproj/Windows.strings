@@ -1619,3 +1619,11 @@
 "Signed in to Google Drive with an own OAuth client" = "Выполнен вход в Google Диск с собственным клиентом OAuth";
 "The bundled NFS library is missing or incompatible." = "Встроенная библиотека NFS отсутствует или несовместима.";
 "User ID (UID)" = "Идентификатор пользователя (UID)";
+
+"New Tab" = "Новая вкладка";
+"Close Tab" = "Закрыть вкладку";
+"Next Tab" = "Следующая вкладка";
+"Previous Tab" = "Предыдущая вкладка";
+"Open in New Tab" = "Открыть в новой вкладке";
+"Restore open tabs" = "Восстанавливать открытые вкладки";
+"Restore multiple tabs in each panel. A single tab follows the startup setting below." = "Восстанавливать несколько вкладок в каждой панели. Для одной вкладки действует настройка запуска ниже.";

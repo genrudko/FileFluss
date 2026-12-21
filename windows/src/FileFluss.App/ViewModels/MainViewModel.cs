@@ -217,6 +217,17 @@ public sealed partial class MainViewModel : Observable
 
         async Task RestoreAsync(PanelViewModel panel, PanelLocation? target)
         {
+            if (panel.UsesRestoredTabLayout)
+            {
+                if (cloudOnly) await panel.ResumeStartupTabAsync();
+                return;
+            }
+            var savedTabs = panel.Side == PanelSide.Left ? settings.LeftTabs : settings.RightTabs;
+            if (!cloudOnly && settings.RestoreOpenTabs && savedTabs is { Tabs.Count: > 0 })
+            {
+                await panel.RestoreTabsAtStartupAsync(savedTabs,indexReady);
+                return;
+            }
             if (target is { IsArchive: true })
             {
                 target = Rememberable(target);
@@ -270,14 +281,17 @@ public sealed partial class MainViewModel : Observable
     /// <summary>Called as the app closes; written once per session, only read at launch.</summary>
     public void RecordSessionLocations()
     {
-        if (_services.Settings.PanelStartupMode == PanelStartupMode.LastSession)
+        _services.SettingsStore.Batch(s =>
         {
-            _services.SettingsStore.Batch(s =>
+            bool last = s.PanelStartupMode == PanelStartupMode.LastSession;
+            s.LeftTabs = s.RestoreOpenTabs && (last || Left.Tabs.Count > 1) ? Left.CaptureTabLayout() : null;
+            s.RightTabs = s.RestoreOpenTabs && (last || Right.Tabs.Count > 1) ? Right.CaptureTabLayout() : null;
+            if (last)
             {
                 s.LastSessionLeft = Rememberable(Left.Location);
                 s.LastSessionRight = Rememberable(Right.Location);
-            });
-        }
+            }
+        });
     }
 
     // MARK: - Command routing
@@ -310,6 +324,8 @@ public sealed partial class MainViewModel : Observable
             KeyboardCommand.HistoryBack => panel.CanGoBack,
             KeyboardCommand.HistoryForward => panel.CanGoForward,
             KeyboardCommand.ParentDirectory => panel.CanGoUp,
+            KeyboardCommand.NewTab => panel.CanAddTab,
+            KeyboardCommand.CloseTab or KeyboardCommand.NextTab or KeyboardCommand.PreviousTab => panel.CanCloseTab,
             KeyboardCommand.SyncPanels => !Left.IsOffline && !Right.IsOffline,
             _ => true,
         };
@@ -327,6 +343,19 @@ public sealed partial class MainViewModel : Observable
         {
             switch (command)
             {
+                case KeyboardCommand.NewTab:
+                    await panel.NewTabAsync();
+                    Shell.FocusPanel(panel.Side);
+                    break;
+                case KeyboardCommand.CloseTab:
+                    await panel.CloseTabAsync();
+                    Shell.FocusPanel(panel.Side);
+                    break;
+                case KeyboardCommand.NextTab:
+                case KeyboardCommand.PreviousTab:
+                    await panel.CycleTabsAsync(command == KeyboardCommand.PreviousTab ? -1 : 1);
+                    Shell.FocusPanel(panel.Side);
+                    break;
                 case KeyboardCommand.ToggleActivePanel:
                     if (!SinglePaneMode)
                     {
@@ -1574,12 +1603,20 @@ public sealed partial class MainViewModel : Observable
             return;
         }
 
+        var tab = panel.ActiveTab;
+        var location = panel.Location;
         try
         {
-            await provider.CreateDirectoryAsync(provider.CombinePath(panel.CurrentPath, name));
-            await panel.RefreshAsync(quiet: true);
-            Shell.FocusPanel(panel.Side);
-            SelectAfterLoad(panel, name);
+            await provider.CreateDirectoryAsync(provider.CombinePath(location.Path, name));
+            if (ReferenceEquals(panel.ActiveTab,tab) && panel.Location == location)
+            {
+                await panel.RefreshAsync(quiet: true);
+                if (ReferenceEquals(panel.ActiveTab,tab) && panel.Location == location)
+                {
+                    Shell.FocusPanel(panel.Side);
+                    SelectAfterLoad(panel, name);
+                }
+            }
         }
         catch (Exception e)
         {
@@ -1606,18 +1643,25 @@ public sealed partial class MainViewModel : Observable
             return false;
         }
 
+        var tab = panel.ActiveTab;
+        var location = panel.Location;
+        var scope = panel.TagScope;
         try
         {
             await provider.RenameItemAsync(row.Path, newName);
-            if (panel.TagScope is { } tagScope)
+            if (scope is { } tagScope)
             {
                 // The item's tags, and those of everything inside it, keep up with its name.
                 _services.Tags.MoveSubtree(tagScope, row.Path, provider.CombinePath(provider.GetParentPath(row.Path), newName));
             }
 
-            await panel.RefreshAsync(quiet: true);
-            SelectAfterLoad(panel, newName);
-            if (Panel(panel.Side.Other()) is { } other && other.Location == panel.Location)
+            if (ReferenceEquals(panel.ActiveTab,tab) && panel.Location == location)
+            {
+                await panel.RefreshAsync(quiet: true);
+                if (ReferenceEquals(panel.ActiveTab,tab) && panel.Location == location)
+                    SelectAfterLoad(panel,newName);
+            }
+            if (Panel(panel.Side.Other()) is { } other && other.Location == location)
             {
                 await other.RefreshAsync(quiet: true);
             }
@@ -1991,14 +2035,8 @@ public sealed partial class MainViewModel : Observable
 
     private async Task OnAccountRemovedAsync(Guid id)
     {
-        var home = PanelLocation.Local(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         foreach (var panel in new[] { Left, Right })
-        {
-            if (panel.Location.AccountId == id)
-            {
-                await panel.NavigateAsync(home);
-            }
-        }
+            await panel.ForgetAccountTabsAsync(id);
     }
 
     public void NotifyLanguageChanged()

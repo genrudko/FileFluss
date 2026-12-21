@@ -91,6 +91,15 @@ public static class ContextMenus
 
         if (single is not null)
         {
+            if (single.IsDirectory)
+            {
+                items.Add(Item(L("Open in New Tab"), null, null, async () =>
+                {
+                    main.ActiveSide = panel.Side;
+                    await panel.NewTabAsync(panel.Location with { Path = single.Path });
+                    main.Shell.FocusPanel(panel.Side);
+                }));
+            }
             if (!main.SinglePaneMode && single.IsDirectory)
             {
                 items.Add(Item(L("Open in Other Panel"), null, Shortcut(KeyboardCommand.OpenInOtherPanel), () => _ = main.OtherPanel.NavigateAsync(panel.Location with { Path = single.Path })));

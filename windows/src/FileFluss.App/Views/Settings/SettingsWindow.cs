@@ -228,6 +228,8 @@ public sealed class SettingsWindow : Window
         page.Children.Add(Card(L("Show calculated folder sizes in sidebars"), null, Toggle(() => s.ShowSidebarFolderSizes, v => s.ShowSidebarFolderSizes = v)));
 
         page.Children.Add(Heading(L("When FileFluss opens")));
+        page.Children.Add(Card(L("Restore open tabs"), L("Restore multiple tabs in each panel. A single tab follows the startup setting below."),
+            Toggle(() => s.RestoreOpenTabs, v => s.RestoreOpenTabs = v)));
         var modes = new List<(PanelStartupMode, string)>
         {
             (PanelStartupMode.Home, L("Home folder")),

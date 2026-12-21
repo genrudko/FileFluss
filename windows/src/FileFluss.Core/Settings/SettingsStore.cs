@@ -226,6 +226,19 @@ public sealed class SettingsStore
                 }
             }
 
+            // Optional Windows tab state must never cause otherwise valid
+            // preferences/accounts to be discarded on an invalid layout.
+            foreach (var key in new[] { nameof(AppSettings.LeftTabs), nameof(AppSettings.RightTabs) })
+            {
+                if (root[key] is not { } node) continue;
+                try { _ = node.Deserialize<NavigationTabLayout>(SerializerOptions); }
+                catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException)
+                {
+                    root.Remove(key);
+                    Diagnostics.SupportLogger.Shared.Log($"Ignoring invalid saved tab layout {key}", "Settings", Diagnostics.LogLevel.Notice);
+                }
+            }
+
             if (root.Deserialize<AppSettings>(SerializerOptions) is not { } settings)
             {
                 return null;

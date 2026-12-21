@@ -53,7 +53,7 @@ jobs:
       - name: Build native libraries and self-contained x64 candidate
         shell: pwsh
         run: |
-          ./windows/Packaging/build-release.ps1 -Version 0.1.0-beta.4 -Stage Publish -Architectures x64
+          ./windows/Packaging/build-release.ps1 -Version 0.2.0-beta.1 -Stage Publish -Architectures x64
           $publish = "windows/artifacts/publish/x64"
           $testOutput = "windows/src/FileFluss.Core.Tests/bin/Release/net10.0"
           Copy-Item "$publish/libnfs.dll","$publish/filefluss_nfs.dll" $testOutput -Force
@@ -70,11 +70,11 @@ jobs:
 
       - name: Package portable candidate
         shell: pwsh
-        run: ./windows/Packaging/build-release.ps1 -Version 0.1.0-beta.4 -Stage Package -Architectures x64 -SkipInstaller
+        run: ./windows/Packaging/build-release.ps1 -Version 0.2.0-beta.1 -Stage Package -Architectures x64 -SkipInstaller
 
       - name: Smoke unpacked portable and Russian UI
         shell: powershell
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: ./windows/Packaging/test-portable-ui.ps1 -Archive (Get-ChildItem windows/artifacts/release/*portable.zip | Select-Object -First 1 -ExpandProperty FullName) -Evidence artifacts/ui-smoke
 
       - name: Upload UI smoke evidence

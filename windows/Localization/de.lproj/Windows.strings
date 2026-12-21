@@ -668,3 +668,11 @@
 "Signed in to Google Drive with an own OAuth client" = "Bei Google Drive mit eigenem OAuth-Client angemeldet";
 "The bundled NFS library is missing or incompatible." = "Die mitgelieferte NFS-Bibliothek fehlt oder ist inkompatibel.";
 "User ID (UID)" = "Benutzer-ID (UID)";
+
+"New Tab" = "Neuer Tab";
+"Close Tab" = "Tab schließen";
+"Next Tab" = "Nächster Tab";
+"Previous Tab" = "Vorheriger Tab";
+"Open in New Tab" = "In neuem Tab öffnen";
+"Restore open tabs" = "Offene Tabs wiederherstellen";
+"Restore multiple tabs in each panel. A single tab follows the startup setting below." = "Mehrere Tabs in jedem Bereich wiederherstellen. Für einen einzelnen Tab gilt die folgende Starteinstellung.";
