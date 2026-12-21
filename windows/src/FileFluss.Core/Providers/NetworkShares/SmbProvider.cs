@@ -21,6 +21,7 @@ internal sealed record SmbSettings(string Host, string Share, string Domain, str
 internal sealed class SmbProvider : NetworkShareProvider<SmbSettings>
 {
     public override bool CanRenameWithoutOverwrite=>true;
+    public override bool CanMoveNatively=>true;
 
     private readonly Func<SmbSettings, CancellationToken, IShareSession> _factory;
     public SmbProvider(Guid id, ICredentialStore credentials) : this(id, credentials, (s, ct) => new SmbSession(s, ct)) { }

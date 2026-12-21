@@ -61,7 +61,7 @@ public sealed class FileInspectorControl:UserControl,IDisposable
         _facts.Children.Add(new TextBlock{Text=item.Name,FontSize=17,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,10)});
         foreach(var group in FileListColumns.Catalog.GroupBy(c=>c.CategoryKey))
         {
-            var values=group.Select(c=>(c,Value:extra?.GetValueOrDefault(c.Id)??FileProperties.FromItem(item,c.Id,_row?.FolderSize,_row?.KindText,
+            var values=group.Select(c=>(c,Value:extra is not null&&extra.TryGetValue(c.Id,out var value)&&value.IsKnown?value:FileProperties.FromItem(item,c.Id,_row?.FolderSize,_row?.KindText,
                 _row is null?null:string.Join(", ",_row.Tags.Select(t=>t.Name))))).Where(x=>x.c.CategoryKey=="General"||x.Value.IsKnown).ToList();
             if(values.Count==0)continue;
             _facts.Children.Add(new TextBlock{Text=L(group.Key),FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,8,0,4)});

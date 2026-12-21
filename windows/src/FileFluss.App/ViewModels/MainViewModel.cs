@@ -1657,8 +1657,10 @@ public sealed partial class MainViewModel : Observable
         var scope = panel.TagScope;
         try
         {
+            var plan=new[]{new Core.Services.RenameProposal(row.Item,newName)};
+            var before=await CaptureRenameIdentityAsync(provider,plan);
             await provider.RenameItemAsync(row.Path, newName);
-            await RecordBatchRenameAsync(provider,location,[new Core.Services.RenameProposal(row.Item,newName)]);
+            await RecordBatchRenameAsync(provider,location,plan,before);
             if (scope is { } tagScope)
             {
                 // The item's tags, and those of everything inside it, keep up with its name.

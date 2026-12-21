@@ -5094,4 +5094,565 @@ Trust this key and connect?</value>
   <data name="Year" xml:space="preserve">
     <value>Year</value>
   </data>
+  <data name="Add to queue" xml:space="preserve">
+    <value>Add to queue</value>
+  </data>
+  <data name="Advanced search" xml:space="preserve">
+    <value>Advanced search</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Apply these names?" xml:space="preserve">
+    <value>Apply these names?</value>
+  </data>
+  <data name="Archive contents" xml:space="preserve">
+    <value>Archive contents</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Batch rename" xml:space="preserve">
+    <value>Batch rename</value>
+  </data>
+  <data name="Browse…" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Calculate size and free space" xml:space="preserve">
+    <value>Calculate size and free space</value>
+  </data>
+  <data name="Cancel calculation" xml:space="preserve">
+    <value>Cancel calculation</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>Canceled</value>
+  </data>
+  <data name="Cannot create a private temporary folder." xml:space="preserve">
+    <value>Cannot create a private temporary folder.</value>
+  </data>
+  <data name="Change extension" xml:space="preserve">
+    <value>Change extension</value>
+  </data>
+  <data name="Choose search sources." xml:space="preserve">
+    <value>Choose search sources.</value>
+  </data>
+  <data name="Compact view" xml:space="preserve">
+    <value>Compact view</value>
+  </data>
+  <data name="Compare SHA-256" xml:space="preserve">
+    <value>Compare SHA-256</value>
+  </data>
+  <data name="Concurrent jobs" xml:space="preserve">
+    <value>Concurrent jobs</value>
+  </data>
+  <data name="Conflicting file and folder types." xml:space="preserve">
+    <value>Conflicting file and folder types.</value>
+  </data>
+  <data name="Continue in background" xml:space="preserve">
+    <value>Continue in background</value>
+  </data>
+  <data name="Copy or move files" xml:space="preserve">
+    <value>Copy or move files</value>
+  </data>
+  <data name="Current folder~2" xml:space="preserve">
+    <value>Current folder</value>
+  </data>
+  <data name="Details pane" xml:space="preserve">
+    <value>Details pane</value>
+  </data>
+  <data name="Digits" xml:space="preserve">
+    <value>Digits</value>
+  </data>
+  <data name="Download selected files to a private temporary folder before sharing? The limit is 256 MB; copies expire after 24 hours." xml:space="preserve">
+    <value>Download selected files to a private temporary folder before sharing? The limit is 256 MB; copies expire after 24 hours.</value>
+  </data>
+  <data name="Duplicate destination name." xml:space="preserve">
+    <value>Duplicate destination name.</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="Enter a new tag name (up to 64 characters)." xml:space="preserve">
+    <value>Enter a new tag name (up to 64 characters).</value>
+  </data>
+  <data name="Enter an absolute path." xml:space="preserve">
+    <value>Enter an absolute path.</value>
+  </data>
+  <data name="Estimate incomplete" xml:space="preserve">
+    <value>Estimate incomplete</value>
+  </data>
+  <data name="Estimated data exceeds available space. (Gross estimate)" xml:space="preserve">
+    <value>Estimated data exceeds available space. (Gross estimate)</value>
+  </data>
+  <data name="Excluded" xml:space="preserve">
+    <value>Excluded</value>
+  </data>
+  <data name="Expand to list folders" xml:space="preserve">
+    <value>Expand to list folders</value>
+  </data>
+  <data name="Explorer integration" xml:space="preserve">
+    <value>Explorer integration</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Export preferences" xml:space="preserve">
+    <value>Export preferences</value>
+  </data>
+  <data name="Export report" xml:space="preserve">
+    <value>Export report</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="File changed during inspection." xml:space="preserve">
+    <value>File changed during inspection.</value>
+  </data>
+  <data name="File changed since the operation." xml:space="preserve">
+    <value>File changed since the operation.</value>
+  </data>
+  <data name="File exceeds the inspection limit." xml:space="preserve">
+    <value>File exceeds the inspection limit.</value>
+  </data>
+  <data name="File name" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="Filter is too long." xml:space="preserve">
+    <value>Filter is too long.</value>
+  </data>
+  <data name="Filtered jobs are copy-only; sources are retained." xml:space="preserve">
+    <value>Filtered jobs are copy-only; sources are retained.</value>
+  </data>
+  <data name="Filters are copy-only; folder structure is preserved. Some providers cannot resume or limit server-side operations." xml:space="preserve">
+    <value>Filters are copy-only; folder structure is preserved. Some providers cannot resume or limit server-side operations.</value>
+  </data>
+  <data name="Folder tree" xml:space="preserve">
+    <value>Folder tree</value>
+  </data>
+  <data name="Ignore case" xml:space="preserve">
+    <value>Ignore case</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Import preferences" xml:space="preserve">
+    <value>Import preferences</value>
+  </data>
+  <data name="Include subfolders" xml:space="preserve">
+    <value>Include subfolders</value>
+  </data>
+  <data name="Incomplete result" xml:space="preserve">
+    <value>Incomplete result</value>
+  </data>
+  <data name="Invalid filter range." xml:space="preserve">
+    <value>Invalid filter range.</value>
+  </data>
+  <data name="Invalid number." xml:space="preserve">
+    <value>Invalid number.</value>
+  </data>
+  <data name="Invalid search range." xml:space="preserve">
+    <value>Invalid search range.</value>
+  </data>
+  <data name="Items examined" xml:space="preserve">
+    <value>Items examined</value>
+  </data>
+  <data name="Live search lists remote folders. The search is limited and can be canceled." xml:space="preserve">
+    <value>Live search lists remote folders. The search is limited and can be canceled.</value>
+  </data>
+  <data name="Live traversal of remote sources" xml:space="preserve">
+    <value>Live traversal of remote sources</value>
+  </data>
+  <data name="Load preview" xml:space="preserve">
+    <value>Load preview</value>
+  </data>
+  <data name="Loading…" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Manage custom tags" xml:space="preserve">
+    <value>Manage custom tags</value>
+  </data>
+  <data name="Maximum bytes" xml:space="preserve">
+    <value>Maximum bytes</value>
+  </data>
+  <data name="Measured transfer speed" xml:space="preserve">
+    <value>Measured transfer speed</value>
+  </data>
+  <data name="Minimum bytes" xml:space="preserve">
+    <value>Minimum bytes</value>
+  </data>
+  <data name="More folders — open this location" xml:space="preserve">
+    <value>More folders — open this location</value>
+  </data>
+  <data name="Move files" xml:space="preserve">
+    <value>Move files</value>
+  </data>
+  <data name="Name already exists." xml:space="preserve">
+    <value>Name already exists.</value>
+  </data>
+  <data name="Name is too long." xml:space="preserve">
+    <value>Name is too long.</value>
+  </data>
+  <data name="New name" xml:space="preserve">
+    <value>New name</value>
+  </data>
+  <data name="No command available." xml:space="preserve">
+    <value>No command available.</value>
+  </data>
+  <data name="No folders" xml:space="preserve">
+    <value>No folders</value>
+  </data>
+  <data name="No measured speed yet" xml:space="preserve">
+    <value>No measured speed yet</value>
+  </data>
+  <data name="No preview available" xml:space="preserve">
+    <value>No preview available</value>
+  </data>
+  <data name="No selection" xml:space="preserve">
+    <value>No selection</value>
+  </data>
+  <data name="No unchanged failed files can be retried." xml:space="preserve">
+    <value>No unchanged failed files can be retried.</value>
+  </data>
+  <data name="Not connected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="Only unchanged local files can be reversed. Copied files are kept under recovery names." xml:space="preserve">
+    <value>Only unchanged local files can be reversed. Copied files are kept under recovery names.</value>
+  </data>
+  <data name="Open in FileFluss" xml:space="preserve">
+    <value>Open in FileFluss</value>
+  </data>
+  <data name="Operation history" xml:space="preserve">
+    <value>Operation history</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Pause requested" xml:space="preserve">
+    <value>Pause requested</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Preferences file is too large." xml:space="preserve">
+    <value>Preferences file is too large.</value>
+  </data>
+  <data name="Preparing files for sharing" xml:space="preserve">
+    <value>Preparing files for sharing</value>
+  </data>
+  <data name="Preserve modification dates" xml:space="preserve">
+    <value>Preserve modification dates</value>
+  </data>
+  <data name="Preview pane" xml:space="preserve">
+    <value>Preview pane</value>
+  </data>
+  <data name="Previous workspace" xml:space="preserve">
+    <value>Previous workspace</value>
+  </data>
+  <data name="Queued" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="Quick Share" xml:space="preserve">
+    <value>Quick Share</value>
+  </data>
+  <data name="Quick Share is not available in the Windows context menu." xml:space="preserve">
+    <value>Quick Share is not available in the Windows context menu.</value>
+  </data>
+  <data name="Rate limit (KiB/s; 0 = unlimited)" xml:space="preserve">
+    <value>Rate limit (KiB/s; 0 = unlimited)</value>
+  </data>
+  <data name="Read both files to compare their content? Remote files up to 512 MiB may be downloaded." xml:space="preserve">
+    <value>Read both files to compare their content? Remote files up to 512 MiB may be downloaded.</value>
+  </data>
+  <data name="Read small remote text files" xml:space="preserve">
+    <value>Read small remote text files</value>
+  </data>
+  <data name="Read small remote text files? Total downloaded content is limited to 16 MB." xml:space="preserve">
+    <value>Read small remote text files? Total downloaded content is limited to 16 MB.</value>
+  </data>
+  <data name="Read-only" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Regular expression" xml:space="preserve">
+    <value>Regular expression</value>
+  </data>
+  <data name="Remove the saved workspace?" xml:space="preserve">
+    <value>Remove the saved workspace?</value>
+  </data>
+  <data name="Removing a tag from this menu does not remove it from files." xml:space="preserve">
+    <value>Removing a tag from this menu does not remove it from files.</value>
+  </data>
+  <data name="Replace appearance and layout preferences? Accounts and credentials are not affected." xml:space="preserve">
+    <value>Replace appearance and layout preferences? Accounts and credentials are not affected.</value>
+  </data>
+  <data name="Replace if newer" xml:space="preserve">
+    <value>Replace if newer</value>
+  </data>
+  <data name="Replace the saved workspace?" xml:space="preserve">
+    <value>Replace the saved workspace?</value>
+  </data>
+  <data name="Resolve invalid names before applying." xml:space="preserve">
+    <value>Resolve invalid names before applying.</value>
+  </data>
+  <data name="Retry failed files" xml:space="preserve">
+    <value>Retry failed files</value>
+  </data>
+  <data name="Retry only failed regular files after checking that the sources still match?" xml:space="preserve">
+    <value>Retry only failed regular files after checking that the sources still match?</value>
+  </data>
+  <data name="SHA-256 verification failed; source retained." xml:space="preserve">
+    <value>SHA-256 verification failed; source retained.</value>
+  </data>
+  <data name="Safe batch rename is not supported by this provider." xml:space="preserve">
+    <value>Safe batch rename is not supported by this provider.</value>
+  </data>
+  <data name="Saved searches" xml:space="preserve">
+    <value>Saved searches</value>
+  </data>
+  <data name="Select a destination." xml:space="preserve">
+    <value>Select a destination.</value>
+  </data>
+  <data name="Share files" xml:space="preserve">
+    <value>Share files</value>
+  </data>
+  <data name="Shortcut" xml:space="preserve">
+    <value>Shortcut</value>
+  </data>
+  <data name="Show folders" xml:space="preserve">
+    <value>Show folders</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="Skipped by conflict policy." xml:space="preserve">
+    <value>Skipped by conflict policy.</value>
+  </data>
+  <data name="Start transfer" xml:space="preserve">
+    <value>Start transfer</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Target path" xml:space="preserve">
+    <value>Target path</value>
+  </data>
+  <data name="The destination does not support verified arrivals." xml:space="preserve">
+    <value>The destination does not support verified arrivals.</value>
+  </data>
+  <data name="The installed mail client refused the attachments." xml:space="preserve">
+    <value>The installed mail client refused the attachments.</value>
+  </data>
+  <data name="The source was retained because the copy is incomplete." xml:space="preserve">
+    <value>The source was retained because the copy is incomplete.</value>
+  </data>
+  <data name="This item cannot be renamed." xml:space="preserve">
+    <value>This item cannot be renamed.</value>
+  </data>
+  <data name="This provider cannot safely remove empty source folders. Use Copy instead." xml:space="preserve">
+    <value>This provider cannot safely remove empty source folders. Use Copy instead.</value>
+  </data>
+  <data name="Too many items." xml:space="preserve">
+    <value>Too many items.</value>
+  </data>
+  <data name="Too many tabs." xml:space="preserve">
+    <value>Too many tabs.</value>
+  </data>
+  <data name="Too many workspaces." xml:space="preserve">
+    <value>Too many workspaces.</value>
+  </data>
+  <data name="Transfer center" xml:space="preserve">
+    <value>Transfer center</value>
+  </data>
+  <data name="Transfer preparation limit exceeded." xml:space="preserve">
+    <value>Transfer preparation limit exceeded.</value>
+  </data>
+  <data name="Type a path. Ctrl+Space requests remote suggestions." xml:space="preserve">
+    <value>Type a path. Ctrl+Space requests remote suggestions.</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Undo was interrupted. Check these file paths:" xml:space="preserve">
+    <value>Undo was interrupted. Check these file paths:</value>
+  </data>
+  <data name="Unsafe or unsupported source entry." xml:space="preserve">
+    <value>Unsafe or unsupported source entry.</value>
+  </data>
+  <data name="Verify SHA-256 after copying" xml:space="preserve">
+    <value>Verify SHA-256 after copying</value>
+  </data>
+  <data name="Verifying SHA-256" xml:space="preserve">
+    <value>Verifying SHA-256</value>
+  </data>
+  <data name="Windows commands" xml:space="preserve">
+    <value>Windows commands</value>
+  </data>
+  <data name="Windows properties" xml:space="preserve">
+    <value>Windows properties</value>
+  </data>
+  <data name="Windows sharing" xml:space="preserve">
+    <value>Windows sharing</value>
+  </data>
+  <data name="Workspace" xml:space="preserve">
+    <value>Workspace</value>
+  </data>
+  <data name="Workspace name" xml:space="preserve">
+    <value>Workspace name</value>
+  </data>
+  <data name="Workspaces" xml:space="preserve">
+    <value>Workspaces</value>
+  </data>
+  <data name="{0} files, {1} folders selected" xml:space="preserve">
+    <value>{0} files, {1} folders selected</value>
+  </data>
+  <data name="Conflict policy" xml:space="preserve">
+    <value>Conflict policy</value>
+  </data>
+  <data name="Destination account" xml:space="preserve">
+    <value>Destination account</value>
+  </data>
+  <data name="Destination folder" xml:space="preserve">
+    <value>Destination folder</value>
+  </data>
+  <data name="Exclude masks" xml:space="preserve">
+    <value>Exclude masks</value>
+  </data>
+  <data name="Exclude masks (; separated)" xml:space="preserve">
+    <value>Exclude masks (; separated)</value>
+  </data>
+  <data name="Include masks (; separated)" xml:space="preserve">
+    <value>Include masks (; separated)</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="Letter case" xml:space="preserve">
+    <value>Letter case</value>
+  </data>
+  <data name="Match" xml:space="preserve">
+    <value>Match</value>
+  </data>
+  <data name="Maximum file size (bytes)" xml:space="preserve">
+    <value>Maximum file size (bytes)</value>
+  </data>
+  <data name="Minimum file size (bytes)" xml:space="preserve">
+    <value>Minimum file size (bytes)</value>
+  </data>
+  <data name="Modified after" xml:space="preserve">
+    <value>Modified after</value>
+  </data>
+  <data name="Modified before" xml:space="preserve">
+    <value>Modified before</value>
+  </data>
+  <data name="Name template" xml:space="preserve">
+    <value>Name template</value>
+  </data>
+  <data name="Parallel files" xml:space="preserve">
+    <value>Parallel files</value>
+  </data>
+  <data name="Pause queue" xml:space="preserve">
+    <value>Pause queue</value>
+  </data>
+  <data name="Preferences" xml:space="preserve">
+    <value>Preferences</value>
+  </data>
+  <data name="Property" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="Property contains" xml:space="preserve">
+    <value>Property contains</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Size range (bytes)" xml:space="preserve">
+    <value>Size range (bytes)</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="Start number" xml:space="preserve">
+    <value>Start number</value>
+  </data>
+  <data name="Text content" xml:space="preserve">
+    <value>Text content</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Origin" xml:space="preserve">
+    <value>Origin</value>
+  </data>
+  <data name="Cached" xml:space="preserve">
+    <value>Cached</value>
+  </data>
+  <data name="Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Ask each time" xml:space="preserve">
+    <value>Ask each time</value>
+  </data>
+  <data name="Lowercase" xml:space="preserve">
+    <value>Lowercase</value>
+  </data>
+  <data name="Uppercase" xml:space="preserve">
+    <value>Uppercase</value>
+  </data>
+  <data name="Title case" xml:space="preserve">
+    <value>Title case</value>
+  </data>
+  <data name="Unchanged" xml:space="preserve">
+    <value>Unchanged</value>
+  </data>
+  <data name="Contains" xml:space="preserve">
+    <value>Contains</value>
+  </data>
+  <data name="File mask" xml:space="preserve">
+    <value>File mask</value>
+  </data>
+  <data name="Expanded view" xml:space="preserve">
+    <value>Expanded view</value>
+  </data>
+  <data name="Resume queue" xml:space="preserve">
+    <value>Resume queue</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Contents match" xml:space="preserve">
+    <value>Contents match</value>
+  </data>
+  <data name="Contents differ" xml:space="preserve">
+    <value>Contents differ</value>
+  </data>
+  <data name="Calculate SHA-256" xml:space="preserve">
+    <value>Calculate SHA-256</value>
+  </data>
+  <data name="Save workspace…" xml:space="preserve">
+    <value>Save workspace…</value>
+  </data>
+  <data name="Import workspace…" xml:space="preserve">
+    <value>Import workspace…</value>
+  </data>
+  <data name="Export current workspace…" xml:space="preserve">
+    <value>Export current workspace…</value>
+  </data>
+  <data name="Add the Open in FileFluss command for folders in Explorer?" xml:space="preserve">
+    <value>Add the Open in FileFluss command for folders in Explorer?</value>
+  </data>
+  <data name="Remove the FileFluss command from Explorer?" xml:space="preserve">
+    <value>Remove the FileFluss command from Explorer?</value>
+  </data>
+  <data name="Explorer command added for the current user." xml:space="preserve">
+    <value>Explorer command added for the current user.</value>
+  </data>
+  <data name="Explorer command removed." xml:space="preserve">
+    <value>Explorer command removed.</value>
+  </data>
 </root>

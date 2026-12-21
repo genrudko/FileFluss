@@ -454,7 +454,12 @@ try {
         -not $process.WaitForExit(30000) -or $process.ExitCode -ne 0) { throw 'Restored application did not exit cleanly.' }
     Write-Host 'PASS: both tab groups restored after restart, including history and gallery.'
     # A separate launch verifies the new ribbon without weakening the legacy regression.
+    Set-Content -Path (Join-Path $fixture 'ff-modern-file.txt') -Value 'ff-modern-preview-sentinel'
+    $modernDestination=Join-Path $data 'modern-transfer-destination'
+    New-Item -ItemType Directory -Force $modernDestination | Out-Null
+    Set-ItemProperty -Path $themeKey -Name AppsUseLightTheme -Value 1
     $persisted=Get-Content -Raw (Join-Path $data 'settings.json') | ConvertFrom-Json
+    $persisted.SinglePaneMode=$true
     $persisted.UseRibbon=$true
     $persisted.RibbonCollapsed=$false
     $persisted | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $data 'settings.json')
@@ -497,6 +502,93 @@ try {
     Save-Window $script:columnDialog 'column-chooser-ru.png'
     if (-not [SmokeWindow]::PostMessage($script:columnDialogHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero)) {throw 'Column chooser cannot close.'}
     Wait-Until { [SmokeWindow]::IsWindowEnabled($mainHwnd) -and -not [SmokeWindow]::IsWindow($script:columnDialogHwnd) } 'Column chooser did not close.'
+
+    # Exercise the actual prepared transfer, search, preview and folder tree on a disposable fixture.
+    function Open-ModernDialog([string]$title,[string]$id) {
+        $script:modernDialog=$null
+        Wait-Until {
+            $candidate=[SmokeWindow]::FindWindow([IntPtr]::Zero,$title)
+            if ($candidate -eq [IntPtr]::Zero -or $candidate -eq $mainHwnd) {return $false}
+            $ownerPid=[uint32]0
+            [void][SmokeWindow]::GetWindowThreadProcessId($candidate,[ref]$ownerPid)
+            if ($ownerPid -ne [uint32]$process.Id) {return $false}
+            $script:modernDialog=[System.Windows.Automation.AutomationElement]::FromHandle($candidate)
+            return $null -ne (Find-Id $script:modernDialog $id)
+        } "Modern dialog did not open: $title" 25
+        return $script:modernDialog
+    }
+    function Close-ModernDialog($dialog) {
+        $handle=[IntPtr]$dialog.Current.NativeWindowHandle
+        if (-not [SmokeWindow]::PostMessage($handle,0x10,[IntPtr]::Zero,[IntPtr]::Zero)) {throw 'Cannot close modern dialog.'}
+        Wait-Until { -not [SmokeWindow]::IsWindow($handle) } 'Modern dialog did not close.'
+    }
+    function Invoke-Modern($root,[string]$id) {
+        $control=Find-Id $root $id
+        if (-not $control) {throw "Missing automation control: $id"}
+        $control.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+    function Set-ModernText($root,[string]$id,[string]$value) {
+        $control=Find-Id $root $id
+        if (-not $control) {throw "Missing automation text field: $id"}
+        $control.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($value)
+    }
+    $left=Find-Id $main 'LeftNavigationPanel'
+    Select-Tab $left 1
+    Wait-Row $left 'ff-modern-file.txt'
+    $row=Find-Named (Find-Id $left 'NavigationFileList') 'ff-modern-file.txt'
+    $row.SetFocus()
+    $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Invoke-Modern $main 'RibbonPreviewPane'
+    Wait-Until {
+        $preview=Find-Id $main 'EmbeddedTextPreview'
+        $preview -and $preview.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value.Contains('ff-modern-preview-sentinel')
+    } 'Embedded preview did not display fixture bytes.' 20
+    Save-Window $main 'embedded-preview-ru.png'
+    Invoke-Modern $main 'RibbonPreviewPane'
+    Invoke-Modern $main 'RibbonFolderTree'
+    Wait-Until { $tree=Find-Id $main 'SidebarFolderTree';$tree -and -not $tree.Current.IsOffscreen } 'Folder tree did not appear.'
+    Save-Window $main 'folder-tree-ru.png'
+    Invoke-Modern $main 'RibbonFolderTree'
+    Invoke-Modern $main 'RibbonTabTools'
+    Invoke-Modern $main 'RibbonAdvancedSearch'
+    $search=Open-ModernDialog 'Расширенный поиск' 'AdvancedSearchName'
+    Set-ModernText $search 'AdvancedSearchName' 'ff-modern-file.txt'
+    Invoke-Modern $search 'AdvancedSearchStart'
+    Wait-Until {
+        $grid=Find-Id $search 'AdvancedSearchResults'
+        $grid -and (Find-Named $grid 'ff-modern-file.txt')
+    } 'Advanced search did not return fixture.' 30
+    Save-Window $search 'advanced-search-ru.png'
+    Close-ModernDialog $search
+    Invoke-Modern $main 'RibbonTabHome'
+    # Test the non-destructive rename preview, then cancel. Swap/rollback are covered by engine tests.
+    $row=Find-Named (Find-Id $left 'NavigationFileList') 'ff-modern-file.txt'
+    $row.SetFocus()
+    $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Invoke-Modern $main 'RibbonBatchRename'
+    $rename=Open-ModernDialog 'Массовое переименование' 'BatchResults'
+    Set-ModernText $rename 'BatchTemplate' 'ff-modern-renamed'
+    Wait-Until { Find-Named (Find-Id $rename 'BatchResults') 'ff-modern-renamed.txt' } 'Batch rename preview missing.'
+    Save-Window $rename 'batch-rename-ru.png'
+    Close-ModernDialog $rename
+    if (-not (Test-Path (Join-Path $fixture 'ff-modern-file.txt'))) {throw 'Cancelled rename changed source.'}
+    Invoke-Modern $main 'RibbonCopyToOtherPanel'
+    $prepare=Open-ModernDialog 'Копирование или перемещение' 'TransferDestinationPath'
+    Set-ModernText $prepare 'TransferDestinationPath' $modernDestination
+    Set-ModernText $prepare 'TransferIncludeMasks' '*.txt'
+    $verify=Find-Id $prepare 'TransferVerifySha256'
+    $verify.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    Save-Window $prepare 'transfer-preparation-ru.png'
+    Invoke-Modern $prepare 'TransferStart'
+    $arrival=Join-Path $modernDestination 'ff-modern-file.txt'
+    Wait-Until { (Test-Path $arrival) -and (Get-Content -Raw $arrival).Contains('ff-modern-preview-sentinel') } 'Prepared transfer did not copy fixture.' 35
+    if ((Get-FileHash $arrival).Hash -ne (Get-FileHash (Join-Path $fixture 'ff-modern-file.txt')).Hash) {throw 'Prepared copy hash mismatch.'}
+    Wait-Until { $candidate=[SmokeWindow]::FindWindow([IntPtr]::Zero,'Сведения о передаче'); $candidate -ne [IntPtr]::Zero } 'Transfer details missing.' 10
+    $detailsHwnd=[SmokeWindow]::FindWindow([IntPtr]::Zero,'Сведения о передаче')
+    $details=[System.Windows.Automation.AutomationElement]::FromHandle($detailsHwnd)
+    Save-Window $details 'transfer-details-ru.png'
+    Close-ModernDialog $details
+    Write-Host 'PASS: embedded preview, folder tree, advanced search, rename preview and verified prepared copy.'
     (Find-Id $main 'RibbonCompact').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Wait-Until { $null -eq (Find-Id $main 'RibbonTabView') } 'Compact mode did not hide ribbon.'
     if (-not [SmokeWindow]::PostMessage($mainHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero) -or
@@ -506,7 +598,7 @@ try {
     Write-Host 'PASS: actual ribbon, collapse/expand, column chooser and persisted compact switch.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }

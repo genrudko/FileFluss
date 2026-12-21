@@ -36,6 +36,13 @@ internal sealed class TransferPreparationWindow : Window
     public TransferPreparationWindow(MainViewModel main,FileProvider source,IReadOnlyList<CloudFileItem> items,PanelLocation initial,bool move)
     {
         _source=source;_items=items;_initial=initial;
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_path,"TransferDestinationPath");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_include,"TransferIncludeMasks");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_verify,"TransferVerifySha256");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_start,"TransferStart");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_calculate,"TransferCalculate");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_estimate,"TransferEstimate");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_queue,"TransferQueue");
         Title=L("Copy or move files");Owner=main.Shell.Window;Width=740;Height=690;MinWidth=560;MinHeight=450;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;ShowInTaskbar=false;
         _move.IsChecked=move;_move.IsEnabled=items.All(i=>i.IsModifiable)&&!main.ActivePanel.IsReadOnly;

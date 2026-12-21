@@ -33,6 +33,11 @@ public sealed class BatchRenameWindow:Window
     {
         _main=main;_panel=panel;_provider=panel.Provider!;_location=panel.Location;
         _items=panel.SelectedItems;
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_find,"BatchFind");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_replace,"BatchReplace");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_template,"BatchTemplate");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_apply,"BatchApply");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_grid,"BatchResults");
         Owner=main.Shell.Window;Title=L("Batch rename");Width=850;Height=630;MinWidth=620;MinHeight=450;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;ShowInTaskbar=false;
         var root=new DockPanel{Margin=new Thickness(16)};
@@ -95,6 +100,7 @@ public sealed class BatchRenameWindow:Window
         _work=cts;_fields.IsEnabled=false;_apply.IsEnabled=false;
         try
         {
+            var before=await MainViewModel.CaptureRenameIdentityAsync(_provider,_plan);
             var result=await Task.Run(()=>BatchRenaming.ExecuteAsync(_provider,_location.Path,_plan,(done,total)=>Dispatcher.BeginInvoke(()=>_status.Text=$"{done}/{total}"),cts.Token),cts.Token);
             if(result.Complete)
             {
@@ -105,7 +111,7 @@ public sealed class BatchRenameWindow:Window
                     foreach(var (p,temporary) in moves)_main.Services.Tags.MoveSubtree(scope,p.Item.Path,temporary);
                     foreach(var (p,temporary) in moves)_main.Services.Tags.MoveSubtree(scope,temporary,_provider.CombinePath(_location.Path,p.Name));
                 }
-                await _main.RecordBatchRenameAsync(_provider,_location,_plan);
+                await _main.RecordBatchRenameAsync(_provider,_location,_plan,before);
             }
             _status.Text=string.Join(Environment.NewLine,result.Outcomes.Select(r=>$"{r.OriginalName} → {r.CurrentName}"+(r.Error is null?"":" — "+r.Error)).Take(100));
             _grid.ItemsSource=result.Outcomes.Select(o=>new {Item=new{Name=o.OriginalName},Name=o.CurrentName,Problem=o.Error}).ToList();

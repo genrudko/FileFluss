@@ -5094,4 +5094,565 @@ RAR 是 RARLAB 的试用软件：最多可使用 40 天，之后需要在 rarlab
   <data name="Year" xml:space="preserve">
     <value>年份</value>
   </data>
+  <data name="Add to queue" xml:space="preserve">
+    <value>加入队列</value>
+  </data>
+  <data name="Advanced search" xml:space="preserve">
+    <value>高级搜索</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Apply these names?" xml:space="preserve">
+    <value>应用这些名称？</value>
+  </data>
+  <data name="Archive contents" xml:space="preserve">
+    <value>压缩包内容</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>可用</value>
+  </data>
+  <data name="Batch rename" xml:space="preserve">
+    <value>批量重命名</value>
+  </data>
+  <data name="Browse…" xml:space="preserve">
+    <value>浏览…</value>
+  </data>
+  <data name="Calculate size and free space" xml:space="preserve">
+    <value>计算大小和可用空间</value>
+  </data>
+  <data name="Cancel calculation" xml:space="preserve">
+    <value>取消计算</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>已取消</value>
+  </data>
+  <data name="Cannot create a private temporary folder." xml:space="preserve">
+    <value>无法创建私有临时文件夹。</value>
+  </data>
+  <data name="Change extension" xml:space="preserve">
+    <value>更改扩展名</value>
+  </data>
+  <data name="Choose search sources." xml:space="preserve">
+    <value>请选择搜索来源。</value>
+  </data>
+  <data name="Compact view" xml:space="preserve">
+    <value>紧凑视图</value>
+  </data>
+  <data name="Compare SHA-256" xml:space="preserve">
+    <value>比较 SHA-256</value>
+  </data>
+  <data name="Concurrent jobs" xml:space="preserve">
+    <value>并行任务</value>
+  </data>
+  <data name="Conflicting file and folder types." xml:space="preserve">
+    <value>文件与文件夹类型冲突。</value>
+  </data>
+  <data name="Continue in background" xml:space="preserve">
+    <value>在后台继续</value>
+  </data>
+  <data name="Copy or move files" xml:space="preserve">
+    <value>复制或移动文件</value>
+  </data>
+  <data name="Current folder~2" xml:space="preserve">
+    <value>当前文件夹</value>
+  </data>
+  <data name="Details pane" xml:space="preserve">
+    <value>详细信息窗格</value>
+  </data>
+  <data name="Digits" xml:space="preserve">
+    <value>位数</value>
+  </data>
+  <data name="Download selected files to a private temporary folder before sharing? The limit is 256 MB; copies expire after 24 hours." xml:space="preserve">
+    <value>共享前将选中文件下载到私有临时文件夹？上限 256 MB，副本保留 24 小时。</value>
+  </data>
+  <data name="Duplicate destination name." xml:space="preserve">
+    <value>目标名称重复。</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>空</value>
+  </data>
+  <data name="Enter a new tag name (up to 64 characters)." xml:space="preserve">
+    <value>输入新标签名（最多 64 个字符）。</value>
+  </data>
+  <data name="Enter an absolute path." xml:space="preserve">
+    <value>请输入绝对路径。</value>
+  </data>
+  <data name="Estimate incomplete" xml:space="preserve">
+    <value>估算不完整</value>
+  </data>
+  <data name="Estimated data exceeds available space. (Gross estimate)" xml:space="preserve">
+    <value>预计数据量超出可用空间（总量估算）。</value>
+  </data>
+  <data name="Excluded" xml:space="preserve">
+    <value>已排除</value>
+  </data>
+  <data name="Expand to list folders" xml:space="preserve">
+    <value>展开以列出文件夹</value>
+  </data>
+  <data name="Explorer integration" xml:space="preserve">
+    <value>资源管理器集成</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="Export preferences" xml:space="preserve">
+    <value>导出设置</value>
+  </data>
+  <data name="Export report" xml:space="preserve">
+    <value>导出报告</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="File changed during inspection." xml:space="preserve">
+    <value>文件在检查期间发生变化。</value>
+  </data>
+  <data name="File changed since the operation." xml:space="preserve">
+    <value>文件在操作后发生变化。</value>
+  </data>
+  <data name="File exceeds the inspection limit." xml:space="preserve">
+    <value>文件超出检查大小限制。</value>
+  </data>
+  <data name="File name" xml:space="preserve">
+    <value>文件名</value>
+  </data>
+  <data name="Filter is too long." xml:space="preserve">
+    <value>筛选条件过长。</value>
+  </data>
+  <data name="Filtered jobs are copy-only; sources are retained." xml:space="preserve">
+    <value>筛选任务仅复制，保留源文件。</value>
+  </data>
+  <data name="Filters are copy-only; folder structure is preserved. Some providers cannot resume or limit server-side operations." xml:space="preserve">
+    <value>筛选仅用于复制，保留文件夹结构。部分服务不支持续传或限制服务器端操作。</value>
+  </data>
+  <data name="Folder tree" xml:space="preserve">
+    <value>文件夹树</value>
+  </data>
+  <data name="Ignore case" xml:space="preserve">
+    <value>忽略大小写</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Import preferences" xml:space="preserve">
+    <value>导入设置</value>
+  </data>
+  <data name="Include subfolders" xml:space="preserve">
+    <value>包含子文件夹</value>
+  </data>
+  <data name="Incomplete result" xml:space="preserve">
+    <value>结果不完整</value>
+  </data>
+  <data name="Invalid filter range." xml:space="preserve">
+    <value>筛选范围无效。</value>
+  </data>
+  <data name="Invalid number." xml:space="preserve">
+    <value>数字无效。</value>
+  </data>
+  <data name="Invalid search range." xml:space="preserve">
+    <value>搜索范围无效。</value>
+  </data>
+  <data name="Items examined" xml:space="preserve">
+    <value>已检查项目</value>
+  </data>
+  <data name="Live search lists remote folders. The search is limited and can be canceled." xml:space="preserve">
+    <value>实时搜索遍历远程文件夹，搜索有上限且可取消。</value>
+  </data>
+  <data name="Live traversal of remote sources" xml:space="preserve">
+    <value>实时遍历远程来源</value>
+  </data>
+  <data name="Load preview" xml:space="preserve">
+    <value>加载预览</value>
+  </data>
+  <data name="Loading…" xml:space="preserve">
+    <value>正在加载…</value>
+  </data>
+  <data name="Manage custom tags" xml:space="preserve">
+    <value>管理自定义标签</value>
+  </data>
+  <data name="Maximum bytes" xml:space="preserve">
+    <value>最大字节数</value>
+  </data>
+  <data name="Measured transfer speed" xml:space="preserve">
+    <value>实测传输速度</value>
+  </data>
+  <data name="Minimum bytes" xml:space="preserve">
+    <value>最小字节数</value>
+  </data>
+  <data name="More folders — open this location" xml:space="preserve">
+    <value>更多文件夹，请打开此位置</value>
+  </data>
+  <data name="Move files" xml:space="preserve">
+    <value>移动文件</value>
+  </data>
+  <data name="Name already exists." xml:space="preserve">
+    <value>名称已存在。</value>
+  </data>
+  <data name="Name is too long." xml:space="preserve">
+    <value>名称过长。</value>
+  </data>
+  <data name="New name" xml:space="preserve">
+    <value>新名称</value>
+  </data>
+  <data name="No command available." xml:space="preserve">
+    <value>无可用命令。</value>
+  </data>
+  <data name="No folders" xml:space="preserve">
+    <value>无文件夹</value>
+  </data>
+  <data name="No measured speed yet" xml:space="preserve">
+    <value>尚无实测速率</value>
+  </data>
+  <data name="No preview available" xml:space="preserve">
+    <value>无可用预览</value>
+  </data>
+  <data name="No selection" xml:space="preserve">
+    <value>未选择项目</value>
+  </data>
+  <data name="No unchanged failed files can be retried." xml:space="preserve">
+    <value>没有可重试的未更改失败文件。</value>
+  </data>
+  <data name="Not connected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>现在</value>
+  </data>
+  <data name="Only unchanged local files can be reversed. Copied files are kept under recovery names." xml:space="preserve">
+    <value>仅可撤销未更改的本地文件。副本以恢复名称保留。</value>
+  </data>
+  <data name="Open in FileFluss" xml:space="preserve">
+    <value>在 FileFluss 中打开</value>
+  </data>
+  <data name="Operation history" xml:space="preserve">
+    <value>操作历史</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>暂停</value>
+  </data>
+  <data name="Pause requested" xml:space="preserve">
+    <value>已请求暂停</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="Preferences file is too large." xml:space="preserve">
+    <value>设置文件过大。</value>
+  </data>
+  <data name="Preparing files for sharing" xml:space="preserve">
+    <value>正在准备共享文件</value>
+  </data>
+  <data name="Preserve modification dates" xml:space="preserve">
+    <value>保留修改日期</value>
+  </data>
+  <data name="Preview pane" xml:space="preserve">
+    <value>预览窗格</value>
+  </data>
+  <data name="Previous workspace" xml:space="preserve">
+    <value>上一个工作区</value>
+  </data>
+  <data name="Queued" xml:space="preserve">
+    <value>排队中</value>
+  </data>
+  <data name="Quick Share" xml:space="preserve">
+    <value>快速分享 (Quick Share)</value>
+  </data>
+  <data name="Quick Share is not available in the Windows context menu." xml:space="preserve">
+    <value>Windows 上下文菜单中没有 Quick Share。</value>
+  </data>
+  <data name="Rate limit (KiB/s; 0 = unlimited)" xml:space="preserve">
+    <value>限速（KiB/s；0 为不限速）</value>
+  </data>
+  <data name="Read both files to compare their content? Remote files up to 512 MiB may be downloaded." xml:space="preserve">
+    <value>读取两个文件以比较内容？可能下载不超过 512 MiB 的远程文件。</value>
+  </data>
+  <data name="Read small remote text files" xml:space="preserve">
+    <value>读取小型远程文本文件</value>
+  </data>
+  <data name="Read small remote text files? Total downloaded content is limited to 16 MB." xml:space="preserve">
+    <value>读取小型远程文本文件？下载总量限制为 16 MB。</value>
+  </data>
+  <data name="Read-only" xml:space="preserve">
+    <value>只读</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="Regular expression" xml:space="preserve">
+    <value>正则表达式</value>
+  </data>
+  <data name="Remove the saved workspace?" xml:space="preserve">
+    <value>删除已保存的工作区？</value>
+  </data>
+  <data name="Removing a tag from this menu does not remove it from files." xml:space="preserve">
+    <value>从菜单移除标签不会删除文件上的标签。</value>
+  </data>
+  <data name="Replace appearance and layout preferences? Accounts and credentials are not affected." xml:space="preserve">
+    <value>替换外观和布局设置？账户和凭据不受影响。</value>
+  </data>
+  <data name="Replace if newer" xml:space="preserve">
+    <value>较新时替换</value>
+  </data>
+  <data name="Replace the saved workspace?" xml:space="preserve">
+    <value>替换已保存的工作区？</value>
+  </data>
+  <data name="Resolve invalid names before applying." xml:space="preserve">
+    <value>应用前请修正无效名称。</value>
+  </data>
+  <data name="Retry failed files" xml:space="preserve">
+    <value>重试失败文件</value>
+  </data>
+  <data name="Retry only failed regular files after checking that the sources still match?" xml:space="preserve">
+    <value>确认源文件未改变后，仅重试失败的普通文件？</value>
+  </data>
+  <data name="SHA-256 verification failed; source retained." xml:space="preserve">
+    <value>SHA-256 校验失败，源文件已保留。</value>
+  </data>
+  <data name="Safe batch rename is not supported by this provider." xml:space="preserve">
+    <value>此服务不支持安全批量重命名。</value>
+  </data>
+  <data name="Saved searches" xml:space="preserve">
+    <value>已保存搜索</value>
+  </data>
+  <data name="Select a destination." xml:space="preserve">
+    <value>请选择目标位置。</value>
+  </data>
+  <data name="Share files" xml:space="preserve">
+    <value>共享文件</value>
+  </data>
+  <data name="Shortcut" xml:space="preserve">
+    <value>快捷方式</value>
+  </data>
+  <data name="Show folders" xml:space="preserve">
+    <value>显示文件夹</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>已跳过</value>
+  </data>
+  <data name="Skipped by conflict policy." xml:space="preserve">
+    <value>根据冲突策略跳过。</value>
+  </data>
+  <data name="Start transfer" xml:space="preserve">
+    <value>开始传输</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Target path" xml:space="preserve">
+    <value>目标路径</value>
+  </data>
+  <data name="The destination does not support verified arrivals." xml:space="preserve">
+    <value>目标位置不支持校验已传输文件。</value>
+  </data>
+  <data name="The installed mail client refused the attachments." xml:space="preserve">
+    <value>已安装的邮件客户端拒绝了附件。</value>
+  </data>
+  <data name="The source was retained because the copy is incomplete." xml:space="preserve">
+    <value>复制不完整，已保留源文件。</value>
+  </data>
+  <data name="This item cannot be renamed." xml:space="preserve">
+    <value>无法重命名此项目。</value>
+  </data>
+  <data name="This provider cannot safely remove empty source folders. Use Copy instead." xml:space="preserve">
+    <value>此服务无法安全删除空源文件夹，请改用复制。</value>
+  </data>
+  <data name="Too many items." xml:space="preserve">
+    <value>项目过多。</value>
+  </data>
+  <data name="Too many tabs." xml:space="preserve">
+    <value>标签页过多。</value>
+  </data>
+  <data name="Too many workspaces." xml:space="preserve">
+    <value>工作区过多。</value>
+  </data>
+  <data name="Transfer center" xml:space="preserve">
+    <value>传输中心</value>
+  </data>
+  <data name="Transfer preparation limit exceeded." xml:space="preserve">
+    <value>超出传输准备限制。</value>
+  </data>
+  <data name="Type a path. Ctrl+Space requests remote suggestions." xml:space="preserve">
+    <value>输入路径。Ctrl+空格请求远程建议。</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="Undo was interrupted. Check these file paths:" xml:space="preserve">
+    <value>撤销已中断。请检查以下路径：</value>
+  </data>
+  <data name="Unsafe or unsupported source entry." xml:space="preserve">
+    <value>源项目不安全或不受支持。</value>
+  </data>
+  <data name="Verify SHA-256 after copying" xml:space="preserve">
+    <value>复制后校验 SHA-256</value>
+  </data>
+  <data name="Verifying SHA-256" xml:space="preserve">
+    <value>正在校验 SHA-256</value>
+  </data>
+  <data name="Windows commands" xml:space="preserve">
+    <value>Windows 命令</value>
+  </data>
+  <data name="Windows properties" xml:space="preserve">
+    <value>Windows 属性</value>
+  </data>
+  <data name="Windows sharing" xml:space="preserve">
+    <value>Windows 共享</value>
+  </data>
+  <data name="Workspace" xml:space="preserve">
+    <value>工作区</value>
+  </data>
+  <data name="Workspace name" xml:space="preserve">
+    <value>工作区名称</value>
+  </data>
+  <data name="Workspaces" xml:space="preserve">
+    <value>工作区</value>
+  </data>
+  <data name="{0} files, {1} folders selected" xml:space="preserve">
+    <value>已选择 {0} 个文件、{1} 个文件夹</value>
+  </data>
+  <data name="Conflict policy" xml:space="preserve">
+    <value>冲突策略</value>
+  </data>
+  <data name="Destination account" xml:space="preserve">
+    <value>目标账户</value>
+  </data>
+  <data name="Destination folder" xml:space="preserve">
+    <value>目标文件夹</value>
+  </data>
+  <data name="Exclude masks" xml:space="preserve">
+    <value>排除掩码</value>
+  </data>
+  <data name="Exclude masks (; separated)" xml:space="preserve">
+    <value>排除掩码（以 ; 分隔）</value>
+  </data>
+  <data name="Include masks (; separated)" xml:space="preserve">
+    <value>包含掩码（以 ; 分隔）</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>查找</value>
+  </data>
+  <data name="Letter case" xml:space="preserve">
+    <value>字母大小写</value>
+  </data>
+  <data name="Match" xml:space="preserve">
+    <value>匹配方式</value>
+  </data>
+  <data name="Maximum file size (bytes)" xml:space="preserve">
+    <value>最大文件大小（字节）</value>
+  </data>
+  <data name="Minimum file size (bytes)" xml:space="preserve">
+    <value>最小文件大小（字节）</value>
+  </data>
+  <data name="Modified after" xml:space="preserve">
+    <value>修改时间晚于</value>
+  </data>
+  <data name="Modified before" xml:space="preserve">
+    <value>修改时间早于</value>
+  </data>
+  <data name="Name template" xml:space="preserve">
+    <value>名称模板</value>
+  </data>
+  <data name="Parallel files" xml:space="preserve">
+    <value>并行文件数</value>
+  </data>
+  <data name="Pause queue" xml:space="preserve">
+    <value>暂停队列</value>
+  </data>
+  <data name="Preferences" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Property" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="Property contains" xml:space="preserve">
+    <value>属性包含</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="Size range (bytes)" xml:space="preserve">
+    <value>大小范围（字节）</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="Start number" xml:space="preserve">
+    <value>起始编号</value>
+  </data>
+  <data name="Text content" xml:space="preserve">
+    <value>文本内容</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Origin" xml:space="preserve">
+    <value>数据来源</value>
+  </data>
+  <data name="Cached" xml:space="preserve">
+    <value>缓存</value>
+  </data>
+  <data name="Live" xml:space="preserve">
+    <value>实时</value>
+  </data>
+  <data name="Ask each time" xml:space="preserve">
+    <value>每次询问</value>
+  </data>
+  <data name="Lowercase" xml:space="preserve">
+    <value>小写</value>
+  </data>
+  <data name="Uppercase" xml:space="preserve">
+    <value>大写</value>
+  </data>
+  <data name="Title case" xml:space="preserve">
+    <value>首字母大写</value>
+  </data>
+  <data name="Unchanged" xml:space="preserve">
+    <value>不变</value>
+  </data>
+  <data name="Contains" xml:space="preserve">
+    <value>包含</value>
+  </data>
+  <data name="File mask" xml:space="preserve">
+    <value>文件掩码</value>
+  </data>
+  <data name="Expanded view" xml:space="preserve">
+    <value>展开视图</value>
+  </data>
+  <data name="Resume queue" xml:space="preserve">
+    <value>恢复队列</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="Contents match" xml:space="preserve">
+    <value>内容一致</value>
+  </data>
+  <data name="Contents differ" xml:space="preserve">
+    <value>内容不同</value>
+  </data>
+  <data name="Calculate SHA-256" xml:space="preserve">
+    <value>计算 SHA-256</value>
+  </data>
+  <data name="Save workspace…" xml:space="preserve">
+    <value>保存工作区…</value>
+  </data>
+  <data name="Import workspace…" xml:space="preserve">
+    <value>导入工作区…</value>
+  </data>
+  <data name="Export current workspace…" xml:space="preserve">
+    <value>导出当前工作区…</value>
+  </data>
+  <data name="Add the Open in FileFluss command for folders in Explorer?" xml:space="preserve">
+    <value>在资源管理器文件夹菜单添加“在 FileFluss 中打开”？</value>
+  </data>
+  <data name="Remove the FileFluss command from Explorer?" xml:space="preserve">
+    <value>从资源管理器移除 FileFluss 命令？</value>
+  </data>
+  <data name="Explorer command added for the current user." xml:space="preserve">
+    <value>已为当前用户添加资源管理器命令。</value>
+  </data>
+  <data name="Explorer command removed." xml:space="preserve">
+    <value>已移除资源管理器命令。</value>
+  </data>
 </root>

@@ -14,6 +14,7 @@ namespace FileFluss.Core.Providers.YandexDisk;
 public sealed class YandexDiskProvider : CloudProvider
 {
     public override bool CanRenameWithoutOverwrite=>true;
+    public override bool CanMoveNatively=>true;
 
     private const string Api = "https://cloud-api.yandex.net/v1/disk";
     private const string OAuth = "https://oauth.yandex.ru";

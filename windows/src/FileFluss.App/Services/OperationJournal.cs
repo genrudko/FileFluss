@@ -36,7 +36,7 @@ public sealed class OperationJournal
     {
         Entries.Insert(0,entry);
         while(Entries.Count>1000)Entries.RemoveAt(Entries.Count-1);
-        if(entry.Files is {Count:>0}){_undo.Push(entry);_redo.Clear();}
+        if(!_busy&&entry.Files is {Count:>0}){_undo.Push(entry);_redo.Clear();}
         Persist();Changed?.Invoke(this,EventArgs.Empty);
     }
     private void Persist()

@@ -34,9 +34,10 @@ public sealed record WorkspaceProfile
     {
         var fallback=NavigationTabState.At(PanelLocation.Local(string.Empty),SortField.Name,true,FileListViewMode.List,false);
         static NavigationTabLayout Clean(NavigationTabLayout? layout,NavigationTabState fallback)
-            => (layout??new()).Normalize(fallback,_=>true) with {
-                Tabs=(layout??new()).Normalize(fallback,_=>true).Tabs.Select(t=>t.ForPersistence()).ToList()
-            };
+        {
+            var clean=(layout??new()).Normalize(fallback,_=>true);
+            return clean with {Tabs=clean.Tabs.Select(t=>t.ForPersistence()).ToList()};
+        }
         var placement=Placement is {} p && new[]{p.Left,p.Top,p.Width,p.Height}.All(double.IsFinite)
             ? p with {Width=Math.Clamp(p.Width,760,10000),Height=Math.Clamp(p.Height,420,10000)} : null;
         return this with {

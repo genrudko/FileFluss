@@ -52,7 +52,7 @@ public sealed class FilePreviewControl:UserControl,IDisposable
         if(!local||!FileFluss.Native.ShellMetadata.CanRead(row.Item))
         {
             Facts();
-            _fetch.Visibility=provider is not null&&!offline&&row.Item.Size>=0&&row.Item.Size<=MaxRemoteBytes&&row.Item.DownloadStatus==CloudDownloadStatus.Local?Visibility.Visible:Visibility.Collapsed;
+            _fetch.Visibility=!local&&provider is not null&&!offline&&row.Item.Size>=0&&row.Item.Size<=MaxRemoteBytes&&row.Item.DownloadStatus==CloudDownloadStatus.Local?Visibility.Visible:Visibility.Collapsed;
             return;
         }
         _=LoadAsync(false);
@@ -104,8 +104,10 @@ public sealed class FilePreviewControl:UserControl,IDisposable
             {Facts(L("No preview available"));return;}
             if(staging is not null)FileFluss.Core.IO.MarkOfTheWeb.Apply(path);
             var preview=await Task.Run(()=>{
+                var prepared=QuickLookWindow.Prepare(path,new Size(1200,1600));
+                if(prepared is QuickLookWindow.ImagePreview or QuickLookWindow.MediaPreview or QuickLookWindow.HandlerPreview)return prepared;
                 string? archive=null;try{archive=SafeArchivePreview.Read(path);}catch(Exception e)when(e is IOException or InvalidDataException or System.Xml.XmlException){}
-                return archive is not null?new QuickLookWindow.TextPreview(archive):QuickLookWindow.Prepare(path,new Size(1200,1600));
+                return archive is not null?new QuickLookWindow.TextPreview(archive):prepared;
             },cts.Token);
             if(cts.IsCancellationRequested||!ReferenceEquals(_loading,cts)||_disposed)return;
             switch(preview)
@@ -114,8 +116,9 @@ public sealed class FilePreviewControl:UserControl,IDisposable
                     _content.Content=new Image{Source=image.Bitmap,Stretch=Stretch.Uniform,Margin=new Thickness(6)};
                     break;
                 case QuickLookWindow.TextPreview text:
-                    _content.Content=new TextBox{Text=text.Text,IsReadOnly=true,TextWrapping=TextWrapping.Wrap,
+                    var editor=new TextBox{Text=text.Text,IsReadOnly=true,TextWrapping=TextWrapping.Wrap,
                         FontFamily=new FontFamily("Consolas"),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto};
+                    System.Windows.Automation.AutomationProperties.SetAutomationId(editor,"EmbeddedTextPreview");_content.Content=editor;
                     break;
                 case QuickLookWindow.MediaPreview:
                     var media=new MediaElement{Source=new Uri(path),LoadedBehavior=MediaState.Manual,UnloadedBehavior=MediaState.Close,Stretch=Stretch.Uniform};

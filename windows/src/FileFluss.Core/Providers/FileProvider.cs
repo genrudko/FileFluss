@@ -31,6 +31,7 @@ public abstract class FileProvider
     /// <summary>True for the local file system, whose paths are native Windows paths.</summary>
     public virtual bool IsLocal => false;
     public virtual bool CanRenameWithoutOverwrite=>false;
+    public virtual bool CanMoveNatively=>false;
     public virtual bool CanRemoveEmptyDirectory=>false;
     public virtual Task RemoveEmptyDirectoryAsync(string path,CancellationToken ct=default)
         =>Task.FromException(CloudProviderException.NotImplemented());

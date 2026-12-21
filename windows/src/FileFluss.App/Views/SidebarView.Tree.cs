@@ -15,6 +15,7 @@ public partial class SidebarView
     private sealed record TreeEntry(PanelLocation Location,string Title);
     private readonly Dictionary<TreeViewItem,CancellationTokenSource> _treeLoads=[];
     private int _treeRevision;
+    private readonly SemaphoreSlim _treeGate=new(2);
     private bool _treeSync;
 
     private void InitializeFolderTree()
@@ -104,12 +105,16 @@ public partial class SidebarView
         node.Items.Clear();node.Items.Add(new TreeViewItem{Header=L("Loading…"),IsEnabled=false});
         try
         {
-            var items=await Task.Run(()=>provider.ListDirectoryAsync(entry.Location.Path,cts.Token),cts.Token);
+            IReadOnlyList<CloudFileItem> items;
+            await _treeGate.WaitAsync(cts.Token);
+            try{items=await Task.Run(()=>provider.ListDirectoryAsync(entry.Location.Path,cts.Token),cts.Token);}
+            finally{_treeGate.Release();}
             if(cts.IsCancellationRequested||revision!=_treeRevision||!node.IsExpanded)return;
             node.Items.Clear();
-            var folders=items.Where(i=>i.IsDirectory&&!i.IsSymlink).OrderBy(i=>i.Name,StringComparer.CurrentCultureIgnoreCase).Take(1001).ToList();
-            foreach(var item in folders.Take(1000))node.Items.Add(TreeNode(new(entry.Location with {Path=item.Path},item.Name)));
-            if(folders.Count>1000)node.Items.Add(new TreeViewItem{Header=L("More folders — open this location"),IsEnabled=false});
+            int limit=Math.Min(1000,Math.Max(0,10000-Descendants(FolderTree).Count()));
+            var folders=items.Where(i=>i.IsDirectory&&!i.IsSymlink).OrderBy(i=>i.Name,StringComparer.CurrentCultureIgnoreCase).Take(limit+1).ToList();
+            foreach(var item in folders.Take(limit))node.Items.Add(TreeNode(new(entry.Location with {Path=item.Path},item.Name)));
+            if(folders.Count>limit)node.Items.Add(new TreeViewItem{Header=L("More folders — open this location"),IsEnabled=false});
             if(node.Items.Count==0)node.Items.Add(new TreeViewItem{Header=L("Empty"),IsEnabled=false});
             SynchronizeFolderTree();
         }

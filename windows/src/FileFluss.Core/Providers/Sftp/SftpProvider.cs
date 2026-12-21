@@ -35,6 +35,7 @@ namespace FileFluss.Core.Providers.Sftp;
 public sealed class SftpProvider : CloudProvider
 {
     public override bool CanRenameWithoutOverwrite=>true;
+    public override bool CanMoveNatively=>true;
 
     private const string LogCategory = "sftp";
 

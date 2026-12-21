@@ -212,10 +212,10 @@ public partial class MainWindow
                 Group("Arrange",RibbonMenuButton("Sort By",()=>View(_vm.ActiveSide).CreateSortMenu()),
                     RibbonMenuButton("Group by",()=>View(_vm.ActiveSide).CreateGroupMenu()));
                 Group("Show",C(KeyboardCommand.ToggleHiddenFiles),C(KeyboardCommand.QuickLook),
-                    RibbonButton("Preview pane",TogglePreview),RibbonButton("Details pane",ToggleDetails),
+                    RibbonButton("Preview pane",TogglePreview,id:"RibbonPreviewPane"),RibbonButton("Details pane",ToggleDetails,id:"RibbonDetailsPane"),
                     RibbonButton("File extensions",()=>settings.HideFileExtensions=!settings.HideFileExtensions));
                 Group("Panels",RibbonButton("Single Pane",()=>_vm.SinglePaneMode=!_vm.SinglePaneMode),
-                    RibbonButton("Folder tree",()=>settings.ShowFolderTree=!settings.ShowFolderTree),RibbonMenuButton("Workspaces",WorkspaceMenu),
+                    RibbonButton("Folder tree",()=>settings.ShowFolderTree=!settings.ShowFolderTree,id:"RibbonFolderTree"),RibbonMenuButton("Workspaces",WorkspaceMenu),
                     C(KeyboardCommand.SwapPanels),C(KeyboardCommand.RefreshActive));
                 break;
             case "Network and cloud":
@@ -234,7 +234,7 @@ public partial class MainWindow
             case "Tools":
                 Group("Transfers",RibbonButton("Transfer center",()=>FileFluss.App.Views.TransferCenterWindow.Show(this,_services.Transfers)));
                 Group("Search",C(KeyboardCommand.OpenSearch),C(KeyboardCommand.QuickFilter),
-                    RibbonButton("Advanced search",()=>new Views.Search.AdvancedSearchWindow(_vm).Show()),
+                    RibbonButton("Advanced search",()=>new Views.Search.AdvancedSearchWindow(_vm).Show(),id:"RibbonAdvancedSearch"),
                     RibbonButton("Find Duplicates…",()=>WindowsRegistry.Duplicates?.Invoke(this,_vm),()=>WindowsRegistry.Duplicates is not null));
                 Group("Storage",RibbonButton("Storage Analysis…",()=>ShowStorageAnalysis(RibbonPanel.Location)),C(KeyboardCommand.IndexCurrentSource));
                 Group("Tools",C(KeyboardCommand.OpenInTerminal),C(KeyboardCommand.OpenSettings),RibbonButton("Operation history",ShowOperationHistory));
@@ -251,7 +251,7 @@ public partial class MainWindow
                 Group("Clipboard",C(KeyboardCommand.CopyFiles),C(KeyboardCommand.CutFiles),C(KeyboardCommand.PasteFiles),C(KeyboardCommand.CopyPath));
                 Group("Organize",C(KeyboardCommand.CopyToOtherPanel),C(KeyboardCommand.MoveToOtherPanel),
                     C(KeyboardCommand.Rename),C(KeyboardCommand.DeleteToTrash));
-                Group("New",RibbonMenuButton("New",()=>Views.ShellMenus.New(_vm,RibbonPanel)),C(KeyboardCommand.NewTab),RibbonButton("Batch rename",ShowBatchRename,CanBatchRename));
+                Group("New",RibbonMenuButton("New",()=>Views.ShellMenus.New(_vm,RibbonPanel)),C(KeyboardCommand.NewTab),RibbonButton("Batch rename",ShowBatchRename,CanBatchRename,id:"RibbonBatchRename"));
                 Group("Selection",C(KeyboardCommand.SelectAll),C(KeyboardCommand.DeselectAll),C(KeyboardCommand.InvertSelection),C(KeyboardCommand.GetInfo));
                 break;
         }

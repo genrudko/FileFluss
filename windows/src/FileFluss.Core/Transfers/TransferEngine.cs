@@ -163,6 +163,20 @@ public static class TransferEngine
         var destination = request.Destination;
         var sameProvider = ReferenceEquals(source, destination);
         var options=request.Options?.Normalize();
+        using var conflicts=new SemaphoreSlim(1);
+        if(options is not null&&request.ResolveConflict is {} ask)
+        {
+            ConflictChoice? remembered=null;
+            request=request with{ResolveConflict=async(info,token)=>{
+                await conflicts.WaitAsync(token).ConfigureAwait(false);
+                try{
+                    if(remembered is {} choice)return new ConflictResolution(choice,true);
+                    var answer=await ask(info,token).ConfigureAwait(false);
+                    if(answer.ApplyToAll)remembered=answer.Choice;
+                    return answer;
+                }finally{conflicts.Release();}
+            }};
+        }
         if(request.IsMove&&options?.Filter.IsActive==true)
             throw new InvalidOperationException(L("Filtered jobs are copy-only; sources are retained."));
         var filter=options?.Filter.IsActive==true?options.Filter.Compile():null;
@@ -929,6 +943,7 @@ public static class TransferEngine
             return false;
         }
 
+        if(request.Options is not null&&request.IsMove&&!request.Source.IsLocal&&!request.Source.CanMoveNatively)return false;
         if (!request.Source.IsLocal)
         {
             return true;
@@ -958,6 +973,7 @@ public static class TransferEngine
             catch (CloudProviderException e) when (e.Kind == CloudErrorKind.NotImplemented)
             {
                 // Nothing can be set aside here; clear the way as before.
+                if(request.Options is not null)return false;
                 await DeleteExistingAsync(provider, existing.Path, ct).ConfigureAwait(false);
             }
         }

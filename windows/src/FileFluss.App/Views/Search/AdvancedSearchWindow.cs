@@ -43,7 +43,11 @@ public sealed class AdvancedSearchWindow:Window
 
     public AdvancedSearchWindow(MainViewModel main)
     {
-        _main=main;Owner=main.Shell.Window;Title=L("Advanced search");Width=1060;Height=740;MinWidth=780;MinHeight=560;
+        _main=main;Owner=main.Shell.Window;
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_name,"AdvancedSearchName");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_start,"AdvancedSearchStart");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_results,"AdvancedSearchResults");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_status,"AdvancedSearchStatus");Title=L("Advanced search");Width=1060;Height=740;MinWidth=780;MinHeight=560;
         ShowInTaskbar=false;WindowStartupLocation=WindowStartupLocation.CenterOwner;
         var root=new Grid{Margin=new Thickness(12)};
         root.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(310),MinWidth=260});
