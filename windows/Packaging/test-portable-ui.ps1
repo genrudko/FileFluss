@@ -20,7 +20,19 @@ public static class SmokeWindow {
     [DllImport("user32.dll", SetLastError=true)] public static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wparam, IntPtr lparam);
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr hwnd);
-    [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string className, string title);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(IntPtr className, string title);
+    public delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr param);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc callback, IntPtr param);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, System.Text.StringBuilder text, int max);
+    public static string DescribeWindows(uint pid) {
+        var result = new System.Text.StringBuilder();
+        EnumWindows(delegate(IntPtr hwnd, IntPtr param) {
+            uint owner; GetWindowThreadProcessId(hwnd, out owner);
+            if (owner == pid) { var title = new System.Text.StringBuilder(512); GetWindowText(hwnd,title,512); result.AppendLine(hwnd.ToString() + ": " + title.ToString()); }
+            return true;
+        },IntPtr.Zero);
+        return result.ToString();
+    }
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
 }
 '@
@@ -78,7 +90,7 @@ try {
     $dialogHwnd = [IntPtr]::Zero
     do {
         Start-Sleep -Milliseconds 300
-        $candidate = [SmokeWindow]::FindWindow($null, 'Добавить облачный аккаунт')
+        $candidate = [SmokeWindow]::FindWindow([IntPtr]::Zero, 'Добавить облачный аккаунт')
         if ($candidate -eq [IntPtr]::Zero -or $candidate -eq $mainHwnd) { continue }
         [uint32]$ownerPid = 0
         [void][SmokeWindow]::GetWindowThreadProcessId($candidate,[ref]$ownerPid)
@@ -88,7 +100,16 @@ try {
             $dialog = $element; $dialogHwnd = $candidate
         }
     } while ($null -eq $dialog -and (Get-Date) -lt $deadline)
-    if (-not $dialog) { throw 'Account picker does not expose all three new providers.' }
+    if (-not $dialog) {
+        Write-Host ([SmokeWindow]::DescribeWindows([uint32]$process.Id))
+        if ($candidate -ne [IntPtr]::Zero) {
+            $window = [System.Windows.Automation.AutomationElement]::FromHandle($candidate)
+            if ($window) {
+                $window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Set-Content (Join-Path $Evidence 'picker-control-names.txt')
+            }
+        }
+        throw 'Account picker does not expose all three new providers.'
+    }
     Save-Window $dialog 'account-picker.png'
     Write-Host 'PASS: account picker exposes Yandex Disk, SMB and NFS.'
     Write-Host "Main HWND: $mainHwnd; picker HWND: $dialogHwnd; PID: $($process.Id)"
