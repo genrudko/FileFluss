@@ -155,7 +155,9 @@ public sealed class MessageDialog : Window
             Child = buttonRow,
             Padding = new Thickness(24, 16, 24, 20),
         };
-        footer.SetResourceReference(Border.BackgroundProperty, SystemColors.ControlBrushKey);
+        // Use the application's Fluent theme, not the legacy Win32 system
+        // control colour (which can remain light while the app is dark).
+        footer.SetResourceReference(Border.BackgroundProperty, "LayerFillColorDefaultBrush");
 
         var root = new DockPanel();
         DockPanel.SetDock(footer, Dock.Bottom);

@@ -20,6 +20,9 @@ Upstream commit: https://github.com/sahlberg/libnfs/commit/c16350fe81b792c16d5ba
 Co-authored-by: Kai Liu <kliu@skyjos.com>.
 LGPL-2.1-or-later; exact change and source checksums in
 NfsShim/ApplyLibnfsTransportFix.cmake. Applied during configuration.
+Backport: upstream 74822b406fb8ae87a4330cb89f8047a120534c41
+https://github.com/sahlberg/libnfs/commit/74822b406fb8ae87a4330cb89f8047a120534c41
+Author: Ronnie Sahlberg. LGPL-2.1-or-later. Prevents premature soft RPC timeout.
 
 FileFluss itself and the NfsShim source are GPL-3.0-or-later.
 Both libraries are dynamically linked, separate and replaceable. The

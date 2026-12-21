@@ -45,3 +45,41 @@ elseif(_digest STREQUAL _patched)
 else()
   message(FATAL_ERROR "Unexpected libnfs socket.c; review/rebase PR #592 backport")
 endif()
+
+# Backport upstream 74822b406fb8ae87a4330cb89f8047a120534c41.
+# A soft RPC (retrans=0) must retain its minor timeout; otherwise the
+# periodic timeout scanner can expire an unanswered request immediately.
+set(_pdu "${LIBNFS_SOURCE_DIR}/lib/pdu.c")
+set(_pdu_original "bcd41153bfd295c600665ae0a8bd9c5f1a54d44cb83bbcaa2fa048b6d133d9e5")
+set(_pdu_patched "66665b138549ad9def93247f37d4e19d2f5949a041d2efc875d3f8691b8b8281")
+file(SHA256 "${_pdu}" _digest)
+if(_digest STREQUAL _pdu_original)
+  file(READ "${_pdu}" _source)
+  set(_before [=[		pdu->timeout += 1000;
+#endif
+	}
+}
+
+int rpc_queue_pdu]=])
+  set(_after [=[		pdu->timeout += 1000;
+#endif
+                /* Never less than pdu->timeout */
+                if (pdu->major_timeout < pdu->timeout) {
+                        pdu->major_timeout = pdu->timeout;
+                }
+        }
+}
+
+int rpc_queue_pdu]=])
+  string(REPLACE "${_before}" "${_after}" _source "${_source}")
+  string(SHA256 _result "${_source}")
+  if(NOT _result STREQUAL _pdu_patched)
+    message(FATAL_ERROR "libnfs soft timeout backport checksum mismatch")
+  endif()
+  file(WRITE "${_pdu}" "${_source}")
+  message(STATUS "Applied libnfs soft timeout fix (74822b4)")
+elseif(_digest STREQUAL _pdu_patched)
+  message(STATUS "libnfs soft timeout fix already applied")
+else()
+  message(FATAL_ERROR "Unexpected libnfs pdu.c; review/rebase soft timeout backport")
+endif()

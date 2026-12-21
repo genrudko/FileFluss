@@ -76,3 +76,8 @@ only to the exact pinned source, checked by SHA-256. Windows CI exercises
 both automatic portmapper discovery and explicit mount/NFS ports using a
 loopback-only simulated RPC peer, with no external storage access.
 The connect wrapper now retains the original native error before teardown.
+
+The upstream soft-timeout correction (74822b4) additionally prevents
+retrans=0 from shortening a valid request deadline. Regression tests
+require a delayed GETATTR to succeed within the configured timeout and
+an unanswered GETATTR to fail at the actual deadline without retransmission.

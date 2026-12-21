@@ -61,7 +61,7 @@ jobs:
       - name: Exercise NFSv3 RPC transport switching on Windows
         shell: pwsh
         timeout-minutes: 2
-        run: python windows/tools/NetworkFixtures/test-nfs-transport.py --library windows/artifacts/publish/x64/libnfs.dll --auto --repeat 5
+        run: python windows/tools/NetworkFixtures/test-nfs-transport.py --library windows/artifacts/publish/x64/libnfs.dll --auto --repeat 5 --soft-timeout-regression
 
       - name: Test
         env:

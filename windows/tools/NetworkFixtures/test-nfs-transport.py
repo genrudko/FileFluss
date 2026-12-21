@@ -9,6 +9,7 @@ from pathlib import Path
 import socket
 import struct
 import threading
+import time
 from collections import Counter
 
 def u32(*args):
@@ -62,6 +63,8 @@ class Fixture:
         self.calls = Counter()
         self.stopping = threading.Event()
         self.lock = threading.Lock()
+        self.next_getattr_delay = 0.0
+        self.drop_next_getattr = False
         try:
             for name in (["mount", "nfs", "portmap"] if auto else ["mount", "nfs"]):
                 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -99,7 +102,7 @@ class Fixture:
                         return
                     raise
                 with sock:
-                    sock.settimeout(5)
+                    sock.settimeout(15)
                     replied = False
                     while not self.stopping.is_set():
                         try:
@@ -120,6 +123,8 @@ class Fixture:
                             self.calls[(name, proc)] += 1
                         args = data[args_offset(data):]
                         result = self.reply(name, proc, args)
+                        if result is None:
+                            continue  # intentionally unanswered RPC, keep TCP connected
                         payload = u32(xid, 1, 0, 0, 0, 0) + result
                         sock.sendall(u32(0x80000000 | len(payload)) + payload)
                         replied = True
@@ -146,6 +151,15 @@ class Fixture:
             return (u32(0, 0, 65536, 65536, 4096, 65536, 65536, 4096, 65536)
                     + u64(1 << 40) + u32(1, 0, 0))
         if name == "nfs" and proc == 1:  # GETATTR
+            with self.lock:
+                delay = self.next_getattr_delay
+                drop = self.drop_next_getattr
+                self.next_getattr_delay = 0.0
+                self.drop_next_getattr = False
+            if drop:
+                return None
+            if delay:
+                time.sleep(delay)
             return (u32(0, 2, 0o755, 2, 65534, 65534)
                     + u64(4096, 4096) + u32(0, 0) + u64(1, 1)
                     + u32(1700000000, 0, 1700000000, 0, 1700000000, 0))
@@ -206,14 +220,59 @@ def test(lib, fixture, auto):
         if ctx:
             lib.nfs_destroy_context(ctx)
 
+def soft_timeout_regression(lib):
+    """retrans=0 must not turn a major timeout into an immediate deadline."""
+    fixture = Fixture(False)
+    ctx = None
+    try:
+        ctx = lib.nfs_init_context()
+        assert ctx and lib.nfs_set_version(ctx, 3) == 0
+        for key, value in (("uid",65534),("gid",65534),("timeout",8000),("retrans",0),
+                           ("autoreconnect",0),("auto_traverse_mounts",0),("dircache",0)):
+            getattr(lib, "nfs_set_" + key)(ctx, value)
+        lib.nfs_set_mountport(ctx, fixture.ports["mount"])
+        lib.nfs_set_nfsport(ctx, fixture.ports["nfs"])
+        rc = lib.nfs_mount(ctx, b"127.0.0.1", b"/fixture")
+        assert rc == 0, (rc, lib.nfs_get_error(ctx))
+        # Cross the periodic timeout scan even on the coarse Windows clock,
+        # while remaining well inside the configured eight-second timeout.
+        with fixture.lock:
+            fixture.next_getattr_delay = 2.8
+        started = time.monotonic()
+        rc = lib.nfs_lstat64(ctx, b"/", ctypes.create_string_buffer(512))
+        elapsed = time.monotonic() - started
+        print("SOFT DELAYED GETATTR", rc, round(elapsed, 3), repr(lib.nfs_get_error(ctx)) if rc < 0 else "", flush=True)
+        assert rc == 0 and 2.6 <= elapsed < 8, (rc, elapsed, lib.nfs_get_error(ctx))
+        assert not fixture.errors, fixture.errors
+        # A genuinely unanswered request must still fail at the configured
+        # deadline, not hang indefinitely and not be replayed automatically.
+        with fixture.lock:
+            fixture.drop_next_getattr = True
+            before = fixture.calls[("nfs",1)]
+        started = time.monotonic()
+        rc = lib.nfs_lstat64(ctx, b"/", ctypes.create_string_buffer(512))
+        elapsed = time.monotonic() - started
+        print("SOFT UNANSWERED GETATTR", rc, round(elapsed, 3), flush=True)
+        assert rc == -4 and 7.8 <= elapsed < 12.5, (rc, elapsed, lib.nfs_get_error(ctx))
+        assert fixture.calls[("nfs",1)] == before + 1, fixture.calls
+        assert not fixture.errors, fixture.errors
+        print("PASS bounded soft timeout", flush=True)
+    finally:
+        if ctx:
+            lib.nfs_destroy_context(ctx)
+        fixture.close()
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--library", required=True)
     parser.add_argument("--auto", action="store_true", help="Also test loopback portmapper on TCP/111")
     parser.add_argument("--repeat", type=int, default=3)
+    parser.add_argument("--soft-timeout-regression", action="store_true")
     args = parser.parse_args()
     lib, dll_dir = load_lib(args.library)
     try:
+        if args.soft_timeout_regression:
+            soft_timeout_regression(lib)
         for auto in ([False, True] if args.auto else [False]):
             fixture = Fixture(auto)
             try:
