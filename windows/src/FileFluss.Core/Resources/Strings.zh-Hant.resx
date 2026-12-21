@@ -4788,4 +4788,67 @@ RAR 是 RARLAB 的試用軟體：最多可使用 40 天，之後需要在 rarlab
   <data name="Yandex OAuth" xml:space="preserve">
     <value>Yandex OAuth</value>
   </data>
+  <data name="/export" xml:space="preserve">
+    <value>/export</value>
+  </data>
+  <data name="A file or folder with that name already exists." xml:space="preserve">
+    <value>已存在同名檔案或資料夾。</value>
+  </data>
+  <data name="Access denied." xml:space="preserve">
+    <value>存取遭拒。</value>
+  </data>
+  <data name="Confirm that the NFS network is trusted." xml:space="preserve">
+    <value>請確認 NFS 網路可信。</value>
+  </data>
+  <data name="Domain" xml:space="preserve">
+    <value>網域</value>
+  </data>
+  <data name="Export path" xml:space="preserve">
+    <value>匯出路徑</value>
+  </data>
+  <data name="Group ID (GID)" xml:space="preserve">
+    <value>群組 ID (GID)</value>
+  </data>
+  <data name="I trust this NFS network" xml:space="preserve">
+    <value>我信任此 NFS 網路</value>
+  </data>
+  <data name="Invalid NFS version or identity." xml:space="preserve">
+    <value>NFS 版本或身分無效。</value>
+  </data>
+  <data name="NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN." xml:space="preserve">
+    <value>NFS AUTH_SYS 不驗證使用者身分，也不加密流量。請僅使用可信網路或 VPN。</value>
+  </data>
+  <data name="NFS requires an IPv4 address." xml:space="preserve">
+    <value>NFS 需要 IPv4 位址。</value>
+  </data>
+  <data name="NFS version" xml:space="preserve">
+    <value>NFS 版本</value>
+  </data>
+  <data name="Network symbolic links and reparse points are not followed." xml:space="preserve">
+    <value>不會跟隨網路符號連結和重新分析點。</value>
+  </data>
+  <data name="Require SMB encryption" xml:space="preserve">
+    <value>要求 SMB 加密</value>
+  </data>
+  <data name="SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network." xml:space="preserve">
+    <value>SMB 2/3 使用 NTLMv2 和強制簽署。不支援訪客帳戶和 DFS 轉介。請使用 SMB 加密或可信私人網路。</value>
+  </data>
+  <data name="SMB security requirements were not met." xml:space="preserve">
+    <value>未符合 SMB 安全要求。</value>
+  </data>
+  <data name="Share name" xml:space="preserve">
+    <value>共用名稱</value>
+  </data>
+  <data name="Signed in to Google Drive" xml:space="preserve">
+    <value>已登入 Google Drive</value>
+  </data>
+  <data name="Signed in to Google Drive with an own OAuth client" xml:space="preserve">
+    <value>已使用自有 OAuth 用戶端登入 Google Drive</value>
+  </data>
+  <data name="The bundled NFS library is missing or incompatible." xml:space="preserve">
+    <value>隨附的 NFS 程式庫遺失或不相容。</value>
+  </data>
+  <data name="User ID (UID)" xml:space="preserve">
+    <value>使用者 ID (UID)</value>
+  </data>
 </root>

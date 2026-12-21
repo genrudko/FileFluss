@@ -656,3 +656,25 @@
 "The server operation failed." = "The server operation failed.";
 "Use a Yandex Disk OAuth token with read, write and info permissions." = "Use a Yandex Disk OAuth token with read, write and info permissions.";
 "Yandex OAuth" = "Yandex OAuth";
+
+"/export" = "/export";
+"A file or folder with that name already exists." = "A file or folder with that name already exists.";
+"Access denied." = "Access denied.";
+"Confirm that the NFS network is trusted." = "Confirm that the NFS network is trusted.";
+"Domain" = "Domain";
+"Export path" = "Export path";
+"Group ID (GID)" = "Group ID (GID)";
+"I trust this NFS network" = "I trust this NFS network";
+"Invalid NFS version or identity." = "Invalid NFS version or identity.";
+"NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN." = "NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN.";
+"NFS requires an IPv4 address." = "NFS requires an IPv4 address.";
+"NFS version" = "NFS version";
+"Network symbolic links and reparse points are not followed." = "Network symbolic links and reparse points are not followed.";
+"Require SMB encryption" = "Require SMB encryption";
+"SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network." = "SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network.";
+"SMB security requirements were not met." = "SMB security requirements were not met.";
+"Share name" = "Share name";
+"Signed in to Google Drive" = "Signed in to Google Drive";
+"Signed in to Google Drive with an own OAuth client" = "Signed in to Google Drive with an own OAuth client";
+"The bundled NFS library is missing or incompatible." = "The bundled NFS library is missing or incompatible.";
+"User ID (UID)" = "User ID (UID)";

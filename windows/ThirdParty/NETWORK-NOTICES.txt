@@ -1,0 +1,25 @@
+FileFluss Windows network adapters
+
+SMBLibrary 1.5.8.1
+Copyright and licence: see SMBLibrary-LICENSE.txt (LGPL-3.0-or-later).
+Source: https://github.com/TalAloni/SMBLibrary
+Pinned source commit: 582635541d2ec0c84eac5f66cbebd41e2d35c7ae
+Corresponding source: SMBLibrary-1.5.8.1.tar.gz
+NuGet package SHA256: eff7895157d672c8823d350f0d79514ed8911bde45c253476ead61227095d372
+Source archive SHA256: 8dd14ade2308e81435bdbc0f2239e78dcffccb9333d25e27a193066802303460
+
+libnfs 6.0.2
+Copyright and licence: see libnfs-COPYING.txt and libnfs-LGPL-2.1.txt.
+LGPL-2.1-or-later library and BSD-licensed protocol code; see source.
+Source: https://github.com/sahlberg/libnfs
+Pinned source commit: 18c5c73ee88bb7dc8da0d55dc95164bb77e49dc6
+Corresponding source: libnfs-6.0.2.tar.gz
+Source archive SHA256: e38f88ae024a7dccd3a7c453915f6edbdf6fd4fdacee19f67bb61388d54eb5f3
+
+FileFluss itself and the NfsShim source are GPL-3.0-or-later.
+Both libraries are dynamically linked, separate and replaceable. The
+included source archives and NfsShim build files allow rebuilding these
+dependencies. A replacement must retain the expected ABI (SMBLibrary
+1.5.8.1 security state and filefluss_nfs ABI version 1).
+No additional licence conditions restrict debugging modifications of
+these LGPL-covered libraries.

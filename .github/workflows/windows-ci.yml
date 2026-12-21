@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,8 +50,29 @@ jobs:
       - name: Build
         run: dotnet build windows/FileFluss.sln --configuration Release --no-restore
 
+      - name: Build native libraries and self-contained x64 candidate
+        shell: pwsh
+        run: |
+          ./windows/Packaging/build-release.ps1 -Version 0.1.0-beta.1 -Stage Publish -Architectures x64
+          $publish = "windows/artifacts/publish/x64"
+          $testOutput = "windows/src/FileFluss.Core.Tests/bin/Release/net10.0"
+          Copy-Item "$publish/libnfs.dll","$publish/filefluss_nfs.dll" $testOutput -Force
+
       - name: Test
+        env:
+          FILEFLUSS_NATIVE_NFS_SMOKE: "1"
         run: dotnet test windows/FileFluss.sln --configuration Release --no-build --logger "trx;LogFileName=results.trx" --results-directory artifacts/test-results
+
+      - name: Package portable candidate
+        shell: pwsh
+        run: ./windows/Packaging/build-release.ps1 -Version 0.1.0-beta.1 -Stage Package -Architectures x64 -SkipInstaller
+
+      - name: Upload portable candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FileFluss-win-x64-candidate
+          path: windows/artifacts/release/*portable.zip
+          if-no-files-found: error
 
       - name: Upload test results
         if: always()

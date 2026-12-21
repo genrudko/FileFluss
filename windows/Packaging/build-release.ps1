@@ -35,7 +35,7 @@
 param(
     [Parameter(Mandatory)] [ValidatePattern('^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$')] [string] $Version,
     [ValidateSet('All', 'Publish', 'Package', 'Checksums')] [string] $Stage = 'All',
-    [string[]] $Architectures = @('x64', 'arm64'),
+    [ValidateSet('x64','arm64')] [string[]] $Architectures = @('x64', 'arm64'),
     [switch] $SkipInstaller,
     [switch] $RequireInstaller
 )
@@ -50,7 +50,7 @@ $project = Join-Path $windows 'src\FileFluss.App\FileFluss.App.csproj'
 
 # FileFluss's own code in a publish: what gets signed. The rest (the .NET runtime, WPF,
 # SQLite, SSH.NET, …) comes already signed by its publishers.
-$ownBinaries = @('FileFluss.exe', 'FileFluss.dll', 'FileFluss.Core.dll', 'FileFluss.Native.dll')
+$ownBinaries = @('FileFluss.exe', 'FileFluss.dll', 'FileFluss.Core.dll', 'FileFluss.Native.dll', 'filefluss_nfs.dll')
 
 function Invoke-Checked([string] $File, [string[]] $Arguments) {
     & $File @Arguments
@@ -88,6 +88,12 @@ function Assert-Publish([string] $Folder, [string] $Arch) {
     $required = @(
         'FileFluss.exe',
         'FileFluss.Core.dll',
+        'SMBLibrary.dll',
+        'libnfs.dll',
+        'filefluss_nfs.dll',
+        'ThirdParty\NETWORK-NOTICES.txt',
+        'ThirdParty\libnfs-6.0.2.tar.gz',
+        'ThirdParty\SMBLibrary-1.5.8.1.tar.gz',
         # Microsoft.Data.Sqlite's native engine, per RID: without it the search index fails at first use.
         'e_sqlite3.dll',
         # Logos and the app icon, loaded from disk at run time.
@@ -146,6 +152,7 @@ function Publish {
         Invoke-Checked dotnet @('publish', $project, '-o', $publish, '-c', 'Release', '-r', $rid, '--self-contained', 'true',
             "-p:Version=$Version", '-p:DebugType=none', '-nologo')
 
+        & (Join-Path $PSScriptRoot 'build-network-libraries.ps1') -Arch $arch -Destination $publish
         Assert-Publish $publish $arch
         $own = $ownBinaries | ForEach-Object { Join-Path $publish $_ }
         Sign $own
@@ -182,6 +189,7 @@ function Package {
             foreach ($name in $ownBinaries) { Use-Signed (Join-Path $signedBatch $name) (Join-Path $publish $name) }
         }
 
+        Assert-Publish $publish $arch
         New-Zip $publish (Join-Path $release "FileFluss-$Version-$arch-portable.zip")
 
         if (-not $buildInstaller) { continue }

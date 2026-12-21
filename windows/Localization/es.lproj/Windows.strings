@@ -656,3 +656,25 @@
 "The server operation failed." = "La operación del servidor ha fallado.";
 "Use a Yandex Disk OAuth token with read, write and info permissions." = "Usa un token OAuth de Yandex Disk con permisos de lectura, escritura e información.";
 "Yandex OAuth" = "Yandex OAuth";
+
+"/export" = "/export";
+"A file or folder with that name already exists." = "Ya existe un archivo o una carpeta con ese nombre.";
+"Access denied." = "Acceso denegado.";
+"Confirm that the NFS network is trusted." = "Confirma que la red NFS es de confianza.";
+"Domain" = "Dominio";
+"Export path" = "Ruta de exportación";
+"Group ID (GID)" = "ID de grupo (GID)";
+"I trust this NFS network" = "Confío en esta red NFS";
+"Invalid NFS version or identity." = "Versión o identidad NFS no válida.";
+"NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN." = "NFS AUTH_SYS no autentica al usuario ni cifra el tráfico. Usa solo una red de confianza o una VPN.";
+"NFS requires an IPv4 address." = "NFS requiere una dirección IPv4.";
+"NFS version" = "Versión de NFS";
+"Network symbolic links and reparse points are not followed." = "No se siguen enlaces simbólicos ni puntos de análisis de red.";
+"Require SMB encryption" = "Exigir cifrado SMB";
+"SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network." = "SMB 2/3 con NTLMv2 y firma obligatoria. No se admiten cuentas de invitado ni redirecciones DFS. Usa cifrado SMB o una red privada de confianza.";
+"SMB security requirements were not met." = "No se cumplen los requisitos de seguridad de SMB.";
+"Share name" = "Nombre del recurso compartido";
+"Signed in to Google Drive" = "Sesión iniciada en Google Drive";
+"Signed in to Google Drive with an own OAuth client" = "Sesión iniciada en Google Drive con un cliente OAuth propio";
+"The bundled NFS library is missing or incompatible." = "Falta la biblioteca NFS incluida o no es compatible.";
+"User ID (UID)" = "ID de usuario (UID)";

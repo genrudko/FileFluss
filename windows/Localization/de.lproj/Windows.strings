@@ -646,3 +646,25 @@
 "The server operation failed." = "Der Servervorgang ist fehlgeschlagen.";
 "Use a Yandex Disk OAuth token with read, write and info permissions." = "Verwenden Sie ein OAuth-Token für Yandex Disk mit Lese-, Schreib- und Informationsrechten.";
 "Yandex OAuth" = "Yandex OAuth";
+
+"/export" = "/export";
+"A file or folder with that name already exists." = "Eine Datei oder ein Ordner mit diesem Namen existiert bereits.";
+"Access denied." = "Zugriff verweigert.";
+"Confirm that the NFS network is trusted." = "Bestätigen Sie, dass das NFS-Netzwerk vertrauenswürdig ist.";
+"Domain" = "Domäne";
+"Export path" = "Exportpfad";
+"Group ID (GID)" = "Gruppen-ID (GID)";
+"I trust this NFS network" = "Ich vertraue diesem NFS-Netzwerk";
+"Invalid NFS version or identity." = "Ungültige NFS-Version oder Identität.";
+"NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN." = "NFS AUTH_SYS authentifiziert den Benutzer nicht und verschlüsselt den Datenverkehr nicht. Verwenden Sie nur ein vertrauenswürdiges Netzwerk oder VPN.";
+"NFS requires an IPv4 address." = "NFS benötigt eine IPv4-Adresse.";
+"NFS version" = "NFS-Version";
+"Network symbolic links and reparse points are not followed." = "Symbolische Links und Analysepunkte im Netzwerk werden nicht verfolgt.";
+"Require SMB encryption" = "SMB-Verschlüsselung erforderlich";
+"SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network." = "SMB 2/3 mit NTLMv2 und obligatorischer Signierung. Gastkonten und DFS-Verweise werden nicht unterstützt. Verwenden Sie SMB-Verschlüsselung oder ein vertrauenswürdiges privates Netzwerk.";
+"SMB security requirements were not met." = "Die SMB-Sicherheitsanforderungen wurden nicht erfüllt.";
+"Share name" = "Freigabename";
+"Signed in to Google Drive" = "Bei Google Drive angemeldet";
+"Signed in to Google Drive with an own OAuth client" = "Bei Google Drive mit eigenem OAuth-Client angemeldet";
+"The bundled NFS library is missing or incompatible." = "Die mitgelieferte NFS-Bibliothek fehlt oder ist inkompatibel.";
+"User ID (UID)" = "Benutzer-ID (UID)";

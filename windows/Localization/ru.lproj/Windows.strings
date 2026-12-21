@@ -1597,3 +1597,25 @@
 "Filen /v3/user/baseFolder failed (HTTP %d)" = "Ошибка Filen /v3/user/baseFolder (HTTP %1$@)";
 "S3 error (HTTP %d): %@" = "Ошибка S3 (HTTP %1$@): %2$@";
 "Synology login failed (code %d)." = "Ошибка входа Synology (код %1$@).";
+
+"/export" = "/export";
+"A file or folder with that name already exists." = "Файл или папка с таким именем уже существует.";
+"Access denied." = "Доступ запрещён.";
+"Confirm that the NFS network is trusted." = "Подтвердите, что сеть NFS доверенная.";
+"Domain" = "Домен";
+"Export path" = "Путь экспорта";
+"Group ID (GID)" = "Идентификатор группы (GID)";
+"I trust this NFS network" = "Я доверяю этой сети NFS";
+"Invalid NFS version or identity." = "Некорректная версия NFS или идентификатор.";
+"NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN." = "NFS AUTH_SYS не проверяет подлинность пользователя и не шифрует трафик. Используйте только доверенную сеть или VPN.";
+"NFS requires an IPv4 address." = "Для NFS необходим IPv4-адрес.";
+"NFS version" = "Версия NFS";
+"Network symbolic links and reparse points are not followed." = "Переход по сетевым символическим ссылкам и точкам повторной обработки запрещён.";
+"Require SMB encryption" = "Требовать шифрование SMB";
+"SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network." = "SMB 2/3 с NTLMv2 и обязательной подписью. Гостевой доступ и перенаправления DFS не поддерживаются. Используйте шифрование SMB или доверенную частную сеть.";
+"SMB security requirements were not met." = "Требования безопасности SMB не выполнены.";
+"Share name" = "Имя общей папки";
+"Signed in to Google Drive" = "Выполнен вход в Google Диск";
+"Signed in to Google Drive with an own OAuth client" = "Выполнен вход в Google Диск с собственным клиентом OAuth";
+"The bundled NFS library is missing or incompatible." = "Встроенная библиотека NFS отсутствует или несовместима.";
+"User ID (UID)" = "Идентификатор пользователя (UID)";

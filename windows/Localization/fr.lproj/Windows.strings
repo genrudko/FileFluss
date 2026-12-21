@@ -656,3 +656,25 @@
 "The server operation failed." = "L’opération sur le serveur a échoué.";
 "Use a Yandex Disk OAuth token with read, write and info permissions." = "Utilisez un jeton OAuth Yandex Disk avec les autorisations de lecture, d’écriture et d’information.";
 "Yandex OAuth" = "Yandex OAuth";
+
+"/export" = "/export";
+"A file or folder with that name already exists." = "Un fichier ou un dossier portant ce nom existe déjà.";
+"Access denied." = "Accès refusé.";
+"Confirm that the NFS network is trusted." = "Confirmez que le réseau NFS est de confiance.";
+"Domain" = "Domaine";
+"Export path" = "Chemin d’exportation";
+"Group ID (GID)" = "ID de groupe (GID)";
+"I trust this NFS network" = "Je fais confiance à ce réseau NFS";
+"Invalid NFS version or identity." = "Version ou identité NFS non valide.";
+"NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN." = "NFS AUTH_SYS n’authentifie pas l’utilisateur et ne chiffre pas le trafic. Utilisez uniquement un réseau de confiance ou un VPN.";
+"NFS requires an IPv4 address." = "NFS nécessite une adresse IPv4.";
+"NFS version" = "Version NFS";
+"Network symbolic links and reparse points are not followed." = "Les liens symboliques et points d’analyse réseau ne sont pas suivis.";
+"Require SMB encryption" = "Exiger le chiffrement SMB";
+"SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network." = "SMB 2/3 avec NTLMv2 et signature obligatoire. Les comptes invités et les redirections DFS ne sont pas pris en charge. Utilisez le chiffrement SMB ou un réseau privé de confiance.";
+"SMB security requirements were not met." = "Les exigences de sécurité SMB ne sont pas satisfaites.";
+"Share name" = "Nom du partage";
+"Signed in to Google Drive" = "Connecté à Google Drive";
+"Signed in to Google Drive with an own OAuth client" = "Connecté à Google Drive avec votre propre client OAuth";
+"The bundled NFS library is missing or incompatible." = "La bibliothèque NFS fournie est absente ou incompatible.";
+"User ID (UID)" = "ID utilisateur (UID)";

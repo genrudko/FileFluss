@@ -47,6 +47,8 @@ public enum CloudProviderType
     [JsonStringEnumMemberName("idrive")] IDrive,
     [JsonStringEnumMemberName("telegram")] Telegram,
     [JsonStringEnumMemberName("yandexDisk")] YandexDisk,
+    [JsonStringEnumMemberName("smb")] Smb,
+    [JsonStringEnumMemberName("nfs")] Nfs,
 }
 
 /// <summary>How the Add Cloud Account picker groups a provider, as on macOS.</summary>
@@ -103,6 +105,8 @@ public static class CloudProviderTypeExtensions
         CloudProviderType.IDrive => "IDrive",
         CloudProviderType.Telegram => "Telegram",
         CloudProviderType.YandexDisk => "Yandex Disk",
+        CloudProviderType.Smb => "SMB",
+        CloudProviderType.Nfs => "NFS",
         _ => type.ToString(),
     };
 
@@ -135,7 +139,7 @@ public static class CloudProviderTypeExtensions
     public static ProviderCategory Category(this CloudProviderType type) => type switch
     {
         CloudProviderType.Ftp or CloudProviderType.S3 or CloudProviderType.S3Compatible or
-            CloudProviderType.Sftp or CloudProviderType.WebDav or
+            CloudProviderType.Sftp or CloudProviderType.WebDav or CloudProviderType.Smb or CloudProviderType.Nfs or
             CloudProviderType.WordPress => ProviderCategory.OtherProtocols,
         CloudProviderType.GoPro => ProviderCategory.Devices,
         CloudProviderType.GitHub => ProviderCategory.CodeHosting,

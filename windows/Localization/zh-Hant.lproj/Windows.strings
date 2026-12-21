@@ -665,3 +665,25 @@
 "The server operation failed." = "伺服器操作失敗。";
 "Use a Yandex Disk OAuth token with read, write and info permissions." = "使用具有讀取、寫入和資訊權限的 Yandex Disk OAuth 權杖。";
 "Yandex OAuth" = "Yandex OAuth";
+
+"/export" = "/export";
+"A file or folder with that name already exists." = "已存在同名檔案或資料夾。";
+"Access denied." = "存取遭拒。";
+"Confirm that the NFS network is trusted." = "請確認 NFS 網路可信。";
+"Domain" = "網域";
+"Export path" = "匯出路徑";
+"Group ID (GID)" = "群組 ID (GID)";
+"I trust this NFS network" = "我信任此 NFS 網路";
+"Invalid NFS version or identity." = "NFS 版本或身分無效。";
+"NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN." = "NFS AUTH_SYS 不驗證使用者身分，也不加密流量。請僅使用可信網路或 VPN。";
+"NFS requires an IPv4 address." = "NFS 需要 IPv4 位址。";
+"NFS version" = "NFS 版本";
+"Network symbolic links and reparse points are not followed." = "不會跟隨網路符號連結和重新分析點。";
+"Require SMB encryption" = "要求 SMB 加密";
+"SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network." = "SMB 2/3 使用 NTLMv2 和強制簽署。不支援訪客帳戶和 DFS 轉介。請使用 SMB 加密或可信私人網路。";
+"SMB security requirements were not met." = "未符合 SMB 安全要求。";
+"Share name" = "共用名稱";
+"Signed in to Google Drive" = "已登入 Google Drive";
+"Signed in to Google Drive with an own OAuth client" = "已使用自有 OAuth 用戶端登入 Google Drive";
+"The bundled NFS library is missing or incompatible." = "隨附的 NFS 程式庫遺失或不相容。";
+"User ID (UID)" = "使用者 ID (UID)";

@@ -4788,4 +4788,67 @@ Ahora: {2}
   <data name="Yandex OAuth" xml:space="preserve">
     <value>Yandex OAuth</value>
   </data>
+  <data name="/export" xml:space="preserve">
+    <value>/export</value>
+  </data>
+  <data name="A file or folder with that name already exists." xml:space="preserve">
+    <value>Ya existe un archivo o una carpeta con ese nombre.</value>
+  </data>
+  <data name="Access denied." xml:space="preserve">
+    <value>Acceso denegado.</value>
+  </data>
+  <data name="Confirm that the NFS network is trusted." xml:space="preserve">
+    <value>Confirma que la red NFS es de confianza.</value>
+  </data>
+  <data name="Domain" xml:space="preserve">
+    <value>Dominio</value>
+  </data>
+  <data name="Export path" xml:space="preserve">
+    <value>Ruta de exportación</value>
+  </data>
+  <data name="Group ID (GID)" xml:space="preserve">
+    <value>ID de grupo (GID)</value>
+  </data>
+  <data name="I trust this NFS network" xml:space="preserve">
+    <value>Confío en esta red NFS</value>
+  </data>
+  <data name="Invalid NFS version or identity." xml:space="preserve">
+    <value>Versión o identidad NFS no válida.</value>
+  </data>
+  <data name="NFS AUTH_SYS does not authenticate the user or encrypt traffic. Only use a trusted network or VPN." xml:space="preserve">
+    <value>NFS AUTH_SYS no autentica al usuario ni cifra el tráfico. Usa solo una red de confianza o una VPN.</value>
+  </data>
+  <data name="NFS requires an IPv4 address." xml:space="preserve">
+    <value>NFS requiere una dirección IPv4.</value>
+  </data>
+  <data name="NFS version" xml:space="preserve">
+    <value>Versión de NFS</value>
+  </data>
+  <data name="Network symbolic links and reparse points are not followed." xml:space="preserve">
+    <value>No se siguen enlaces simbólicos ni puntos de análisis de red.</value>
+  </data>
+  <data name="Require SMB encryption" xml:space="preserve">
+    <value>Exigir cifrado SMB</value>
+  </data>
+  <data name="SMB 2/3 with NTLMv2 and mandatory signing. Guest accounts and DFS referrals are not supported. Use SMB encryption or a trusted private network." xml:space="preserve">
+    <value>SMB 2/3 con NTLMv2 y firma obligatoria. No se admiten cuentas de invitado ni redirecciones DFS. Usa cifrado SMB o una red privada de confianza.</value>
+  </data>
+  <data name="SMB security requirements were not met." xml:space="preserve">
+    <value>No se cumplen los requisitos de seguridad de SMB.</value>
+  </data>
+  <data name="Share name" xml:space="preserve">
+    <value>Nombre del recurso compartido</value>
+  </data>
+  <data name="Signed in to Google Drive" xml:space="preserve">
+    <value>Sesión iniciada en Google Drive</value>
+  </data>
+  <data name="Signed in to Google Drive with an own OAuth client" xml:space="preserve">
+    <value>Sesión iniciada en Google Drive con un cliente OAuth propio</value>
+  </data>
+  <data name="The bundled NFS library is missing or incompatible." xml:space="preserve">
+    <value>Falta la biblioteca NFS incluida o no es compatible.</value>
+  </data>
+  <data name="User ID (UID)" xml:space="preserve">
+    <value>ID de usuario (UID)</value>
+  </data>
 </root>

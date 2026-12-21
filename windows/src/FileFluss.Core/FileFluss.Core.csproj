@@ -39,6 +39,8 @@
     <PackageReference Include="SharpCompress" Version="0.50.12" />
     <PackageReference Include="SSH.NET" Version="2026.0.1" />
     <PackageReference Include="FluentFTP" Version="55.1.0" />
+    <!-- In-process SMB 2/3, pinned; security contract fails closed on ABI/version drift. LGPL-3.0-or-later. -->
+    <PackageReference Include="SMBLibrary" Version="1.5.8.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
   </ItemGroup>
 
