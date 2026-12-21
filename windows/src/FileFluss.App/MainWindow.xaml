@@ -11,6 +11,8 @@
     <DockPanel>
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" Padding="4,0" />
 
+        <StackPanel x:Name="RibbonHost" DockPanel.Dock="Top" />
+
         <!-- Toolbar -->
         <Grid DockPanel.Dock="Top" Margin="8,2,8,4">
             <Grid.ColumnDefinitions>
@@ -33,12 +35,12 @@
                               IsChecked="{Binding SinglePaneMode}" ToolTip="{u:Loc 'Show a single pane (hides the second panel)'}" />
                 <Button x:Name="SyncButton" Style="{StaticResource ToolbarButton}" Tag="&#xE895;" Content="{u:Loc Sync}" Click="OnSync" ToolTip="{u:Loc 'Sync left and right panels'}" />
                 <Button x:Name="CompareButton" Style="{StaticResource ToolbarButton}" Tag="&#xF5A9;" Content="{u:Loc Compare}" Click="OnCompare" ToolTip="{u:Loc 'Compare the two folders side by side'}" />
-                <Button Style="{StaticResource ToolbarButton}" Tag="&#xE753;" Content="{u:Loc Cloud}" Click="OnCloudAccounts" ToolTip="{u:Loc 'Open cloud accounts settings'}" />
+                <Button Style="{StaticResource ToolbarButton}" x:Name="CloudButton" Tag="&#xE753;" Content="{u:Loc Cloud}" Click="OnCloudAccounts" ToolTip="{u:Loc 'Open cloud accounts settings'}" />
                 <ToggleButton x:Name="HiddenButton" Style="{StaticResource ToolbarButton}" Tag="&#xE890;" Content="{u:Loc 'Hidden Files'}"
                               Checked="OnToggleHidden" Unchecked="OnToggleHidden" ToolTip="{u:Loc 'Show hidden files'}" />
-                <ToggleButton Style="{StaticResource ToolbarButton}" Tag="&#xE8C8;" Content="{u:Loc 'Copy Mode'}" IsChecked="{Binding IsCopyMode}"
+                <ToggleButton Style="{StaticResource ToolbarButton}" x:Name="CopyModeButton" Tag="&#xE8C8;" Content="{u:Loc 'Copy Mode'}" IsChecked="{Binding IsCopyMode}"
                               ToolTip="{u:Loc 'Force all drag &amp; drop operations to copy (skips the Move/Copy prompt)'}" />
-                <ToggleButton Style="{StaticResource ToolbarButton}" Tag="&#xE8DE;" Content="{u:Loc 'Move Mode'}" IsChecked="{Binding IsMoveMode}"
+                <ToggleButton Style="{StaticResource ToolbarButton}" x:Name="MoveModeButton" Tag="&#xE8DE;" Content="{u:Loc 'Move Mode'}" IsChecked="{Binding IsMoveMode}"
                               ToolTip="{u:Loc 'Force all drag &amp; drop operations to move (skips the Move/Copy prompt)'}" />
             </StackPanel>
         </Grid>

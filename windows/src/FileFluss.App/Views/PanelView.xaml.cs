@@ -123,7 +123,12 @@ public partial class PanelView : UserControl
                 }
 
                 break;
+            case nameof(PanelViewModel.GroupField):
+            case nameof(PanelViewModel.GroupAscending):
+                ScheduleGroups();
+                break;
             case nameof(PanelViewModel.Rows):
+                ScheduleGroups();
                 // Layout hasn't run yet: this is still where the previous list was scrolled to.
                 _offsetBeforeRows = (_scroller ??= FindChild<ScrollViewer>(Shown))?.VerticalOffset;
 
@@ -131,6 +136,7 @@ public partial class PanelView : UserControl
                 Dispatcher.BeginInvoke(RowsReplaced, DispatcherPriority.Background);
                 break;
             case nameof(PanelViewModel.IsGallery):
+            case nameof(PanelViewModel.ViewMode):
                 ApplyViewMode();
                 break;
         }
@@ -145,6 +151,8 @@ public partial class PanelView : UserControl
     /// </summary>
     private void ApplyViewMode()
     {
+        ApplyLayoutResources();
+        ScheduleGroups();
         var gallery = Vm?.IsGallery == true;
         ListModeButton.IsChecked = !gallery;
         GalleryModeButton.IsChecked = gallery;
@@ -618,12 +626,8 @@ public partial class PanelView : UserControl
                 continue;
             }
 
-            var title = tag switch
-            {
-                "Date" => L("Date Modified"),
-                "DateCreated" => L("Date Created"),
-                _ => L(tag),
-            };
+            var title = Enum.TryParse<SortField>(tag,out var field)
+                ? L(FileListColumns.Definition(field).TitleKey) : L(tag);
             var arrow = Vm is { } vm && vm.SortField.ToString() == tag ? (vm.SortAscending ? " " : " ") : string.Empty;
             var panel = new StackPanel { Orientation = Orientation.Horizontal };
             panel.Children.Add(new TextBlock { Text = title });

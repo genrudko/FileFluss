@@ -48,6 +48,27 @@ public sealed class FileRowViewModel : Observable
     public bool CanReuseFor(CloudFileItem item, bool isLocal, bool hideExtension, CloudProvider? previewSource = null)
         => _isLocal == isLocal && _hideExtension == hideExtension && ReferenceEquals(_previewSource, previewSource) && Item == item;
 
+    private IReadOnlyDictionary<FileListColumn,FilePropertyValue> _extendedProperties = new Dictionary<FileListColumn,FilePropertyValue>();
+
+    public FilePropertyValue Property(FileListColumn column)
+    {
+        var basic=FileProperties.FromItem(Item,column,FolderSize,
+            column==FileListColumn.Kind?KindText:null,column==FileListColumn.Tags?string.Join(", ",Tags.Select(t=>t.Name)):null);
+        return basic.IsKnown?basic:_extendedProperties.GetValueOrDefault(column,FilePropertyValue.Missing);
+    }
+
+    // WPF binds dynamic columns by enum name. No getter performs disk/network I/O.
+    [System.Runtime.CompilerServices.IndexerName("ColumnValue")]
+    public string this[string column] => Enum.TryParse<FileListColumn>(column,out var id) && Property(id) is { IsKnown:true } value ? value.Text : "--";
+
+    internal void MergeExtendedProperties(IReadOnlyDictionary<FileListColumn,FilePropertyValue> values)
+    {
+        var combined=new Dictionary<FileListColumn,FilePropertyValue>(_extendedProperties);
+        foreach(var pair in values) combined[pair.Key]=pair.Value;
+        _extendedProperties=combined;
+        OnPropertyChanged("Item[]");
+    }
+
     public string Name => Item.Name;
 
     public string Path => Item.Path;
@@ -97,6 +118,7 @@ public sealed class FileRowViewModel : Observable
             _tagColors = value.DotColors();
             OnPropertyChanged();
             OnPropertyChanged(nameof(TagColors));
+            OnPropertyChanged("Item[]");
             if (tintBefore != FolderTint)
             {
                 // A folder shows its tag in its colour too.
@@ -263,6 +285,7 @@ public sealed class FileRowViewModel : Observable
             if (Set(ref _folderSize, value))
             {
                 OnPropertyChanged(nameof(SizeText));
+                OnPropertyChanged("Item[]");
             }
         }
     }

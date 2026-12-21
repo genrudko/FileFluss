@@ -393,6 +393,8 @@ public sealed class LocalFileProvider : FileProvider
             new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero).ToLocalTime())
         {
             CreationDate = new DateTimeOffset(info.CreationTimeUtc, TimeSpan.Zero).ToLocalTime(),
+            AccessDate = new DateTimeOffset(info.LastAccessTimeUtc, TimeSpan.Zero).ToLocalTime(),
+            NativeAttributes = info.Attributes,
             IsHidden = (info.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0,
             IsSymlink = (info.Attributes & FileAttributes.ReparsePoint) != 0,
             DownloadStatus = (info.Attributes & (FileAttributes)0x00400000) != 0 // FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS

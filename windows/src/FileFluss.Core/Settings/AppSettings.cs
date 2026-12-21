@@ -43,6 +43,9 @@ public sealed class AppSettings : INotifyPropertyChanged
     private bool _hideFileExtensions;
     private bool _showStatusBar = true;
     private bool _singlePaneMode;
+    private bool _useRibbon = true;
+    private bool _ribbonCollapsed;
+    private List<KeyboardCommand> _quickAccessCommands = [];
     private bool _cacheAutoManage = true;
     private int _cacheAutoDeleteDays = DefaultCacheAutoDeleteDays;
     private int _cacheMaxSizeMB = DefaultCacheMaxSizeMB;
@@ -128,6 +131,10 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool ShowStatusBar { get => _showStatusBar; set => Set(ref _showStatusBar, value); }
 
     public bool SinglePaneMode { get => _singlePaneMode; set => Set(ref _singlePaneMode, value); }
+
+    public bool UseRibbon { get => _useRibbon; set => Set(ref _useRibbon,value); }
+    public bool RibbonCollapsed { get => _ribbonCollapsed; set => Set(ref _ribbonCollapsed,value); }
+    public List<KeyboardCommand> QuickAccessCommands { get => _quickAccessCommands; set => Set(ref _quickAccessCommands,(value ?? []).Where(Enum.IsDefined).Distinct().Take(8).ToList()); }
 
     // MARK: - Storage / cache
 

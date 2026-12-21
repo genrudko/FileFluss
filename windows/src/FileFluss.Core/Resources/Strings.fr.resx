@@ -4872,4 +4872,226 @@ Faire confiance à cette clé et se connecter ?</value>
   <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
     <value>Restaurer plusieurs onglets dans chaque panneau. Un seul onglet suit le réglage de démarrage ci-dessous.</value>
   </data>
+  <data name="0 bytes" xml:space="preserve">
+    <value>0 octet</value>
+  </data>
+  <data name="Add to quick access" xml:space="preserve">
+    <value>Ajouter à l’accès rapide</value>
+  </data>
+  <data name="Album" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Apply to all folders" xml:space="preserve">
+    <value>Appliquer à tous les dossiers</value>
+  </data>
+  <data name="Arrange" xml:space="preserve">
+    <value>Organiser</value>
+  </data>
+  <data name="Artist" xml:space="preserve">
+    <value>Artiste</value>
+  </data>
+  <data name="Ascending" xml:space="preserve">
+    <value>Croissant</value>
+  </data>
+  <data name="Attributes" xml:space="preserve">
+    <value>Attributs</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Auteur</value>
+  </data>
+  <data name="Bit depth" xml:space="preserve">
+    <value>Profondeur de couleur</value>
+  </data>
+  <data name="Bit rate" xml:space="preserve">
+    <value>Débit binaire</value>
+  </data>
+  <data name="Camera maker" xml:space="preserve">
+    <value>Fabricant de l’appareil</value>
+  </data>
+  <data name="Camera model" xml:space="preserve">
+    <value>Modèle de l’appareil</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="Choose columns…" xml:space="preserve">
+    <value>Choisir les colonnes…</value>
+  </data>
+  <data name="Choose which properties appear in Details view." xml:space="preserve">
+    <value>Choisissez les propriétés à afficher en mode Détails.</value>
+  </data>
+  <data name="Collapse ribbon" xml:space="preserve">
+    <value>Réduire le ruban</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>Commentaire</value>
+  </data>
+  <data name="Compact list" xml:space="preserve">
+    <value>Liste compacte</value>
+  </data>
+  <data name="Compact toolbar" xml:space="preserve">
+    <value>Barre d’outils compacte</value>
+  </data>
+  <data name="Company" xml:space="preserve">
+    <value>Entreprise</value>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>Contenu</value>
+  </data>
+  <data name="Context" xml:space="preserve">
+    <value>Contexte</value>
+  </data>
+  <data name="Date Accessed" xml:space="preserve">
+    <value>Date d’accès</value>
+  </data>
+  <data name="Date taken" xml:space="preserve">
+    <value>Date de prise de vue</value>
+  </data>
+  <data name="Descending" xml:space="preserve">
+    <value>Décroissant</value>
+  </data>
+  <data name="Dimensions" xml:space="preserve">
+    <value>Dimensions</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Durée</value>
+  </data>
+  <data name="Expand ribbon" xml:space="preserve">
+    <value>Développer le ruban</value>
+  </data>
+  <data name="Extra large icons" xml:space="preserve">
+    <value>Très grandes icônes</value>
+  </data>
+  <data name="F-number" xml:space="preserve">
+    <value>Ouverture</value>
+  </data>
+  <data name="File extension" xml:space="preserve">
+    <value>Extension du fichier</value>
+  </data>
+  <data name="File extensions" xml:space="preserve">
+    <value>Extensions de fichier</value>
+  </data>
+  <data name="Frame rate" xml:space="preserve">
+    <value>Fréquence d’images</value>
+  </data>
+  <data name="Full path" xml:space="preserve">
+    <value>Chemin complet</value>
+  </data>
+  <data name="Genre" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="Group by" xml:space="preserve">
+    <value>Regrouper par</value>
+  </data>
+  <data name="ISO speed" xml:space="preserve">
+    <value>Sensibilité ISO</value>
+  </data>
+  <data name="Image height" xml:space="preserve">
+    <value>Hauteur de l’image</value>
+  </data>
+  <data name="Image width" xml:space="preserve">
+    <value>Largeur de l’image</value>
+  </data>
+  <data name="Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="Large icons" xml:space="preserve">
+    <value>Grandes icônes</value>
+  </data>
+  <data name="Layout" xml:space="preserve">
+    <value>Disposition</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Médias</value>
+  </data>
+  <data name="Medium icons" xml:space="preserve">
+    <value>Icônes moyennes</value>
+  </data>
+  <data name="More properties…" xml:space="preserve">
+    <value>Autres propriétés…</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="Network and cloud" xml:space="preserve">
+    <value>Réseau et cloud</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="Organize" xml:space="preserve">
+    <value>Organiser</value>
+  </data>
+  <data name="Owner" xml:space="preserve">
+    <value>Propriétaire</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Panels" xml:space="preserve">
+    <value>Volets</value>
+  </data>
+  <data name="Permissions" xml:space="preserve">
+    <value>Autorisations</value>
+  </data>
+  <data name="Quick access" xml:space="preserve">
+    <value>Accès rapide</value>
+  </data>
+  <data name="Rating" xml:space="preserve">
+    <value>Évaluation</value>
+  </data>
+  <data name="Read extended properties" xml:space="preserve">
+    <value>Lire les propriétés étendues</value>
+  </data>
+  <data name="Remove from quick access" xml:space="preserve">
+    <value>Retirer de l’accès rapide</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Partager</value>
+  </data>
+  <data name="Size all columns to fit" xml:space="preserve">
+    <value>Ajuster toutes les colonnes</value>
+  </data>
+  <data name="Size column to fit" xml:space="preserve">
+    <value>Ajuster la colonne</value>
+  </data>
+  <data name="Small icons" xml:space="preserve">
+    <value>Petites icônes</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>Sujet</value>
+  </data>
+  <data name="Synchronization" xml:space="preserve">
+    <value>Synchronisation</value>
+  </data>
+  <data name="Tiles" xml:space="preserve">
+    <value>Vignettes</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Titre</value>
+  </data>
+  <data name="Toggle ribbon" xml:space="preserve">
+    <value>Basculer le ruban</value>
+  </data>
+  <data name="Track number" xml:space="preserve">
+    <value>Numéro de piste</value>
+  </data>
+  <data name="Video codec" xml:space="preserve">
+    <value>Codec vidéo</value>
+  </data>
+  <data name="Video height" xml:space="preserve">
+    <value>Hauteur vidéo</value>
+  </data>
+  <data name="Video width" xml:space="preserve">
+    <value>Largeur vidéo</value>
+  </data>
+  <data name="Width" xml:space="preserve">
+    <value>Largeur</value>
+  </data>
+  <data name="Word count" xml:space="preserve">
+    <value>Nombre de mots</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Année</value>
+  </data>
 </root>

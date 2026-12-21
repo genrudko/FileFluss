@@ -13,6 +13,10 @@ public sealed record NavigationTabState
     public bool SortAscending { get; init; } = true;
     public FileListViewMode ViewMode { get; init; } = FileListViewMode.List;
     public bool ShowHiddenFiles { get; init; }
+    public FileColumnProfile? LocalColumnProfile { get; init; }
+    public FileColumnProfile? RemoteColumnProfile { get; init; }
+    public SortField? GroupField { get; init; }
+    public bool GroupAscending { get; init; } = true;
     public string TitleHint { get; init; } = string.Empty;
 
     // Restore these while switching tabs, but do not retain selections/search text on disk.
@@ -56,6 +60,8 @@ public sealed record NavigationTabState
             Location = location, History = history, HistoryIndex = index,
             SortField = Enum.IsDefined(SortField) ? SortField : SortField.Name,
             ViewMode = Enum.IsDefined(ViewMode) ? ViewMode : FileListViewMode.List,
+            LocalColumnProfile = LocalColumnProfile?.Normalize(), RemoteColumnProfile = RemoteColumnProfile?.Normalize(),
+            GroupField = GroupField is { } group && Enum.IsDefined(group) ? group : null,
             TitleHint = location == Location ? TitleHint ?? string.Empty : string.Empty,
             FilterText = FilterText ?? string.Empty, SelectedNames = SelectedNames ?? []
         };

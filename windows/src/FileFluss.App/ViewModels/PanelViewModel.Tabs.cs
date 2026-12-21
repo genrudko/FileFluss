@@ -74,6 +74,8 @@ public sealed partial class PanelViewModel
         HistoryIndex = Math.Max(0, _historyIndex),
         SortField = _sortField, SortAscending = _sortAscending, ViewMode = _viewMode,
         ShowHiddenFiles = _showHiddenFiles, TitleHint = Title,
+        LocalColumnProfile = _localColumns, RemoteColumnProfile = _remoteColumns,
+        GroupField=_groupField, GroupAscending=_groupAscending,
         FilterText = _filterText, FilterVisible = _isFilterVisible,
         SelectedNames = _selection.Select(r => r.Name).Take(256).ToList()
     };
@@ -126,7 +128,9 @@ public sealed partial class PanelViewModel
             && (!l.IsArchive || _services.Archives.Find(l) is not null);
 
     private NavigationTabState FreshState(PanelLocation l)
-        => NavigationTabState.At(l,_sortField,_sortAscending,_viewMode,_showHiddenFiles);
+        => NavigationTabState.At(l,_sortField,_sortAscending,_viewMode,_showHiddenFiles) with {
+            LocalColumnProfile=_localColumns, RemoteColumnProfile=_remoteColumns, GroupField=_groupField, GroupAscending=_groupAscending
+        };
 
     private Task ApplyTabAsync(NavigationTabState state, bool defer = false)
         => NavigateCoreAsync(state.Location, false, state.SelectedNames, state, defer);
@@ -268,12 +272,19 @@ public sealed partial class PanelViewModel
         _sortAscending = state.SortAscending;
         _showHiddenFiles = state.ShowHiddenFiles;
         _viewMode = state.ViewMode;
+        _localColumns=state.LocalColumnProfile?.Normalize();
+        _remoteColumns=state.RemoteColumnProfile?.Normalize();
+        _groupField=state.GroupField;
+        _groupAscending=state.GroupAscending;
         _filterText = state.FilterText;
         _isFilterVisible = state.FilterVisible;
         OnPropertyChanged(nameof(SortField));
         OnPropertyChanged(nameof(SortAscending));
         OnPropertyChanged(nameof(ShowHiddenFiles));
         OnPropertyChanged(nameof(ViewMode));
+        OnPropertyChanged(nameof(ColumnProfile));
+        OnPropertyChanged(nameof(GroupField));
+        OnPropertyChanged(nameof(GroupAscending));
         OnPropertyChanged(nameof(IsGallery));
         OnPropertyChanged(nameof(FilterText));
         OnPropertyChanged(nameof(IsFilterVisible));

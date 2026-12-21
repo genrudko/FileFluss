@@ -201,6 +201,8 @@
                       Background="Transparent"
                       VirtualizingPanel.IsVirtualizing="True"
                       VirtualizingPanel.VirtualizationMode="Recycling"
+                      VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                      ScrollViewer.CanContentScroll="True"
                       VirtualizingPanel.ScrollUnit="Pixel"
                       ScrollViewer.IsDeferredScrollingEnabled="False"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -219,6 +221,24 @@
                 <ListView.ContextMenu>
                     <ContextMenu x:Name="RowMenu" />
                 </ListView.ContextMenu>
+                <ListView.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <Border Padding="10,7,5,4" Margin="4,3,4,0" BorderThickness="0,0,0,1"
+                                        BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name.Label}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding ItemCount}" Margin="6,0,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                        <GroupStyle.Panel>
+                            <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                        </GroupStyle.Panel>
+                    </GroupStyle>
+                </ListView.GroupStyle>
                 <ListView.View>
                     <GridView x:Name="Grid" ColumnHeaderContainerStyle="{StaticResource FileHeaderStyle}" AllowsColumnReorder="True">
                         <GridView.ColumnHeaderContextMenu>
@@ -231,16 +251,24 @@
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate DataType="{x:Type vm:FileRowViewModel}">
                                     <Grid Opacity="{Binding Opacity}" ToolTip="{Binding ToolTip}" ToolTipService.InitialShowDelay="900">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Image Source="{Binding Icon}" Width="16" Height="16" Margin="4,0,8,0" VerticalAlignment="Center"
+                                        <Image x:Name="NameIcon" Grid.RowSpan="2" Source="{Binding Icon}" Width="16" Height="16" Margin="4,0,8,0" VerticalAlignment="Center"
                                                RenderOptions.BitmapScalingMode="HighQuality" />
                                         <!-- The item's tags, after its name as in Finder's list. -->
                                         <local:TagDots Grid.Column="2" Colors="{Binding TagColors}" Margin="6,0,4,0" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" x:Name="NameText" />
+                                        <TextBlock x:Name="ContentDetails" Grid.Row="1" Grid.Column="1" Visibility="Collapsed" FontSize="11"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding KindText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SizeText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding DateText, Mode=OneWay}" />
+                                        </TextBlock>
                                         <TextBox Grid.Column="1" x:Name="RenameBox" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" Visibility="Collapsed"
                                                  Padding="2,0" MinHeight="22" VerticalContentAlignment="Center" Margin="-3,0,0,0"
                                                  KeyDown="OnRenameKeyDown" LostKeyboardFocus="OnRenameLostFocus" IsVisibleChanged="OnRenameVisible" />
@@ -249,6 +277,13 @@
                                         <DataTrigger Binding="{Binding IsRenaming}" Value="True">
                                             <Setter TargetName="RenameBox" Property="Visibility" Value="Visible" />
                                             <Setter TargetName="NameText" Property="Visibility" Value="Hidden" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding DataContext.ViewMode, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="Content">
+                                            <Setter TargetName="NameIcon" Property="Source" Value="{Binding TileImage}" />
+                                            <Setter TargetName="NameIcon" Property="Width" Value="48" />
+                                            <Setter TargetName="NameIcon" Property="Height" Value="48" />
+                                            <Setter TargetName="ContentDetails" Property="Visibility" Value="Visible" />
+                                            <Setter TargetName="NameText" Property="FontWeight" Value="SemiBold" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>
@@ -335,20 +370,25 @@
                 </ListBox.ItemsPanel>
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:FileRowViewModel}">
-                        <Grid Opacity="{Binding Opacity}" ToolTip="{Binding ToolTip}" ToolTipService.InitialShowDelay="900" Margin="6,6,6,4">
+                        <Grid x:Name="GalleryItemGrid" Opacity="{Binding Opacity}" ToolTip="{Binding ToolTip}" ToolTipService.InitialShowDelay="900" Margin="6,6,6,4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <Image Source="{Binding TileImage}" Width="{DynamicResource GalleryImageSize}" Height="{DynamicResource GalleryImageSize}"
+                            <Image x:Name="GalleryImage" Grid.ColumnSpan="2" Source="{Binding TileImage}" Width="{DynamicResource GalleryImageSize}" Height="{DynamicResource GalleryImageSize}"
                                    Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                             <!-- Two lines at most, as in Finder and Explorer; the full name is in the tooltip.
                                  The item's tags come before its name, as in Finder's icon view. -->
-                            <TextBlock Grid.Row="1" x:Name="NameText" Margin="0,6,0,0" MaxHeight="34"
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="NameText" Margin="0,6,0,0" MaxHeight="34"
                                        TextWrapping="Wrap" TextTrimming="CharacterEllipsis" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Top">
                                 <InlineUIContainer BaselineAlignment="Center"><local:TagDots Colors="{Binding TagColors}" Gap="5" /></InlineUIContainer><Run Text="{Binding DisplayName, Mode=OneWay}" />
                             </TextBlock>
-                            <TextBox Grid.Row="1" x:Name="RenameBox" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" Visibility="Collapsed"
+                            <TextBlock x:Name="TileDetails" Grid.Row="1" Grid.Column="1" Visibility="Collapsed" Margin="8,0,0,0" TextWrapping="Wrap" FontSize="11"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                <Run Text="{Binding KindText, Mode=OneWay}" /><LineBreak /><Run Text="{Binding SizeText, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBox Grid.Row="1" Grid.ColumnSpan="2" x:Name="RenameBox" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" Visibility="Collapsed"
                                      Margin="0,4,0,0" Padding="2,0" VerticalAlignment="Top" TextWrapping="Wrap" TextAlignment="Center"
                                      KeyDown="OnRenameKeyDown" LostKeyboardFocus="OnRenameLostFocus" IsVisibleChanged="OnRenameVisible" />
                         </Grid>
@@ -356,6 +396,20 @@
                             <DataTrigger Binding="{Binding IsRenaming}" Value="True">
                                 <Setter TargetName="RenameBox" Property="Visibility" Value="Visible" />
                                 <Setter TargetName="NameText" Property="Visibility" Value="Hidden" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding DataContext.ViewMode, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="Tiles">
+                                <Setter TargetName="GalleryImage" Property="Grid.ColumnSpan" Value="1" />
+                                <Setter TargetName="GalleryImage" Property="Grid.RowSpan" Value="2" />
+                                <Setter TargetName="NameText" Property="Grid.Column" Value="1" />
+                                <Setter TargetName="NameText" Property="Grid.ColumnSpan" Value="1" />
+                                <Setter TargetName="NameText" Property="Grid.Row" Value="0" />
+                                <Setter TargetName="NameText" Property="Margin" Value="8,0,0,2" />
+                                <Setter TargetName="NameText" Property="TextAlignment" Value="Left" />
+                                <Setter TargetName="NameText" Property="HorizontalAlignment" Value="Stretch" />
+                                <Setter TargetName="RenameBox" Property="Grid.Column" Value="1" />
+                                <Setter TargetName="RenameBox" Property="Grid.ColumnSpan" Value="1" />
+                                <Setter TargetName="RenameBox" Property="Grid.Row" Value="0" />
+                                <Setter TargetName="TileDetails" Property="Visibility" Value="Visible" />
                             </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>

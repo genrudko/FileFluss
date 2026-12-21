@@ -29,12 +29,20 @@ public sealed class FileListLayoutTests
     }
 
     [Fact]
-    public void CloudPanelsOfferNoDateCreated()
+    public void ExpandedColumnsAreProviderIndependentAndMissingValuesStayMissing()
     {
-        Assert.Equal([Modified, Created, Size, Kind], FileListColumns.Toggleable(cloud: false));
-        Assert.Equal([Modified, Size, Kind], FileListColumns.Toggleable(cloud: true));
-        Assert.Equal([Name, Size], FileListColumns.Visible([Created, Size], cloud: true));
-        Assert.Equal([Name, Modified, Size], FileListColumns.Toggle([Name, Modified, Size], Created, cloud: true));
+        Assert.Equal(41,FileListColumns.Catalog.Count);
+        Assert.Equal(FileListColumns.Catalog.Count-1,FileListColumns.Toggleable(false).Count);
+        Assert.Equal(FileListColumns.Toggleable(false),FileListColumns.Toggleable(true));
+        Assert.Equal([Name,Created,Size],FileListColumns.Visible([Created,Size],true));
+        Assert.Equal([Name,Modified,Created,Size],FileListColumns.Toggle([Name,Modified,Size],Created,true));
+        var item=new CloudFileItem("id","a.txt","/a.txt",false,10,CloudFileItem.UnknownDate);
+        Assert.False(FileProperties.FromItem(item,Created).IsKnown);
+        Assert.False(FileProperties.FromItem(item,FileListColumn.DateAccessed).IsKnown);
+        Assert.False(FileProperties.FromItem(item,FileListColumn.Attributes).IsKnown);
+        Assert.False(FileProperties.FromItem(item,FileListColumn.PageCount).IsKnown);
+        Assert.Equal("txt",FileProperties.FromItem(item,FileListColumn.Extension).Text);
+        Assert.Equal(10,FileProperties.FromItem(item,Size).Number);
     }
 
     [Fact]

@@ -1,97 +1,109 @@
 // Copyright (C) 2026 Rana GmbH — GPLv3. See LICENSE at the repository root.
-
 using static FileFluss.Core.Localization;
 
 namespace FileFluss.Core.Models;
 
-/// <summary>
-/// Which file-list columns a panel shows (macOS <c>FileListColumnPrefs</c>): local and cloud
-/// panels keep separate sets, toggled from the column header's context menu. The stored list
-/// is the display order and always holds <see cref="FileListColumn.Name"/>, which cannot be
-/// hidden; anything else in it that the panel kind does not offer is ignored.
-/// </summary>
+/// <summary>One shared catalogue for column chooser, sorting, grouping, search and details.
+/// Missing provider properties remain missing, never fabricated as zero.</summary>
+public sealed record FileColumnDefinition(FileListColumn Id, string TitleKey, SortField SortField, string CategoryKey, double DefaultWidth, string? ShellProperty);
+
 public static class FileListColumns
 {
-    /// <summary>Header order for a newly shown column: where it sits relative to the others.</summary>
-    private static readonly FileListColumn[] Canonical =
-        [FileListColumn.Name, FileListColumn.DateModified, FileListColumn.DateCreated, FileListColumn.Size, FileListColumn.Kind];
+    public static IReadOnlyList<FileColumnDefinition> Catalog { get; } =
+    [
+        new(FileListColumn.Name, "Name", SortField.Name, "General", 280, null),
+        new(FileListColumn.DateModified, "Date Modified", SortField.Date, "General", 145, null),
+        new(FileListColumn.DateCreated, "Date Created", SortField.DateCreated, "General", 145, null),
+        new(FileListColumn.Size, "Size", SortField.Size, "General", 100, null),
+        new(FileListColumn.Kind, "Kind", SortField.Kind, "General", 150, null),
+        new(FileListColumn.Extension, "File extension", SortField.Extension, "General", 90, null),
+        new(FileListColumn.Path, "Full path", SortField.Path, "General", 300, null),
+        new(FileListColumn.DateAccessed, "Date Accessed", SortField.DateAccessed, "General", 145, null),
+        new(FileListColumn.Attributes, "Attributes", SortField.Attributes, "General", 125, null),
+        new(FileListColumn.Permissions, "Permissions", SortField.Permissions, "General", 125, null),
+        new(FileListColumn.Owner, "Owner", SortField.Owner, "General", 145, "System.FileOwner"),
+        new(FileListColumn.Checksum, "Checksum", SortField.Checksum, "General", 280, null),
+        new(FileListColumn.Tags, "Tags", SortField.Tags, "General", 150, null),
+        new(FileListColumn.Title, "Title", SortField.Title, "Documents", 200, "System.Title"),
+        new(FileListColumn.Author, "Author", SortField.Author, "Documents", 170, "System.Author"),
+        new(FileListColumn.Subject, "Subject", SortField.Subject, "Documents", 180, "System.Subject"),
+        new(FileListColumn.Comment, "Comment", SortField.Comment, "Documents", 220, "System.Comment"),
+        new(FileListColumn.PageCount, "Pages", SortField.PageCount, "Documents", 80, "System.Document.PageCount"),
+        new(FileListColumn.WordCount, "Word count", SortField.WordCount, "Documents", 100, "System.Document.WordCount"),
+        new(FileListColumn.Company, "Company", SortField.Company, "Documents", 160, "System.Company"),
+        new(FileListColumn.Dimensions, "Dimensions", SortField.Dimensions, "Images", 125, "System.Image.Dimensions"),
+        new(FileListColumn.Width, "Image width", SortField.Width, "Images", 100, "System.Image.HorizontalSize"),
+        new(FileListColumn.Height, "Image height", SortField.Height, "Images", 100, "System.Image.VerticalSize"),
+        new(FileListColumn.DateTaken, "Date taken", SortField.DateTaken, "Images", 145, "System.Photo.DateTaken"),
+        new(FileListColumn.Camera, "Camera model", SortField.Camera, "Images", 180, "System.Photo.CameraModel"),
+        new(FileListColumn.CameraMaker, "Camera maker", SortField.CameraMaker, "Images", 165, "System.Photo.CameraManufacturer"),
+        new(FileListColumn.BitDepth, "Bit depth", SortField.BitDepth, "Images", 90, "System.Image.BitDepth"),
+        new(FileListColumn.IsoSpeed, "ISO speed", SortField.IsoSpeed, "Images", 100, "System.Photo.ISOSpeed"),
+        new(FileListColumn.FNumber, "F-number", SortField.FNumber, "Images", 100, "System.Photo.FNumber"),
+        new(FileListColumn.Duration, "Duration", SortField.Duration, "Media", 115, "System.Media.Duration"),
+        new(FileListColumn.Bitrate, "Bit rate", SortField.Bitrate, "Media", 110, "System.Audio.EncodingBitrate"),
+        new(FileListColumn.Artist, "Artist", SortField.Artist, "Media", 175, "System.Music.Artist"),
+        new(FileListColumn.Album, "Album", SortField.Album, "Media", 180, "System.Music.AlbumTitle"),
+        new(FileListColumn.Genre, "Genre", SortField.Genre, "Media", 125, "System.Music.Genre"),
+        new(FileListColumn.TrackNumber, "Track number", SortField.TrackNumber, "Media", 95, "System.Music.TrackNumber"),
+        new(FileListColumn.Year, "Year", SortField.Year, "Media", 80, "System.Media.Year"),
+        new(FileListColumn.Codec, "Video codec", SortField.Codec, "Media", 135, "System.Video.Compression"),
+        new(FileListColumn.FrameWidth, "Video width", SortField.FrameWidth, "Media", 100, "System.Video.FrameWidth"),
+        new(FileListColumn.FrameHeight, "Video height", SortField.FrameHeight, "Media", 100, "System.Video.FrameHeight"),
+        new(FileListColumn.FrameRate, "Frame rate", SortField.FrameRate, "Media", 100, "System.Video.FrameRate"),
+        new(FileListColumn.Rating, "Rating", SortField.Rating, "Media", 90, "System.Rating"),
+    ];
 
-    /// <summary>macOS shows Date Modified and Size until the user picks otherwise.</summary>
-    public static IReadOnlyList<FileListColumn> Defaults { get; } = [FileListColumn.Name, FileListColumn.DateModified, FileListColumn.Size];
+    private static readonly IReadOnlyDictionary<FileListColumn,FileColumnDefinition> ById = Catalog.ToDictionary(c=>c.Id);
+    private static readonly IReadOnlyDictionary<SortField,FileColumnDefinition> BySort = Catalog.ToDictionary(c=>c.SortField);
 
-    /// <summary>
-    /// The columns the header menu offers, in menu order. Cloud panels have no Date Created:
-    /// most providers don't expose a creation date, or expose it inconsistently (macOS rule).
-    /// </summary>
-    public static IReadOnlyList<FileListColumn> Toggleable(bool cloud) => cloud
-        ? [FileListColumn.DateModified, FileListColumn.Size, FileListColumn.Kind]
-        : [FileListColumn.DateModified, FileListColumn.DateCreated, FileListColumn.Size, FileListColumn.Kind];
+    public static IReadOnlyList<FileListColumn> Defaults { get; } = [FileListColumn.Name,FileListColumn.DateModified,FileListColumn.Size];
 
-    /// <summary>The columns to show, in display order: Name always, duplicates and unavailable ones dropped.</summary>
-    public static List<FileListColumn> Visible(IEnumerable<FileListColumn>? stored, bool cloud)
+    // Every source can display known properties. Unsupported values are "--".
+    // This lets a saved profile be reused without extra per-file remote requests.
+    public static IReadOnlyList<FileListColumn> Toggleable(bool cloud) => Catalog.Where(c=>c.Id!=FileListColumn.Name).Select(c=>c.Id).ToList();
+
+    public static FileColumnDefinition Definition(FileListColumn column) => ById.GetValueOrDefault(column) ?? ById[FileListColumn.Name];
+    public static FileColumnDefinition Definition(SortField field) => BySort.GetValueOrDefault(field) ?? ById[FileListColumn.Name];
+    public static bool IsKnown(FileListColumn column) => ById.ContainsKey(column);
+    public static string Title(FileListColumn column) => L(Definition(column).TitleKey);
+    public static SortField SortFieldFor(FileListColumn column) => Definition(column).SortField;
+
+    public static List<FileListColumn> Visible(IEnumerable<FileListColumn>? stored,bool cloud)
     {
-        var available = Toggleable(cloud);
-        var result = new List<FileListColumn>();
-        foreach (var column in stored ?? Defaults)
-        {
-            if ((column == FileListColumn.Name || available.Contains(column)) && !result.Contains(column))
-            {
-                result.Add(column);
-            }
-        }
-
-        if (!result.Contains(FileListColumn.Name))
-        {
-            result.Insert(0, FileListColumn.Name);
-        }
-
+        var result = (stored ?? Defaults).Where(IsKnown).Distinct().ToList();
+        if (!result.Contains(FileListColumn.Name)) result.Insert(0,FileListColumn.Name);
         return result;
     }
 
-    /// <summary>
-    /// The stored list after showing or hiding <paramref name="column"/>. A shown column goes
-    /// before the first visible column that follows it in the default header order, so turning
-    /// a column off and on again puts it back where it was.
-    /// </summary>
-    public static List<FileListColumn> Toggle(IEnumerable<FileListColumn>? stored, FileListColumn column, bool cloud)
+    public static List<FileListColumn> Toggle(IEnumerable<FileListColumn>? stored,FileListColumn column,bool cloud)
     {
-        var visible = Visible(stored, cloud);
-        if (column == FileListColumn.Name || !Toggleable(cloud).Contains(column))
-        {
-            return visible;
-        }
-
-        if (visible.Remove(column))
-        {
-            return visible;
-        }
-
-        var rank = Array.IndexOf(Canonical, column);
-        var index = visible.FindIndex(c => Array.IndexOf(Canonical, c) > rank && c != FileListColumn.Name);
-        visible.Insert(index < 0 ? visible.Count : index, column);
+        var visible=Visible(stored,cloud);
+        if (column==FileListColumn.Name || !IsKnown(column)) return visible;
+        if (visible.Remove(column)) return visible;
+        var rank=(int)column;
+        int index=visible.FindIndex(c=>c!=FileListColumn.Name && (int)c>rank);
+        visible.Insert(index<0?visible.Count:index,column);
         return visible;
     }
 
-    /// <summary>The <c>AppSettings.ColumnWidths</c> key: "local.Size", "cloud.Name", …</summary>
-    public static string WidthKey(bool cloud, FileListColumn column) => (cloud ? "cloud." : "local.") + column;
+    public static string WidthKey(bool cloud,FileListColumn column) => (cloud?"cloud.":"local.")+column;
+}
 
-    /// <summary>The header and menu title, as on macOS.</summary>
-    public static string Title(FileListColumn column) => column switch
-    {
-        FileListColumn.DateModified => L("Date Modified"),
-        FileListColumn.DateCreated => L("Date Created"),
-        FileListColumn.Size => L("Size"),
-        FileListColumn.Kind => L("Kind"),
-        _ => L("Name"),
-    };
+/// <summary>Per-tab column settings. A null profile inherits the legacy application defaults.
+/// Widths are bounded to prevent corrupt settings from producing unusable panels.</summary>
+public sealed record FileColumnProfile
+{
+    public List<FileListColumn> VisibleColumns { get; init; } = [..FileListColumns.Defaults];
+    public Dictionary<string,double> Widths { get; init; } = [];
+    public bool AutoSizeName { get; init; } = true;
 
-    /// <summary>What clicking the column's header sorts by.</summary>
-    public static SortField SortFieldFor(FileListColumn column) => column switch
-    {
-        FileListColumn.DateModified => SortField.Date,
-        FileListColumn.DateCreated => SortField.DateCreated,
-        FileListColumn.Size => SortField.Size,
-        FileListColumn.Kind => SortField.Kind,
-        _ => SortField.Name,
-    };
+    public FileColumnProfile Normalize()
+        => this with {
+            VisibleColumns=FileListColumns.Visible(VisibleColumns,false),
+            Widths=(Widths ?? []).Where(p=>Enum.TryParse<FileListColumn>(p.Key,out var column) && FileListColumns.IsKnown(column) && double.IsFinite(p.Value))
+                .GroupBy(p=>Enum.Parse<FileListColumn>(p.Key).ToString()).ToDictionary(g=>g.Key,g=>Math.Clamp(g.Last().Value,24,1600))
+        };
+
+    public double Width(FileListColumn column) => Widths.GetValueOrDefault(column.ToString(),FileListColumns.Definition(column).DefaultWidth);
 }

@@ -172,7 +172,7 @@ internal sealed class NfsSession : IShareSession
         var date=info.Modified<=253402300799UL ? DateTimeOffset.FromUnixTimeSeconds((long)info.Modified) : CloudFileItem.UnknownDate;
         if(file && info.Size>long.MaxValue) throw CloudProviderException.InvalidResponse();
         return new(path,CloudPath.Name(path),path,dir,file?(long)info.Size:0,date)
-        { IsSymlink=!dir&&!file,IsHidden=CloudFileItem.IsDotHidden(CloudPath.Name(path)) };
+        { IsSymlink=!dir&&!file,IsHidden=CloudFileItem.IsDotHidden(CloudPath.Name(path)),UnixMode=(uint)(info.Mode & 0xFFF) };
     }
 
     public IReadOnlyList<CloudFileItem> List(string path,CancellationToken ct)

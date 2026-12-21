@@ -207,7 +207,8 @@ internal sealed class SmbSession : IShareSession
             var basic = data.BasicInformation;
             return Map(path, data.StandardInformation.EndOfFile, data.StandardInformation.Directory,
                 basic.FileAttributes.HasFlag(SmbAttributes.ReparsePoint), basic.LastWriteTime.Time, basic.CreationTime.Time)
-                with { IsHidden = basic.FileAttributes.HasFlag(SmbAttributes.Hidden) || CloudFileItem.IsDotHidden(CloudPath.Name(path)) };
+                with { IsHidden = basic.FileAttributes.HasFlag(SmbAttributes.Hidden) || CloudFileItem.IsDotHidden(CloudPath.Name(path)),
+                    NativeAttributes = (System.IO.FileAttributes)(uint)basic.FileAttributes, AccessDate = Date(basic.LastAccessTime.Time) };
         });
 
     public IReadOnlyList<CloudFileItem> List(string path, CancellationToken ct)
@@ -228,7 +229,8 @@ internal sealed class SmbSession : IShareSession
                 var child = SharePaths.Child(path, file.FileName);
                 results.Add(Map(child, file.EndOfFile, file.FileAttributes.HasFlag(SmbAttributes.Directory),
                     file.FileAttributes.HasFlag(SmbAttributes.ReparsePoint), file.LastWriteTime, file.CreationTime)
-                    with { IsHidden = file.FileAttributes.HasFlag(SmbAttributes.Hidden) || CloudFileItem.IsDotHidden(file.FileName) });
+                    with { IsHidden = file.FileAttributes.HasFlag(SmbAttributes.Hidden) || CloudFileItem.IsDotHidden(file.FileName),
+                        NativeAttributes=(System.IO.FileAttributes)(uint)file.FileAttributes, AccessDate=Date(file.LastAccessTime) });
             }
             return (IReadOnlyList<CloudFileItem>)results;
         }, options: CreateOptions.FILE_DIRECTORY_FILE);

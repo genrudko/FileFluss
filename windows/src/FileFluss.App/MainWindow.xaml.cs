@@ -120,6 +120,7 @@ public partial class MainWindow : Window, IShell
         ApplyRowSize();
         ApplyStatusBar();
         UpdateToolbar();
+        InitializeRibbon();
     }
 
     public Window Window => this;
@@ -311,6 +312,7 @@ public partial class MainWindow : Window, IShell
         }
 
         var file = new MenuItem { Header = "_" + L("File") };
+        file.Items.Add(ContextMenus.Item(L("Toggle ribbon"), null, null, () => _services.Settings.UseRibbon = !_services.Settings.UseRibbon));
         file.Items.Add(Cmd(KeyboardCommand.NewFolder));
         file.Items.Add(new Separator());
         file.Items.Add(Cmd(KeyboardCommand.Rename));

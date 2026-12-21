@@ -669,7 +669,7 @@ public sealed partial class PanelViewModel : Observable
         }
     }
 
-    public bool IsGallery => _viewMode == FileListViewMode.Gallery;
+    public bool IsGallery => FileViewLayouts.IsGallery(_viewMode);
 
     // MARK: - Status bar
 
@@ -832,6 +832,7 @@ public sealed partial class PanelViewModel : Observable
         NavigationTabState? tabState = null, bool deferLoad = false)
     {
         _navigationRevision++;
+        CancelMetadataRead();
         _deferredStartupTab = deferLoad;
         var provider = _services.ProviderFor(location);
         var changed = location != _location || tabState is not null;
@@ -1298,6 +1299,8 @@ public sealed partial class PanelViewModel : Observable
                 {
                     row.Tags = found.TryGetValue(row.Path, out var tags) ? tags : FileTags.None;
                 }
+                if(SortField==SortField.Tags){_sortedField=null;ApplyView();}
+                if(GroupField==SortField.Tags)OnPropertyChanged(nameof(GroupField));
             }
 
             // What a transfer brought and the service hasn't been told. Sent even if the panel
@@ -1361,6 +1364,9 @@ public sealed partial class PanelViewModel : Observable
             store.SetTags(scope, row.Path, updated, row.Item.Id);
             changed.Add((row.Path, row.Name, updated));
         }
+
+        if(SortField==SortField.Tags){_sortedField=null;ApplyView();}
+        if(GroupField==SortField.Tags)OnPropertyChanged(nameof(GroupField));
 
         if (_provider is not { } provider || provider.NativeTagSupport == Core.Services.NativeTagSupport.None)
         {
@@ -1545,13 +1551,16 @@ public sealed partial class PanelViewModel : Observable
     {
         var names = NaturalStringComparer.Instance;
         var kinds = culture.CompareInfo;
+        var extended=field is SortField.Name or SortField.Date or SortField.DateCreated or SortField.Size or SortField.Kind
+            ? null : rows.ToDictionary(r=>r,r=>r.Property(FileListColumns.Definition(field).Id));
         Comparison<FileRowViewModel> byField = field switch
         {
             SortField.Date => (a, b) => a.Item.ModificationDate.CompareTo(b.Item.ModificationDate),
             SortField.DateCreated => (a, b) => a.Item.CreationDate.CompareTo(b.Item.CreationDate),
             SortField.Size => (a, b) => a.SortSize.CompareTo(b.SortSize),
             SortField.Kind => (a, b) => kinds.Compare(a.KindText, b.KindText, System.Globalization.CompareOptions.IgnoreCase),
-            _ => (a, b) => names.Compare(a.Name, b.Name),
+            SortField.Name => (a,b)=>names.Compare(a.Name,b.Name),
+            _ => (a,b)=>FilePropertyValue.Compare(extended![a],extended![b]),
         };
 
         var list = rows.ToList();

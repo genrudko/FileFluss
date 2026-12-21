@@ -200,6 +200,7 @@ try {
         'sidebarWidth.left'=260;
         'sidebarFavorites.left'=@(@{id=[Guid]::NewGuid().ToString();displayName='ff-pin-target';icon='folder';location=@{kind='local';path=(Join-Path $fixture 'ff-pin-target')}})
     }
+    $settings.UseRibbon = $false
     $settings | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $data 'settings.json')
     $process = Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
     $deadline = (Get-Date).AddSeconds(40)
@@ -452,9 +453,60 @@ try {
     if (-not [SmokeWindow]::PostMessage($mainHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero) -or
         -not $process.WaitForExit(30000) -or $process.ExitCode -ne 0) { throw 'Restored application did not exit cleanly.' }
     Write-Host 'PASS: both tab groups restored after restart, including history and gallery.'
+    # A separate launch verifies the new ribbon without weakening the legacy regression.
+    $persisted=Get-Content -Raw (Join-Path $data 'settings.json') | ConvertFrom-Json
+    $persisted.UseRibbon=$true
+    $persisted.RibbonCollapsed=$false
+    $persisted | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $data 'settings.json')
+    $process=Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
+    $main=$null
+    Wait-Until {
+        $process.Refresh()
+        if ($process.HasExited) { throw "Ribbon app exited: $($process.ExitCode)" }
+        if ($process.MainWindowHandle -ne 0) {
+            $script:ribbonMain=[System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+            return $null -ne (Find-Id $script:ribbonMain 'RibbonTabView')
+        }
+        return $false
+    } 'Ribbon controls not found.' 40
+    $main=$script:ribbonMain
+    $mainHwnd=[IntPtr]$main.Current.NativeWindowHandle
+    [void][SmokeWindow]::ShowWindow($mainHwnd,3)
+    [void][SmokeWindow]::SetForegroundWindow($mainHwnd)
+    $viewTab=Find-Id $main 'RibbonTabView'
+    $viewTab.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'View ribbon commands missing.'
+    Save-Window $main 'ribbon-view-ru.png'
+    $collapse=Find-Id $main 'RibbonCollapse'
+    $collapse.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-Until { $null -eq (Find-Id $main 'RibbonChooseColumns') } 'Ribbon did not collapse.'
+    (Find-Id $main 'RibbonCollapse').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'Ribbon did not expand.'
+    (Find-Id $main 'RibbonChooseColumns').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $dialogHwnd=[IntPtr]::Zero
+    Wait-Until {
+        $candidate=[SmokeWindow]::FindWindow([IntPtr]::Zero,'Выбрать столбцы…')
+        if ($candidate -eq [IntPtr]::Zero -or $candidate -eq $mainHwnd) {return $false}
+        $ownerPid=[uint32]0
+        [void][SmokeWindow]::GetWindowThreadProcessId($candidate,[ref]$ownerPid)
+        if ($ownerPid -ne [uint32]$process.Id) {return $false}
+        $script:columnDialog=[System.Windows.Automation.AutomationElement]::FromHandle($candidate)
+        $script:columnDialogHwnd=$candidate
+        return $null -ne (Find-Id $script:columnDialog 'FileColumnChooserGrid')
+    } 'Actual column chooser did not open.' 20
+    Save-Window $script:columnDialog 'column-chooser-ru.png'
+    if (-not [SmokeWindow]::PostMessage($script:columnDialogHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero)) {throw 'Column chooser cannot close.'}
+    Wait-Until { [SmokeWindow]::IsWindowEnabled($mainHwnd) -and -not [SmokeWindow]::IsWindow($script:columnDialogHwnd) } 'Column chooser did not close.'
+    (Find-Id $main 'RibbonCompact').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-Until { $null -eq (Find-Id $main 'RibbonTabView') } 'Compact mode did not hide ribbon.'
+    if (-not [SmokeWindow]::PostMessage($mainHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero) -or
+        -not $process.WaitForExit(30000) -or $process.ExitCode -ne 0) {throw 'Ribbon app did not exit cleanly.'}
+    $persisted=Get-Content -Raw (Join-Path $data 'settings.json') | ConvertFrom-Json
+    if ($persisted.UseRibbon -ne $false) {throw 'Compact-mode setting was not persisted.'}
+    Write-Host 'PASS: actual ribbon, collapse/expand, column chooser and persisted compact switch.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }

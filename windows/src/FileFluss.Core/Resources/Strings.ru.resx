@@ -4872,4 +4872,226 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
     <value>Восстанавливать несколько вкладок в каждой панели. Для одной вкладки действует настройка запуска ниже.</value>
   </data>
+  <data name="0 bytes" xml:space="preserve">
+    <value>0 байт</value>
+  </data>
+  <data name="Add to quick access" xml:space="preserve">
+    <value>Добавить в быстрый доступ</value>
+  </data>
+  <data name="Album" xml:space="preserve">
+    <value>Альбом</value>
+  </data>
+  <data name="Apply to all folders" xml:space="preserve">
+    <value>Применить ко всем папкам</value>
+  </data>
+  <data name="Arrange" xml:space="preserve">
+    <value>Упорядочение</value>
+  </data>
+  <data name="Artist" xml:space="preserve">
+    <value>Исполнитель</value>
+  </data>
+  <data name="Ascending" xml:space="preserve">
+    <value>По возрастанию</value>
+  </data>
+  <data name="Attributes" xml:space="preserve">
+    <value>Атрибуты</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Автор</value>
+  </data>
+  <data name="Bit depth" xml:space="preserve">
+    <value>Глубина цвета</value>
+  </data>
+  <data name="Bit rate" xml:space="preserve">
+    <value>Битрейт</value>
+  </data>
+  <data name="Camera maker" xml:space="preserve">
+    <value>Производитель камеры</value>
+  </data>
+  <data name="Camera model" xml:space="preserve">
+    <value>Модель камеры</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Категория</value>
+  </data>
+  <data name="Choose columns…" xml:space="preserve">
+    <value>Выбрать столбцы…</value>
+  </data>
+  <data name="Choose which properties appear in Details view." xml:space="preserve">
+    <value>Выбери свойства, которые будут показаны в таблице.</value>
+  </data>
+  <data name="Collapse ribbon" xml:space="preserve">
+    <value>Свернуть ленту</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>Комментарий</value>
+  </data>
+  <data name="Compact list" xml:space="preserve">
+    <value>Компактный список</value>
+  </data>
+  <data name="Compact toolbar" xml:space="preserve">
+    <value>Компактная панель</value>
+  </data>
+  <data name="Company" xml:space="preserve">
+    <value>Организация</value>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>Содержимое</value>
+  </data>
+  <data name="Context" xml:space="preserve">
+    <value>Контекст</value>
+  </data>
+  <data name="Date Accessed" xml:space="preserve">
+    <value>Дата доступа</value>
+  </data>
+  <data name="Date taken" xml:space="preserve">
+    <value>Дата съёмки</value>
+  </data>
+  <data name="Descending" xml:space="preserve">
+    <value>По убыванию</value>
+  </data>
+  <data name="Dimensions" xml:space="preserve">
+    <value>Размеры</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Длительность</value>
+  </data>
+  <data name="Expand ribbon" xml:space="preserve">
+    <value>Развернуть ленту</value>
+  </data>
+  <data name="Extra large icons" xml:space="preserve">
+    <value>Огромные значки</value>
+  </data>
+  <data name="F-number" xml:space="preserve">
+    <value>Диафрагма</value>
+  </data>
+  <data name="File extension" xml:space="preserve">
+    <value>Расширение файла</value>
+  </data>
+  <data name="File extensions" xml:space="preserve">
+    <value>Расширения файлов</value>
+  </data>
+  <data name="Frame rate" xml:space="preserve">
+    <value>Частота кадров</value>
+  </data>
+  <data name="Full path" xml:space="preserve">
+    <value>Полный путь</value>
+  </data>
+  <data name="Genre" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="Group by" xml:space="preserve">
+    <value>Группировать по</value>
+  </data>
+  <data name="ISO speed" xml:space="preserve">
+    <value>Чувствительность ISO</value>
+  </data>
+  <data name="Image height" xml:space="preserve">
+    <value>Высота изображения</value>
+  </data>
+  <data name="Image width" xml:space="preserve">
+    <value>Ширина изображения</value>
+  </data>
+  <data name="Images" xml:space="preserve">
+    <value>Изображения</value>
+  </data>
+  <data name="Large icons" xml:space="preserve">
+    <value>Крупные значки</value>
+  </data>
+  <data name="Layout" xml:space="preserve">
+    <value>Макет</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Мультимедиа</value>
+  </data>
+  <data name="Medium icons" xml:space="preserve">
+    <value>Обычные значки</value>
+  </data>
+  <data name="More properties…" xml:space="preserve">
+    <value>Другие свойства…</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Навигация</value>
+  </data>
+  <data name="Network and cloud" xml:space="preserve">
+    <value>Сеть и облака</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Создание</value>
+  </data>
+  <data name="Organize" xml:space="preserve">
+    <value>Организация</value>
+  </data>
+  <data name="Owner" xml:space="preserve">
+    <value>Владелец</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Страниц</value>
+  </data>
+  <data name="Panels" xml:space="preserve">
+    <value>Панели</value>
+  </data>
+  <data name="Permissions" xml:space="preserve">
+    <value>Права доступа</value>
+  </data>
+  <data name="Quick access" xml:space="preserve">
+    <value>Быстрый доступ</value>
+  </data>
+  <data name="Rating" xml:space="preserve">
+    <value>Оценка</value>
+  </data>
+  <data name="Read extended properties" xml:space="preserve">
+    <value>Прочитать дополнительные свойства</value>
+  </data>
+  <data name="Remove from quick access" xml:space="preserve">
+    <value>Удалить из быстрого доступа</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Поделиться</value>
+  </data>
+  <data name="Size all columns to fit" xml:space="preserve">
+    <value>Подобрать ширину всех столбцов</value>
+  </data>
+  <data name="Size column to fit" xml:space="preserve">
+    <value>Подобрать ширину столбца</value>
+  </data>
+  <data name="Small icons" xml:space="preserve">
+    <value>Мелкие значки</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Synchronization" xml:space="preserve">
+    <value>Синхронизация</value>
+  </data>
+  <data name="Tiles" xml:space="preserve">
+    <value>Плитка</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="Toggle ribbon" xml:space="preserve">
+    <value>Переключить ленту</value>
+  </data>
+  <data name="Track number" xml:space="preserve">
+    <value>Номер дорожки</value>
+  </data>
+  <data name="Video codec" xml:space="preserve">
+    <value>Видеокодек</value>
+  </data>
+  <data name="Video height" xml:space="preserve">
+    <value>Высота кадра</value>
+  </data>
+  <data name="Video width" xml:space="preserve">
+    <value>Ширина кадра</value>
+  </data>
+  <data name="Width" xml:space="preserve">
+    <value>Ширина</value>
+  </data>
+  <data name="Word count" xml:space="preserve">
+    <value>Количество слов</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Год</value>
+  </data>
 </root>

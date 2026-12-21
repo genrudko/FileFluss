@@ -86,6 +86,12 @@ public sealed record CloudFileItem
     /// <summary>Known for local files and a few providers; <see cref="UnknownDate"/> otherwise.</summary>
     public DateTimeOffset CreationDate { get; init; } = UnknownDate;
 
+    /// <summary>Additional metadata only when actually returned by a provider.</summary>
+    public DateTimeOffset AccessDate { get; init; } = UnknownDate;
+    public FileAttributes? NativeAttributes { get; init; }
+    public uint? UnixMode { get; init; }
+    public string? Owner { get; init; }
+
     /// <summary>
     /// Hidden as the source defines it: the Hidden attribute locally, a leading dot in a
     /// cloud listing (see <see cref="IsDotHidden"/>).

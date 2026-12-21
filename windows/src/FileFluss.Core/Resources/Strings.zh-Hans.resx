@@ -4872,4 +4872,226 @@ RAR 是 RARLAB 的试用软件：最多可使用 40 天，之后需要在 rarlab
   <data name="Restore multiple tabs in each panel. A single tab follows the startup setting below." xml:space="preserve">
     <value>恢复每个面板中的多个标签页。单个标签页遵循下方的启动设置。</value>
   </data>
+  <data name="0 bytes" xml:space="preserve">
+    <value>0 字节</value>
+  </data>
+  <data name="Add to quick access" xml:space="preserve">
+    <value>添加到快速访问</value>
+  </data>
+  <data name="Album" xml:space="preserve">
+    <value>专辑</value>
+  </data>
+  <data name="Apply to all folders" xml:space="preserve">
+    <value>应用到所有文件夹</value>
+  </data>
+  <data name="Arrange" xml:space="preserve">
+    <value>排列</value>
+  </data>
+  <data name="Artist" xml:space="preserve">
+    <value>艺术家</value>
+  </data>
+  <data name="Ascending" xml:space="preserve">
+    <value>升序</value>
+  </data>
+  <data name="Attributes" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="Bit depth" xml:space="preserve">
+    <value>位深度</value>
+  </data>
+  <data name="Bit rate" xml:space="preserve">
+    <value>比特率</value>
+  </data>
+  <data name="Camera maker" xml:space="preserve">
+    <value>相机制造商</value>
+  </data>
+  <data name="Camera model" xml:space="preserve">
+    <value>相机型号</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>类别</value>
+  </data>
+  <data name="Choose columns…" xml:space="preserve">
+    <value>选择列…</value>
+  </data>
+  <data name="Choose which properties appear in Details view." xml:space="preserve">
+    <value>选择详细信息视图中显示的属性。</value>
+  </data>
+  <data name="Collapse ribbon" xml:space="preserve">
+    <value>折叠功能区</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>注释</value>
+  </data>
+  <data name="Compact list" xml:space="preserve">
+    <value>紧凑列表</value>
+  </data>
+  <data name="Compact toolbar" xml:space="preserve">
+    <value>紧凑工具栏</value>
+  </data>
+  <data name="Company" xml:space="preserve">
+    <value>公司</value>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>内容</value>
+  </data>
+  <data name="Context" xml:space="preserve">
+    <value>上下文</value>
+  </data>
+  <data name="Date Accessed" xml:space="preserve">
+    <value>访问日期</value>
+  </data>
+  <data name="Date taken" xml:space="preserve">
+    <value>拍摄日期</value>
+  </data>
+  <data name="Descending" xml:space="preserve">
+    <value>降序</value>
+  </data>
+  <data name="Dimensions" xml:space="preserve">
+    <value>尺寸</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>时长</value>
+  </data>
+  <data name="Expand ribbon" xml:space="preserve">
+    <value>展开功能区</value>
+  </data>
+  <data name="Extra large icons" xml:space="preserve">
+    <value>超大图标</value>
+  </data>
+  <data name="F-number" xml:space="preserve">
+    <value>光圈值</value>
+  </data>
+  <data name="File extension" xml:space="preserve">
+    <value>文件扩展名</value>
+  </data>
+  <data name="File extensions" xml:space="preserve">
+    <value>文件扩展名</value>
+  </data>
+  <data name="Frame rate" xml:space="preserve">
+    <value>帧速率</value>
+  </data>
+  <data name="Full path" xml:space="preserve">
+    <value>完整路径</value>
+  </data>
+  <data name="Genre" xml:space="preserve">
+    <value>流派</value>
+  </data>
+  <data name="Group by" xml:space="preserve">
+    <value>分组依据</value>
+  </data>
+  <data name="ISO speed" xml:space="preserve">
+    <value>ISO 感光度</value>
+  </data>
+  <data name="Image height" xml:space="preserve">
+    <value>图像高度</value>
+  </data>
+  <data name="Image width" xml:space="preserve">
+    <value>图像宽度</value>
+  </data>
+  <data name="Images" xml:space="preserve">
+    <value>图像</value>
+  </data>
+  <data name="Large icons" xml:space="preserve">
+    <value>大图标</value>
+  </data>
+  <data name="Layout" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>媒体</value>
+  </data>
+  <data name="Medium icons" xml:space="preserve">
+    <value>中等图标</value>
+  </data>
+  <data name="More properties…" xml:space="preserve">
+    <value>更多属性…</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>导航</value>
+  </data>
+  <data name="Network and cloud" xml:space="preserve">
+    <value>网络和云</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>新建</value>
+  </data>
+  <data name="Organize" xml:space="preserve">
+    <value>组织</value>
+  </data>
+  <data name="Owner" xml:space="preserve">
+    <value>所有者</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>页数</value>
+  </data>
+  <data name="Panels" xml:space="preserve">
+    <value>面板</value>
+  </data>
+  <data name="Permissions" xml:space="preserve">
+    <value>权限</value>
+  </data>
+  <data name="Quick access" xml:space="preserve">
+    <value>快速访问</value>
+  </data>
+  <data name="Rating" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Read extended properties" xml:space="preserve">
+    <value>读取扩展属性</value>
+  </data>
+  <data name="Remove from quick access" xml:space="preserve">
+    <value>从快速访问移除</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>共享</value>
+  </data>
+  <data name="Size all columns to fit" xml:space="preserve">
+    <value>自动调整所有列宽</value>
+  </data>
+  <data name="Size column to fit" xml:space="preserve">
+    <value>自动调整列宽</value>
+  </data>
+  <data name="Small icons" xml:space="preserve">
+    <value>小图标</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Synchronization" xml:space="preserve">
+    <value>同步</value>
+  </data>
+  <data name="Tiles" xml:space="preserve">
+    <value>平铺</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Toggle ribbon" xml:space="preserve">
+    <value>切换功能区</value>
+  </data>
+  <data name="Track number" xml:space="preserve">
+    <value>音轨编号</value>
+  </data>
+  <data name="Video codec" xml:space="preserve">
+    <value>视频编码</value>
+  </data>
+  <data name="Video height" xml:space="preserve">
+    <value>视频高度</value>
+  </data>
+  <data name="Video width" xml:space="preserve">
+    <value>视频宽度</value>
+  </data>
+  <data name="Width" xml:space="preserve">
+    <value>宽度</value>
+  </data>
+  <data name="Word count" xml:space="preserve">
+    <value>字数</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>年份</value>
+  </data>
 </root>
