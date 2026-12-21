@@ -655,3 +655,13 @@
 
 /* Cryptomator: the password is kept in the Windows credential store, protected for this user */
 "Remember password in Keychain" = "記住密碼";
+
+"After signing in, enter the confirmation code shown in your browser." = "登入後，輸入瀏覽器中顯示的確認碼。";
+"Confirmation code" = "確認碼";
+"Enter the confirmation code shown by Yandex in your browser." = "輸入 Yandex 在瀏覽器中顯示的確認碼。";
+"Invalid path." = "路徑無效。";
+"Register a Yandex OAuth application with Disk read, write and info permissions. Use https://oauth.yandex.ru/verification_code as the redirect URI." = "註冊 Yandex OAuth 應用程式，授予 Disk 讀取、寫入和資訊權限。將 https://oauth.yandex.ru/verification_code 用作重新導向 URI。";
+"The root folder cannot be modified." = "無法修改根資料夾。";
+"The server operation failed." = "伺服器操作失敗。";
+"Use a Yandex Disk OAuth token with read, write and info permissions." = "使用具有讀取、寫入和資訊權限的 Yandex Disk OAuth 權杖。";
+"Yandex OAuth" = "Yandex OAuth";

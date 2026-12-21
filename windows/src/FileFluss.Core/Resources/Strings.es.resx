@@ -4761,4 +4761,31 @@ Ahora: {2}
   <data name="“{0}” will be moved to the Recycle Bin." xml:space="preserve">
     <value>“{0}” se moverá a la Papelera de reciclaje.</value>
   </data>
+  <data name="After signing in, enter the confirmation code shown in your browser." xml:space="preserve">
+    <value>Después de iniciar sesión, introduce el código de confirmación que aparece en tu navegador.</value>
+  </data>
+  <data name="Confirmation code" xml:space="preserve">
+    <value>Código de confirmación</value>
+  </data>
+  <data name="Enter the confirmation code shown by Yandex in your browser." xml:space="preserve">
+    <value>Introduce el código de confirmación que Yandex muestra en tu navegador.</value>
+  </data>
+  <data name="Invalid path." xml:space="preserve">
+    <value>Ruta no válida.</value>
+  </data>
+  <data name="Register a Yandex OAuth application with Disk read, write and info permissions. Use https://oauth.yandex.ru/verification_code as the redirect URI." xml:space="preserve">
+    <value>Registra una aplicación OAuth de Yandex con permisos de lectura, escritura e información de Disk. Usa https://oauth.yandex.ru/verification_code como URI de redirección.</value>
+  </data>
+  <data name="The root folder cannot be modified." xml:space="preserve">
+    <value>La carpeta raíz no se puede modificar.</value>
+  </data>
+  <data name="The server operation failed." xml:space="preserve">
+    <value>La operación del servidor ha fallado.</value>
+  </data>
+  <data name="Use a Yandex Disk OAuth token with read, write and info permissions." xml:space="preserve">
+    <value>Usa un token OAuth de Yandex Disk con permisos de lectura, escritura e información.</value>
+  </data>
+  <data name="Yandex OAuth" xml:space="preserve">
+    <value>Yandex OAuth</value>
+  </data>
 </root>

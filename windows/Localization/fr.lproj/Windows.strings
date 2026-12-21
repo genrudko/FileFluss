@@ -646,3 +646,13 @@
 
 /* Cryptomator: the password is kept in the Windows credential store, protected for this user */
 "Remember password in Keychain" = "Mémoriser le mot de passe";
+
+"After signing in, enter the confirmation code shown in your browser." = "Après vous être connecté, saisissez le code de confirmation affiché dans votre navigateur.";
+"Confirmation code" = "Code de confirmation";
+"Enter the confirmation code shown by Yandex in your browser." = "Saisissez le code de confirmation affiché par Yandex dans votre navigateur.";
+"Invalid path." = "Chemin non valide.";
+"Register a Yandex OAuth application with Disk read, write and info permissions. Use https://oauth.yandex.ru/verification_code as the redirect URI." = "Enregistrez une application OAuth Yandex avec les autorisations de lecture, d’écriture et d’information de Disk. Utilisez https://oauth.yandex.ru/verification_code comme URI de redirection.";
+"The root folder cannot be modified." = "Le dossier racine ne peut pas être modifié.";
+"The server operation failed." = "L’opération sur le serveur a échoué.";
+"Use a Yandex Disk OAuth token with read, write and info permissions." = "Utilisez un jeton OAuth Yandex Disk avec les autorisations de lecture, d’écriture et d’information.";
+"Yandex OAuth" = "Yandex OAuth";

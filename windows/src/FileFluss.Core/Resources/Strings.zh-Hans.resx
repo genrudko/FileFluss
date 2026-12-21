@@ -4761,4 +4761,31 @@ RAR 是 RARLAB 的试用软件：最多可使用 40 天，之后需要在 rarlab
   <data name="“{0}” will be moved to the Recycle Bin." xml:space="preserve">
     <value>“{0}”将被移到回收站。</value>
   </data>
+  <data name="After signing in, enter the confirmation code shown in your browser." xml:space="preserve">
+    <value>登录后，输入浏览器中显示的确认码。</value>
+  </data>
+  <data name="Confirmation code" xml:space="preserve">
+    <value>确认码</value>
+  </data>
+  <data name="Enter the confirmation code shown by Yandex in your browser." xml:space="preserve">
+    <value>输入 Yandex 在浏览器中显示的确认码。</value>
+  </data>
+  <data name="Invalid path." xml:space="preserve">
+    <value>路径无效。</value>
+  </data>
+  <data name="Register a Yandex OAuth application with Disk read, write and info permissions. Use https://oauth.yandex.ru/verification_code as the redirect URI." xml:space="preserve">
+    <value>注册 Yandex OAuth 应用，授予 Disk 读取、写入和信息权限。将 https://oauth.yandex.ru/verification_code 用作重定向 URI。</value>
+  </data>
+  <data name="The root folder cannot be modified." xml:space="preserve">
+    <value>无法修改根文件夹。</value>
+  </data>
+  <data name="The server operation failed." xml:space="preserve">
+    <value>服务器操作失败。</value>
+  </data>
+  <data name="Use a Yandex Disk OAuth token with read, write and info permissions." xml:space="preserve">
+    <value>使用具有读取、写入和信息权限的 Yandex Disk OAuth 令牌。</value>
+  </data>
+  <data name="Yandex OAuth" xml:space="preserve">
+    <value>Yandex OAuth</value>
+  </data>
 </root>

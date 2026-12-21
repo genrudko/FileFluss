@@ -4761,4 +4761,31 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="“{0}” will be moved to the Recycle Bin." xml:space="preserve">
     <value>„{0}“ wird in den Papierkorb verschoben.</value>
   </data>
+  <data name="After signing in, enter the confirmation code shown in your browser." xml:space="preserve">
+    <value>Geben Sie nach der Anmeldung den Bestätigungscode aus Ihrem Browser ein.</value>
+  </data>
+  <data name="Confirmation code" xml:space="preserve">
+    <value>Bestätigungscode</value>
+  </data>
+  <data name="Enter the confirmation code shown by Yandex in your browser." xml:space="preserve">
+    <value>Geben Sie den von Yandex im Browser angezeigten Bestätigungscode ein.</value>
+  </data>
+  <data name="Invalid path." xml:space="preserve">
+    <value>Ungültiger Pfad.</value>
+  </data>
+  <data name="Register a Yandex OAuth application with Disk read, write and info permissions. Use https://oauth.yandex.ru/verification_code as the redirect URI." xml:space="preserve">
+    <value>Registrieren Sie eine Yandex-OAuth-Anwendung mit Lese-, Schreib- und Informationsrechten für Disk. Verwenden Sie https://oauth.yandex.ru/verification_code als Weiterleitungs-URI.</value>
+  </data>
+  <data name="The root folder cannot be modified." xml:space="preserve">
+    <value>Der Stammordner kann nicht geändert werden.</value>
+  </data>
+  <data name="The server operation failed." xml:space="preserve">
+    <value>Der Servervorgang ist fehlgeschlagen.</value>
+  </data>
+  <data name="Use a Yandex Disk OAuth token with read, write and info permissions." xml:space="preserve">
+    <value>Verwenden Sie ein OAuth-Token für Yandex Disk mit Lese-, Schreib- und Informationsrechten.</value>
+  </data>
+  <data name="Yandex OAuth" xml:space="preserve">
+    <value>Yandex OAuth</value>
+  </data>
 </root>

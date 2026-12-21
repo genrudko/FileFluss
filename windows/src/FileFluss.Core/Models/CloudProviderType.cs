@@ -46,6 +46,7 @@ public enum CloudProviderType
     [JsonStringEnumMemberName("cloud115")] Cloud115,
     [JsonStringEnumMemberName("idrive")] IDrive,
     [JsonStringEnumMemberName("telegram")] Telegram,
+    [JsonStringEnumMemberName("yandexDisk")] YandexDisk,
 }
 
 /// <summary>How the Add Cloud Account picker groups a provider, as on macOS.</summary>
@@ -101,6 +102,7 @@ public static class CloudProviderTypeExtensions
         CloudProviderType.Cloud115 => "115",
         CloudProviderType.IDrive => "IDrive",
         CloudProviderType.Telegram => "Telegram",
+        CloudProviderType.YandexDisk => "Yandex Disk",
         _ => type.ToString(),
     };
 
