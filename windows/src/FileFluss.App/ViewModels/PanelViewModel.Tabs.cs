@@ -24,14 +24,14 @@ public sealed class NavigationTab : Observable
     public string Title { get => _title; internal set => Set(ref _title, value); }
     public bool IsActive { get => _isActive; internal set => Set(ref _isActive, value); }
     public string Path => State.Location.Path;
-    public string Icon => State.Location.IsCloud ? Glyphs.Cloud : Glyphs.Folder;
+    public bool IsCloud => State.Location.IsCloud;
 
     internal void Update(NavigationTabState state, string title)
     {
         State = state;
         Title = title;
         OnPropertyChanged(nameof(Path));
-        OnPropertyChanged(nameof(Icon));
+        OnPropertyChanged(nameof(IsCloud));
     }
 }
 

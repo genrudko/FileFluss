@@ -277,6 +277,16 @@ try {
     $left=Find-Id $main 'LeftNavigationPanel'
     if (-not $left) { throw 'Left panel automation root missing.' }
     Wait-Tabs $left 'ui-fixture'
+    $newButton=Find-Id $left 'NavigationTabNew'
+    if (-not $newButton) { throw 'New tab button missing.' }
+    $newButton.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-Tabs $left 'ui-fixture|ui-fixture'
+    $closeCondition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NavigationTabClose')
+    $closeButtons=$left.FindAll([System.Windows.Automation.TreeScope]::Descendants,$closeCondition)
+    if ($closeButtons.Count -ne 2) { throw 'Expected two close buttons.' }
+    $closeButtons[1].GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-Tabs $left 'ui-fixture'
+    Write-Host 'PASS: new-tab plus and close buttons.'
     Select-Tab $left 0
     Send-TabKey '^t' ([uint32]$process.Id)
     Wait-Tabs $left 'ui-fixture|ui-fixture'
