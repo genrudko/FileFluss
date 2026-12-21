@@ -29,6 +29,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-2022
+    env:
+      FILEFLUSS_BUILD_VERSION: 0.2.0-beta.1
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,15 +47,15 @@ jobs:
         run: dotnet run --project windows/tools/StringsToResx --configuration Release -- --check
 
       - name: Restore
-        run: dotnet restore windows/FileFluss.sln
+        run: dotnet restore windows/FileFluss.sln "-p:Version=$env:FILEFLUSS_BUILD_VERSION"
 
       - name: Build
-        run: dotnet build windows/FileFluss.sln --configuration Release --no-restore
+        run: dotnet build windows/FileFluss.sln --configuration Release --no-restore "-p:Version=$env:FILEFLUSS_BUILD_VERSION"
 
       - name: Build native libraries and self-contained x64 candidate
         shell: pwsh
         run: |
-          ./windows/Packaging/build-release.ps1 -Version 0.2.0-beta.1 -Stage Publish -Architectures x64
+          ./windows/Packaging/build-release.ps1 -Version $env:FILEFLUSS_BUILD_VERSION -Stage Publish -Architectures x64
           $publish = "windows/artifacts/publish/x64"
           $testOutput = "windows/src/FileFluss.Core.Tests/bin/Release/net10.0"
           Copy-Item "$publish/libnfs.dll","$publish/filefluss_nfs.dll" $testOutput -Force
@@ -66,11 +68,18 @@ jobs:
       - name: Test
         env:
           FILEFLUSS_NATIVE_NFS_SMOKE: "1"
-        run: dotnet test windows/FileFluss.sln --configuration Release --no-build --logger "trx;LogFileName=results.trx" --results-directory artifacts/test-results
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($project in @("Core", "Native", "App")) {
+            dotnet test "windows/src/FileFluss.$project.Tests/FileFluss.$project.Tests.csproj" --configuration Release --no-build "-p:Version=$env:FILEFLUSS_BUILD_VERSION" --logger "trx;LogFileName=results.trx" --results-directory "artifacts/test-results/$project"
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
 
       - name: Package portable candidate
         shell: pwsh
-        run: ./windows/Packaging/build-release.ps1 -Version 0.2.0-beta.1 -Stage Package -Architectures x64 -SkipInstaller
+        run: ./windows/Packaging/build-release.ps1 -Version $env:FILEFLUSS_BUILD_VERSION -Stage Package -Architectures x64 -SkipInstaller
 
       - name: Smoke unpacked portable and Russian UI
         shell: powershell

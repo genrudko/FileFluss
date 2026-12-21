@@ -75,6 +75,7 @@ public sealed partial class MainViewModel : Observable
     private DragDropMode _dragDropMode = DragDropMode.Ask;
     private FileClipboard? _clipboard;
     private DateTimeOffset _lastPaste = DateTimeOffset.MinValue;
+    private readonly Dictionary<PanelSide, int> _startupCloudRevisions = [];
 
     public MainViewModel(AppServices services)
     {
@@ -228,6 +229,11 @@ public sealed partial class MainViewModel : Observable
                 await panel.RestoreTabsAtStartupAsync(savedTabs,indexReady);
                 return;
             }
+            // Do not let a delayed legacy startup restore replace a tab the user has opened.
+            int revision = panel.NavigationRevision;
+            if (cloudOnly && (!_startupCloudRevisions.Remove(panel.Side, out var expected) ||
+                              expected != revision))
+                return;
             if (target is { IsArchive: true })
             {
                 target = Rememberable(target);
@@ -248,7 +254,9 @@ public sealed partial class MainViewModel : Observable
                 if (!cloudOnly)
                 {
                     // Show home while the account reconnects rather than an empty panel.
-                    await panel.NavigateAsync(home);
+                    var initial = panel.NavigateAsync(home);
+                    _startupCloudRevisions[panel.Side] = panel.NavigationRevision;
+                    await initial;
                 }
 
                 return;
@@ -274,7 +282,8 @@ public sealed partial class MainViewModel : Observable
                 usable = target.Path.Length == 0 || await Task.Run(() => Directory.Exists(target.Path));
             }
 
-            await panel.NavigateAsync(usable ? target : home);
+            if (revision == panel.NavigationRevision)
+                await panel.NavigateAsync(usable ? target : home);
         }
     }
 
