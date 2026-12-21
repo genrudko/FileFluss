@@ -13,6 +13,15 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 $process = $null
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class SmokeWindow {
+    [DllImport("user32.dll", SetLastError=true)] public static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wparam, IntPtr lparam);
+    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr hwnd);
+}
+'@
 function Find-Named($root, [string]$name) {
     $condition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name)
     return $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
@@ -53,7 +62,9 @@ try {
     foreach ($name in @('Поиск','Передачи','Синхронизация')) {
         if (-not (Find-Named $main $name)) { throw "Russian control missing: $name" }
     }
+    $mainHwnd = [IntPtr]$main.Current.NativeWindowHandle
     Save-Window $main 'main-ru.png'
+    Write-Host 'PASS: unpacked application displays Russian main controls.'
     $add = Find-Named $main 'Добавить облачный аккаунт…'
     if (-not $add) { throw 'Add account button missing.' }
     $add.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -69,16 +80,37 @@ try {
     } while ($null -eq $dialog -and (Get-Date) -lt $deadline)
     if (-not $dialog) { throw 'Account picker does not expose all three new providers.' }
     Save-Window $dialog 'account-picker.png'
-    $dialog.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
-    $process.Refresh()
-    if (-not $process.CloseMainWindow()) { throw 'Main window cannot be closed.' }
-    if (-not $process.WaitForExit(20000)) { throw 'FileFluss did not shut down.' }
+    Write-Host 'PASS: account picker exposes Yandex Disk, SMB and NFS.'
+    $dialogHwnd = [IntPtr]$dialog.Current.NativeWindowHandle
+    if (-not [SmokeWindow]::PostMessage($dialogHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero)) { throw 'Could not post close to account picker.' }
+    $deadline = (Get-Date).AddSeconds(10)
+    while (([SmokeWindow]::IsWindow($dialogHwnd) -or -not [SmokeWindow]::IsWindowEnabled($mainHwnd)) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 200 }
+    if ([SmokeWindow]::IsWindow($dialogHwnd) -or -not [SmokeWindow]::IsWindowEnabled($mainHwnd)) { throw 'Modal picker did not close or main window stayed disabled.' }
+    Write-Host 'PASS: account picker closed; main window enabled.'
+    # The cached Process.MainWindowHandle can temporarily point at the modal dialog.
+    # Post the ordinary window-close message to the exact main HWND found at launch.
+    if (-not [SmokeWindow]::PostMessage($mainHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero)) { throw 'Main window cannot be closed.' }
+    if (-not $process.WaitForExit(30000)) { throw 'FileFluss did not shut down.' }
+    Write-Host "Application exited: $($process.ExitCode)"
     if ($process.ExitCode -ne 0) { throw "Unexpected exit code $($process.ExitCode)" }
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
     @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+} catch {
+    $_ | Out-String | Set-Content (Join-Path $Evidence 'smoke-error.txt')
+    Write-Host "SMOKE FAILED: $($_.Exception.Message)"
+    throw
 } finally {
-    if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-    if (Test-Path $data) { Remove-Item -LiteralPath $data -Recurse -Force }
-    if (Test-Path $unpacked) { Remove-Item -LiteralPath $unpacked -Recurse -Force }
+    # Do not let a locked file in the cleanup mask the actual test error.
+    if ($process -and -not $process.HasExited) {
+        Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+        if (-not $process.WaitForExit(10000)) { Write-Warning 'Forced cleanup process did not exit.' }
+    }
+    foreach ($folder in @($data,$unpacked)) {
+        for ($i=0; $i -lt 6 -and (Test-Path $folder); $i++) {
+            try { Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction Stop }
+            catch { Start-Sleep -Milliseconds 500 }
+        }
+        if (Test-Path $folder) { Write-Warning "Temporary folder remains on the disposable runner: $folder" }
+    }
 }
