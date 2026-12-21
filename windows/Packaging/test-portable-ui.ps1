@@ -92,20 +92,29 @@ function Wait-Until([scriptblock]$condition,[string]$failure,[int]$seconds=12) {
 }
 function Tab-Buttons($panel) {
     $condition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NavigationTabSelect')
+    # The tab strip is non-virtualized. Offscreen tabs still belong to its
+    # ordered group; a narrow dual-pane layout may clip some of them.
     foreach ($item in $panel.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)) {
-        if (-not $item.Current.IsOffscreen) { $item }
+        $item
     }
 }
 function Tab-Titles($panel) {
     return (@(Tab-Buttons $panel) | ForEach-Object {$_.Current.Name}) -join '|'
 }
 function Wait-Tabs($panel,[string]$titles) {
-    Wait-Until { (Tab-Titles $panel) -eq $titles } "Tab order expected $titles."
+    try {
+        Wait-Until { (Tab-Titles $panel) -eq $titles } "Tab order expected $titles."
+    } catch {
+        Write-Host ('Actual tab order: ' + (Tab-Titles $panel))
+        foreach ($t in @(Tab-Buttons $panel)) { Write-Host ("Tab: {0}; offscreen={1}; bounds={2}" -f $t.Current.Name,$t.Current.IsOffscreen,$t.Current.BoundingRectangle) }
+        throw
+    }
 }
 function Select-Tab($panel,[int]$index) {
     $tabs=@(Tab-Buttons $panel)
     if ($index -lt 0 -or $index -ge $tabs.Count) { throw "Tab index $index missing." }
     $tabs[$index].GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-Until { -not @(Tab-Buttons $panel)[$index].Current.IsOffscreen } "Selected tab $index was not brought into view."
 }
 function Send-TabKey([string]$keys,[uint32]$ownerPid) {
     if (-not [SmokeWindow]::OwnsForeground($ownerPid)) { throw 'FileFluss does not own foreground for keyboard test.' }
@@ -310,6 +319,7 @@ try {
     Wait-Row $left 'marker.txt' 'NavigationFileGallery'
     Write-Host 'PASS: new tabs, middle click, back/forward and independent gallery state.'
     $tabs=@(Tab-Buttons $left)
+    if ($tabs[2].Current.IsOffscreen -or $tabs[0].Current.IsOffscreen) { throw 'Mouse reorder endpoints are not visible.' }
     $source=$tabs[2].Current.BoundingRectangle
     $target=$tabs[0].Current.BoundingRectangle
     [SmokeWindow]::Drag([int]($source.X+$source.Width/2),[int]($source.Y+$source.Height/2),
@@ -446,9 +456,11 @@ try {
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
     @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
-    $_ | Out-String | Set-Content (Join-Path $Evidence 'smoke-error.txt')
-    Write-Host "SMOKE FAILED: $($_.Exception.Message)"
-    throw
+    $failure=$_
+    if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }
+    $failure | Out-String | Set-Content (Join-Path $Evidence 'smoke-error.txt')
+    Write-Host "SMOKE FAILED: $($failure.Exception.Message)"
+    throw $failure
 } finally {
     if ($themeChanged) {
         if ($null -ne $previousTheme) {
