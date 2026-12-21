@@ -40,4 +40,25 @@ public sealed class OperationJournalTests
             Assert.False(File.Exists(a));Assert.Equal("changed content",File.ReadAllText(b));
         }finally{root.Delete(true);}
     }
+
+    [Fact]
+    public async Task ReversesSameVolumeMoveAndRefusesMissingParentBeforeStaging()
+    {
+        var root=Directory.CreateTempSubdirectory("ff-journal-volume-");
+        try{
+            var folder=Directory.CreateDirectory(Path.Combine(root.FullName,"source"));
+            var a=Path.Combine(folder.FullName,"a.txt");var b=Path.Combine(root.FullName,"b.txt");
+            File.WriteAllText(b,"moved");
+            var journal=new OperationJournal(root.FullName);
+            journal.Add(new(DateTimeOffset.Now,"Move",a,b,"Succeeded",[new(a,b,LocalFileIdentity.Read(b)!)]));
+            await journal.ReverseAsync(false);
+            Assert.Equal("moved",File.ReadAllText(a));Assert.False(File.Exists(b));
+            await journal.ReverseAsync(true);
+            Assert.Equal("moved",File.ReadAllText(b));Assert.False(File.Exists(a));
+            folder.Delete();
+            await Assert.ThrowsAsync<IOException>(()=>journal.ReverseAsync(false));
+            Assert.Equal("moved",File.ReadAllText(b));
+            Assert.Empty(Directory.GetFiles(root.FullName,".ff-undo-*"));
+        }finally{root.Delete(true);}
+    }
 }

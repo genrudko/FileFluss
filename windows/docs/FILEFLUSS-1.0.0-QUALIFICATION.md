@@ -1,4 +1,4 @@
-# FileFluss 1.0.0-rc.1 — qualification scope
+# FileFluss 1.0.0-rc.2 — qualification scope
 
 This is a Windows x64 portable release candidate, not an accepted production release.
 The owner-approved baseline is the complete R1–R14 plan in FILEFLUSS-1.0.0-PLAN.md.
@@ -36,7 +36,8 @@ The previous qualified 0.2.0-beta.1 package remains the rollback artifact.
   failures. File/folder type conflicts and unavailable verification fail closed; use Keep Both
   or Skip. This is not a distributed atomic compare-and-swap against concurrent writers.
 - Undo/redo is conditional on identity checks and supported reversible local operations in the
-  session. The journal does not claim that permanent or remote deletion can be undone.
+  session. Reversal uses same-volume, no-overwrite rename only; cross-volume moves are not
+  advertised as reversible. The journal does not claim that permanent or remote deletion can be undone.
 - Remote content/preview/checksum retrieval is explicit or bounded by its selected operation.
   Unknown metadata, unavailable providers, partial search/scan results and unsupported handlers
   remain visible as such. Advanced cached results are snapshots, not proof of current existence.

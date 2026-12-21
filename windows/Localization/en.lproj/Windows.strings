@@ -969,3 +969,4 @@
 "Cannot safely replace this item. Choose Keep Both or Skip." = "Cannot safely replace this item. Choose Keep Both or Skip.";
 "Replacement could not be completed. Check recovery paths: %@; %@." = "Replacement could not be completed. Check recovery paths: %@; %@.";
 "Previous version retained at %@." = "Previous version retained at %@.";
+"Undo and redo can only rename files within the same volume." = "Undo and redo can only rename files within the same volume.";

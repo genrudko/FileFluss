@@ -978,3 +978,4 @@
 "Cannot safely replace this item. Choose Keep Both or Skip." = "無法安全取代此項目。請選擇保留兩者或略過。";
 "Replacement could not be completed. Check recovery paths: %@; %@." = "無法完成取代。請檢查復原路徑：%@；%@。";
 "Previous version retained at %@." = "舊版本保留於 %@。";
+"Undo and redo can only rename files within the same volume." = "復原和重做只能在同一磁碟區內重新命名檔案。";

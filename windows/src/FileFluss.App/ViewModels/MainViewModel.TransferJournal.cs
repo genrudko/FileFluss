@@ -21,7 +21,8 @@ public partial class MainViewModel
         request=request with{Committed=arrival=>{
             callback?.Invoke(arrival);
             if(request.Source.IsLocal&&request.Destination.IsLocal&&!arrival.IsDirectory&&!arrival.Replaced&&
-                LocalFileIdentity.Read(arrival.DestinationPath) is {} identity&&identity.Size==arrival.Size)
+                LocalFileIdentity.Read(arrival.DestinationPath) is {} identity&&identity.Size==arrival.Size&&
+                (!arrival.Moved||LocalFileIdentity.CanRenameTo(arrival.SourcePath,identity)))
                 captured.Add(new JournalFile(arrival.SourcePath,arrival.DestinationPath,identity,Copy:!arrival.Moved));
         }};
         string SourceLabel(Core.Providers.FileProvider provider)=>provider is Core.Providers.CloudProvider cloud

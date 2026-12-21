@@ -19,6 +19,48 @@ public sealed record LocalFileIdentity(uint Volume,ulong Index,long Size,long La
     [return:MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetFileInformationByHandle(SafeFileHandle file,out Information information);
 
+    [DllImport("kernel32.dll", EntryPoint="CreateFileW", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
+    private static extern SafeFileHandle OpenPath(string path,uint access,uint share,nint security,uint disposition,uint flags,nint template);
+
+    [DllImport("kernel32.dll", EntryPoint="MoveFileExW", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
+    [return:MarshalAs(UnmanagedType.Bool)]
+    private static extern bool MoveFileEx(string from,string to,uint flags);
+
+    private static string ExtendedPath(string path)
+    {
+        var full=Path.GetFullPath(path);
+        if(full.StartsWith(@"\\?\",StringComparison.Ordinal))return full;
+        if(full.StartsWith(@"\\",StringComparison.Ordinal))return @"\\?\UNC\"+full[2..];
+        return @"\\?\"+full;
+    }
+
+    /// <summary>Check the actual destination directory's volume, not merely its drive
+    /// letter: mounted volumes and mapped shares may have different identities.</summary>
+    public static bool CanRenameTo(string destination,LocalFileIdentity identity)
+    {
+        try
+        {
+            var parent=Path.GetDirectoryName(Path.GetFullPath(destination));
+            if(parent is null||identity.Volume==0)return false;
+            using var handle=OpenPath(ExtendedPath(parent),0,7,0,3,0x02000000,0);
+            return !handle.IsInvalid&&GetFileInformationByHandle(handle,out var info)&&
+                info.VolumeSerial==identity.Volume;
+        }
+        catch(Exception e) when(e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {return false;}
+    }
+
+    /// <summary>Rename only: no overwrite and no implicit copy/delete across volumes.
+    /// The kernel enforces this even if the mount changes after the preflight.</summary>
+    public static void RenameWithinVolume(string from,string to)
+    {
+        if(!MoveFileEx(ExtendedPath(from),ExtendedPath(to),0))
+        {
+            var error=new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            throw new IOException(error.Message,error);
+        }
+    }
+
     public static LocalFileIdentity? Read(string path)
     {
         try

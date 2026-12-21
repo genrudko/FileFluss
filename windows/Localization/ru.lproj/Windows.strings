@@ -1910,3 +1910,4 @@
 "Cannot safely replace this item. Choose Keep Both or Skip." = "Невозможно безопасно заменить объект. Выберите сохранение обеих версий или пропуск.";
 "Replacement could not be completed. Check recovery paths: %@; %@." = "Не удалось завершить замену. Проверьте пути восстановления: %@; %@.";
 "Previous version retained at %@." = "Предыдущая версия сохранена: %@.";
+"Undo and redo can only rename files within the same volume." = "Отмена и повтор могут переименовывать файлы только в пределах одного тома.";

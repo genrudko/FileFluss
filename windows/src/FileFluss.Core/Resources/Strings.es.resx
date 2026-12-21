@@ -5697,4 +5697,7 @@ Ahora: {2}
   <data name="Previous version retained at {0}." xml:space="preserve">
     <value>Versión anterior conservada en {0}.</value>
   </data>
+  <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
+    <value>Deshacer y rehacer solo pueden renombrar archivos dentro del mismo volumen.</value>
+  </data>
 </root>

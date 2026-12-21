@@ -5697,4 +5697,7 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="Previous version retained at {0}." xml:space="preserve">
     <value>Vorherige Version unter {0} behalten.</value>
   </data>
+  <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
+    <value>Rückgängig und Wiederholen können Dateien nur innerhalb desselben Volumes umbenennen.</value>
+  </data>
 </root>

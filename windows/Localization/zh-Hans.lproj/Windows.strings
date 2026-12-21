@@ -977,3 +977,4 @@
 "Cannot safely replace this item. Choose Keep Both or Skip." = "无法安全替换此项目。请选择保留两者或跳过。";
 "Replacement could not be completed. Check recovery paths: %@; %@." = "无法完成替换。请检查恢复路径：%@；%@。";
 "Previous version retained at %@." = "旧版本保留在 %@。";
+"Undo and redo can only rename files within the same volume." = "撤消和重做只能在同一卷内重命名文件。";

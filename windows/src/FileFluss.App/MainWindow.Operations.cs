@@ -19,7 +19,7 @@ public partial class MainWindow
     private async Task UndoOperationAsync(bool redo)
     {
         if(redo?!_vm.Journal.CanRedo:!_vm.Journal.CanUndo)return;
-        if(!MessageDialog.Confirm(this,L(redo?"Redo":"Undo"),L("Only unchanged local files can be reversed. Copied files are kept under recovery names."),L(redo?"Redo":"Undo")))return;
+        if(!MessageDialog.Confirm(this,L(redo?"Redo":"Undo"),L("Only unchanged local files can be reversed. Copied files are kept under recovery names.")+"\n"+L("Undo and redo can only rename files within the same volume."),L(redo?"Redo":"Undo")))return;
         try{await _vm.Journal.ReverseAsync(redo,_services.Tags);await _vm.Left.RefreshAsync();await _vm.Right.RefreshAsync();}
         catch(Exception e){MessageDialog.Error(this,L("Operation history"),e.Message);}
     }

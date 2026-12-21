@@ -959,3 +959,4 @@
 "Cannot safely replace this item. Choose Keep Both or Skip." = "Dieses Element kann nicht sicher ersetzt werden. Wählen Sie Beide behalten oder Überspringen.";
 "Replacement could not be completed. Check recovery paths: %@; %@." = "Ersetzen fehlgeschlagen. Prüfen Sie die Wiederherstellungspfade: %@; %@.";
 "Previous version retained at %@." = "Vorherige Version unter %@ behalten.";
+"Undo and redo can only rename files within the same volume." = "Rückgängig und Wiederholen können Dateien nur innerhalb desselben Volumes umbenennen.";

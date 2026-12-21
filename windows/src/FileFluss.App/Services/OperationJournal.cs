@@ -104,18 +104,19 @@ public sealed class OperationJournal
         {
             if(LocalFileIdentity.Read(m.From)!=m.File.Identity)throw new IOException(Core.Localization.L("File changed since the operation."));
             if(!sources.Contains(m.To)&&(File.Exists(m.To)||Directory.Exists(m.To)))throw new IOException(Core.Localization.L("A file or folder with that name already exists."));
+            if(!LocalFileIdentity.CanRenameTo(m.To,m.File.Identity))throw new IOException(Core.Localization.L("Undo and redo can only rename files within the same volume."));
         }
         // Two-phase moves permit cyclic renames. No overwrite, including rollback.
         var states=moves.Select(m=>(Move:m,Temp:Path.Combine(Path.GetDirectoryName(m.From)!,".ff-undo-stage-"+Guid.NewGuid().ToString("N")))).ToList();
         var current=states.Select(s=>s.Move.From).ToArray();
         try
         {
-            for(int i=0;i<states.Count;i++){File.Move(current[i],states[i].Temp,false);current[i]=states[i].Temp;}
+            for(int i=0;i<states.Count;i++){LocalFileIdentity.RenameWithinVolume(current[i],states[i].Temp);current[i]=states[i].Temp;}
             for(int i=0;i<states.Count;i++)
             {
                 var state=states[i];
                 if(LocalFileIdentity.Read(current[i])!=state.Move.File.Identity)throw new IOException(Core.Localization.L("File changed since the operation."));
-                File.Move(current[i],state.Move.To,false);current[i]=state.Move.To;
+                LocalFileIdentity.RenameWithinVolume(current[i],state.Move.To);current[i]=state.Move.To;
             }
         }
         catch
@@ -123,12 +124,12 @@ public sealed class OperationJournal
             for(int i=0;i<states.Count;i++)
             {
                 if(current[i]==states[i].Move.To&&current[i]!=states[i].Temp)
-                    try{File.Move(current[i],states[i].Temp,false);current[i]=states[i].Temp;}catch(IOException){}
+                    try{LocalFileIdentity.RenameWithinVolume(current[i],states[i].Temp);current[i]=states[i].Temp;}catch(IOException){}
             }
             for(int i=0;i<states.Count;i++)
             {
                 if(current[i]==states[i].Temp)
-                    try{File.Move(current[i],states[i].Move.From,false);current[i]=states[i].Move.From;}catch(IOException){}
+                    try{LocalFileIdentity.RenameWithinVolume(current[i],states[i].Move.From);current[i]=states[i].Move.From;}catch(IOException){}
             }
             throw new IOException(Core.Localization.L("Undo was interrupted. Check these file paths:")+"\n"+string.Join("\n",current));
         }

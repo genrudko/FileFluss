@@ -5697,4 +5697,7 @@ RAR 是 RARLAB 的试用软件：最多可使用 40 天，之后需要在 rarlab
   <data name="Previous version retained at {0}." xml:space="preserve">
     <value>旧版本保留在 {0}。</value>
   </data>
+  <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
+    <value>撤消和重做只能在同一卷内重命名文件。</value>
+  </data>
 </root>

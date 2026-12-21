@@ -36,4 +36,25 @@ public sealed class ModernizationNativeTests
             Assert.Null(LocalFileIdentity.Read(root.FullName));
         }finally{root.Delete(true);}
     }
+
+    [Fact]
+    public void ReversibleRenamePreservesIdentityAndNeverOverwrites()
+    {
+        var root=Directory.CreateTempSubdirectory("ff-rename-volume-");
+        try{
+            var a=Path.Combine(root.FullName,"a.txt");var b=Path.Combine(root.FullName,"b.txt");
+            File.WriteAllText(a,"one");File.WriteAllText(b,"two");
+            var id=LocalFileIdentity.Read(a)!;
+            Assert.NotNull(id);
+            Assert.True(LocalFileIdentity.CanRenameTo(b,id));
+            Assert.False(LocalFileIdentity.CanRenameTo(b,id with{Volume=id.Volume^1u}));
+            Assert.False(LocalFileIdentity.CanRenameTo(Path.Combine(root.FullName,"missing","a.txt"),id));
+            Assert.Throws<IOException>(()=>LocalFileIdentity.RenameWithinVolume(a,b));
+            Assert.Equal("one",File.ReadAllText(a));Assert.Equal("two",File.ReadAllText(b));
+            File.Delete(b);
+            LocalFileIdentity.RenameWithinVolume(a,b);
+            Assert.Equal(id,LocalFileIdentity.Read(b));
+            Assert.False(File.Exists(a));
+        }finally{root.Delete(true);}
+    }
 }
