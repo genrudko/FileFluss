@@ -683,44 +683,69 @@ public partial class SidebarView : UserControl
 
     // MARK: - Dropping onto entries
 
-    private enum DropAction
+    internal enum DropAction
     {
         None,
-
-        /// <summary>Copy or move the dragged items into the row.</summary>
         Into,
-
-        /// <summary>Make the dragged folders favourites, in the gap the insertion line shows.</summary>
         Insert,
     }
 
-    /// <summary>
-    /// Finder's rule, as on macOS: on a favourite, the outer quarters insert the dragged folders
-    /// as favourites and the middle half transfers into it. A favourite that can't take files,
-    /// or a drag with no folders, leaves only the one meaning. Drives and accounts only ever
-    /// take files.
-    /// </summary>
-    private DropAction ActionFor(ListBox list, RowHit hit, IDataObject data)
+    /// <summary>Creating a favourite never requests Move from the source.
+    /// FileFluss's own local and OLE cloud drags offer Copy|Move, not Link.
+    /// Copy is a non-destructive acknowledgement when Link is unavailable;
+    /// only the favourite settings are changed, not the source contents.</summary>
+    internal static DragDropEffects FavoriteEffect(DragDropEffects allowed)
+        => (allowed & DragDropEffects.Link) != 0 ? DragDropEffects.Link
+            : (allowed & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy : DragDropEffects.None;
+
+    internal static DragDropEffects TransferEffect(DragDropEffects allowed, DragDropKeyStates keys)
     {
-        var payload = DragPayload.From(data);
-        if (payload is null && !data.GetDataPresent(DataFormats.FileDrop))
+        if ((keys & DragDropKeyStates.ShiftKey) != 0)
+            return allowed & DragDropEffects.Move;
+        if ((keys & DragDropKeyStates.ControlKey) != 0)
+            return allowed & DragDropEffects.Copy;
+        return (allowed & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy : allowed & DragDropEffects.Move;
+    }
+
+    /// <summary>Folder drops anywhere in Favorites pin the folders. Ctrl/Shift on
+    /// an existing destination row explicitly requests a copy/move instead.
+    /// Files alone still transfer into a row. A gap always means insertion.</summary>
+    internal static (DropAction Action, DragDropEffects Effect) ChooseDrop(
+        bool favorites, bool canInto, bool hasFolders, DragDropKeyStates keys, DragDropEffects allowed)
+    {
+        bool explicitTransfer = (keys & (DragDropKeyStates.ControlKey | DragDropKeyStates.ShiftKey)) != 0;
+        if (favorites && hasFolders && !(canInto && explicitTransfer))
         {
-            return DropAction.None;
+            var effect = FavoriteEffect(allowed);
+            return (effect == DragDropEffects.None ? DropAction.None : DropAction.Insert, effect);
         }
+
+        if (canInto)
+        {
+            var effect = TransferEffect(allowed, keys);
+            return (effect == DragDropEffects.None ? DropAction.None : DropAction.Into, effect);
+        }
+
+        return (DropAction.None, DragDropEffects.None);
+    }
+
+    private (DropAction Action, DragDropEffects Effect) ActionFor(ListBox list, RowHit hit, DragEventArgs e)
+    {
+        var payload = DragPayload.From(e.Data);
+        if (payload is null && !e.Data.GetDataPresent(DataFormats.FileDrop))
+            return (DropAction.None, DragDropEffects.None);
 
         var canInto = hit.Entry is { AcceptsDrops: true } entry && (payload is null || payload.SourceFolder != entry.Location);
-        if (list != FavoritesList)
-        {
-            return canInto ? DropAction.Into : DropAction.None;
-        }
-
-        if (canInto && hit.Fraction > 0.25 && hit.Fraction < 0.75)
-        {
-            return DropAction.Into;
-        }
-
-        return HasFolders(data) ? DropAction.Insert : canInto ? DropAction.Into : DropAction.None;
+        return ChooseDrop(list == FavoritesList, canInto, list == FavoritesList && HasFolders(e.Data), e.KeyStates, e.AllowedEffects);
     }
+
+    internal static bool CanPin(PanelLocation location) => location.IsLocal || location.IsCloud;
+
+    internal static List<(PanelLocation Location, string Name)> PayloadFolders(DragPayload payload)
+        => CanPin(payload.SourceFolder)
+            ? payload.Items.Where(i => i.IsDirectory && i.Role != CloudItemRole.VirtualContainer)
+                .Select(f => (payload.SourceFolder with { Path = f.Path }, f.Name)).ToList()
+            : [];
 
     /// <summary>Whether the drag carries a folder; remembered per drag so the disk isn't asked on every move.</summary>
     private bool HasFolders(IDataObject data)
@@ -731,7 +756,7 @@ public partial class SidebarView : UserControl
         }
 
         var has = DragPayload.From(data) is { } payload
-            ? payload.Items.Any(i => i.IsDirectory)
+            ? CanPin(payload.SourceFolder) && payload.Items.Any(i => i.IsDirectory && i.Role != CloudItemRole.VirtualContainer)
             : data.GetData(DataFormats.FileDrop) is string[] paths && paths.Any(System.IO.Directory.Exists);
         _folderCheck = (data, has);
         return has;
@@ -742,7 +767,7 @@ public partial class SidebarView : UserControl
     {
         if (DragPayload.From(data) is { } payload)
         {
-            return payload.Items.Where(i => i.IsDirectory).Select(f => (payload.SourceFolder with { Path = f.Path }, f.Name)).ToList();
+            return PayloadFolders(payload);
         }
 
         if (data.GetData(DataFormats.FileDrop) is string[] paths)
@@ -763,20 +788,15 @@ public partial class SidebarView : UserControl
 
         if (DraggedRow(e.Data) is { } row)
         {
-            var reorder = CanReorder(list, row);
+            var reorder = CanReorder(list, row) && (e.AllowedEffects & DragDropEffects.Move) != 0;
             e.Effects = reorder ? DragDropEffects.Move : DragDropEffects.None;
             Highlight(null);
             ShowInsertion(reorder ? list : null, InsertionIndex(hit));
             return;
         }
 
-        var action = ActionFor(list, hit, e.Data);
-        e.Effects = action switch
-        {
-            DropAction.Into => (e.KeyStates & DragDropKeyStates.ShiftKey) != 0 ? DragDropEffects.Move : DragDropEffects.Copy,
-            DropAction.Insert => DragDropEffects.Link,
-            _ => DragDropEffects.None,
-        };
+        var (action, effect) = ActionFor(list, hit, e);
+        e.Effects = effect;
 
         // A filled row means "into this folder", the line means "add here" — never both at once.
         Highlight(action == DropAction.Into ? hit.Entry : null);
@@ -847,11 +867,13 @@ public partial class SidebarView : UserControl
 
         if (DraggedRow(e.Data) is { } row)
         {
-            if (!CanReorder(list, row))
+            if (!CanReorder(list, row) || (e.AllowedEffects & DragDropEffects.Move) == 0)
             {
+                e.Effects = DragDropEffects.None;
                 return;
             }
 
+            e.Effects = DragDropEffects.Move;
             if (row.Entry.FavoriteId is { } favoriteId)
             {
                 vm.MoveFavorite(favoriteId, InsertionIndex(hit));
@@ -864,7 +886,9 @@ public partial class SidebarView : UserControl
             return;
         }
 
-        switch (ActionFor(list, hit, e.Data))
+        var (action, effect) = ActionFor(list, hit, e);
+        e.Effects = effect;
+        switch (action)
         {
             case DropAction.Insert:
                 vm.AddFavorites(DroppedFolders(e.Data), InsertionIndex(hit));
@@ -886,7 +910,10 @@ public partial class SidebarView : UserControl
 
     private async Task TransferIntoAsync(SidebarViewModel vm, string destinationName, PanelLocation destination, DragEventArgs e)
     {
-        var forced = (e.KeyStates & DragDropKeyStates.ShiftKey) != 0 ? true : (e.KeyStates & DragDropKeyStates.ControlKey) != 0 ? false : (bool?)null;
+        var forced = (e.KeyStates & DragDropKeyStates.ShiftKey) != 0 ? true :
+            (e.KeyStates & DragDropKeyStates.ControlKey) != 0 ? false :
+            (e.AllowedEffects & DragDropEffects.Move) == 0 ? false :
+            (e.AllowedEffects & DragDropEffects.Copy) == 0 ? true : (bool?)null;
         if (DragPayload.From(e.Data) is { } payload)
         {
             await Main.DropAsync(payload.Provider, payload.Items, destination, destinationName, forced, vm.Side);
@@ -914,10 +941,15 @@ public partial class SidebarView : UserControl
     private void OnFavoritesHeaderDragOver(object sender, DragEventArgs e)
     {
         e.Handled = true;
-        var reorder = DraggedRow(e.Data) is { } row && CanReorder(FavoritesList, row);
-        var accepts = reorder || (DraggedRow(e.Data) is null && HasFolders(e.Data));
-        e.Effects = reorder ? DragDropEffects.Move : accepts ? DragDropEffects.Link : DragDropEffects.None;
-        ShowInsertion(accepts && FavoritesList.IsVisible ? FavoritesList : null, 0);
+        var row = DraggedRow(e.Data);
+        var effect = row is { } dragged
+            ? CanReorder(FavoritesList, dragged) ? e.AllowedEffects & DragDropEffects.Move : DragDropEffects.None
+            : HasFolders(e.Data) ? FavoriteEffect(e.AllowedEffects) : DragDropEffects.None;
+        e.Effects = effect;
+        Highlight(null);
+        _springTimer.Stop();
+        _springEntry = null;
+        ShowInsertion(effect != DragDropEffects.None && FavoritesList.IsVisible ? FavoritesList : null, 0);
     }
 
     private void OnFavoritesHeaderDragLeave(object sender, DragEventArgs e) => ClearHover();
@@ -933,15 +965,19 @@ public partial class SidebarView : UserControl
 
         if (DraggedRow(e.Data) is { } row)
         {
-            if (row.Entry.FavoriteId is { } id && CanReorder(FavoritesList, row))
+            e.Effects = DragDropEffects.None;
+            if (row.Entry.FavoriteId is { } id && CanReorder(FavoritesList, row) && (e.AllowedEffects & DragDropEffects.Move) != 0)
             {
                 vm.MoveFavorite(id, 0);
+                e.Effects = DragDropEffects.Move;
             }
 
             return;
         }
 
-        vm.AddFavorites(DroppedFolders(e.Data), 0);
+        e.Effects = HasFolders(e.Data) ? FavoriteEffect(e.AllowedEffects) : DragDropEffects.None;
+        if (e.Effects != DragDropEffects.None)
+            vm.AddFavorites(DroppedFolders(e.Data), 0);
     }
 
     // MARK: - Transfers and folder sizes

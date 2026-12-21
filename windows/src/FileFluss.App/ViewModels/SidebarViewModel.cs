@@ -312,9 +312,13 @@ public sealed class SidebarViewModel : Observable
                 continue;
             }
 
-            var entry = location.IsCloud && _services.Accounts.Find(location.AccountId!.Value) is { } account
-                ? SidebarFavorite.ForCloud($"{name} ({account.ProviderType.DisplayName()})", account.ProviderType, account.Id, location.Path)
-                : SidebarFavorite.ForLocal(name, "folder", location.Path);
+            SidebarFavorite entry;
+            if (location.IsCloud && _services.Accounts.Find(location.AccountId!.Value) is { } account)
+                entry = SidebarFavorite.ForCloud($"{name} ({account.ProviderType.DisplayName()})", account.ProviderType, account.Id, location.Path);
+            else if (location.IsLocal)
+                entry = SidebarFavorite.ForLocal(name, "folder", location.Path);
+            else
+                continue;
             list.Insert(at++, entry);
             added = true;
         }

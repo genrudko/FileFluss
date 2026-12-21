@@ -40,7 +40,7 @@
                             Margin="8,3,2,2" Visibility="Collapsed">
                     <ProgressBar x:Name="CapacityBar" Height="5" Margin="0,1,0,3" Minimum="0" Maximum="1"
                                  Value="{Binding CapacityUsedFraction, Mode=OneWay}" Visibility="Collapsed"
-                                 Foreground="{DynamicResource ActivePanelBrush}" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                 Foreground="{DynamicResource StorageCapacityFillBrush}" Background="{DynamicResource StorageCapacityTrackBrush}"
                                  AutomationProperties.AutomationId="SidebarCapacityBar" AutomationProperties.Name="{Binding CapacityText}">
                         <ProgressBar.Template>
                             <ControlTemplate TargetType="ProgressBar">
@@ -66,7 +66,7 @@
                     <Setter TargetName="CapacityBar" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsCapacityLow}" Value="True">
-                    <Setter TargetName="CapacityBar" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                    <Setter TargetName="CapacityBar" Property="Foreground" Value="{DynamicResource StorageCapacityLowBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
                     <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
@@ -107,7 +107,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBox">
-                        <ItemsPresenter />
+                        <Border Background="{TemplateBinding Background}">
+                            <ItemsPresenter />
+                        </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -202,13 +204,13 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,4,0,8">
             <StackPanel>
                 <!-- Favorites. Dropping a folder on the header inserts it at the top. -->
-                <ToggleButton x:Name="FavoritesHeader" Style="{StaticResource SectionToggle}" Tag="favorites" AutomationProperties.Name="{u:Loc Favorites}"
+                <ToggleButton x:Name="FavoritesHeader" Style="{StaticResource SectionToggle}" Tag="favorites" AutomationProperties.AutomationId="SidebarFavoritesHeader" AutomationProperties.Name="{u:Loc Favorites}"
                               AllowDrop="True" DragEnter="OnFavoritesHeaderDragOver" DragOver="OnFavoritesHeaderDragOver" DragLeave="OnFavoritesHeaderDragLeave"
                               Drop="OnFavoritesHeaderDrop" Click="OnSectionToggled">
                     <TextBlock Text="{u:Loc Favorites}" Style="{StaticResource HideWhenCompact}" />
                 </ToggleButton>
-                <ListBox x:Name="FavoritesList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Favorites}" Tag="favorites"
-                         AutomationProperties.Name="{u:Loc Favorites}" />
+                <ListBox x:Name="FavoritesList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Favorites}" Tag="favorites" MinHeight="12"
+                         AutomationProperties.AutomationId="SidebarFavoritesList" AutomationProperties.Name="{u:Loc Favorites}" />
 
                 <!-- Drives -->
                 <ToggleButton x:Name="DrivesHeader" Style="{StaticResource SectionToggle}" Tag="drives" AutomationProperties.Name="{u:Loc Drives}" Click="OnSectionToggled">

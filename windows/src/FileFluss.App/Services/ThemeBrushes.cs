@@ -40,7 +40,18 @@ public static class ThemeBrushes
         resources["ConnectedBrush"] = Frozen(Color.FromRgb(0x2E, 0xB8, 0x4F));
         resources["DisconnectedBrush"] = Frozen(Color.FromRgb(0x9A, 0x9A, 0x9A));
         resources["DangerBrush"] = Frozen(IsDark ? Color.FromRgb(0xFF, 0x99, 0xA4) : Color.FromRgb(0xC4, 0x2B, 0x1C));
+        var capacity = StorageCapacityColors(IsDark);
+        resources["StorageCapacityFillBrush"] = Frozen(capacity.Fill);
+        resources["StorageCapacityTrackBrush"] = Frozen(capacity.Track);
+        resources["StorageCapacityLowBrush"] = Frozen(capacity.Low);
     }
+
+    /// <summary>Explorer-like blue usage, distinct from even a grey/black Windows accent.
+    /// Both palettes keep the occupied and remaining parts distinguishable.</summary>
+    internal static (Color Fill, Color Track, Color Low) StorageCapacityColors(bool dark)
+        => dark
+            ? (Color.FromRgb(0x36,0xB3,0xEC), Color.FromRgb(0x49,0x48,0x50), Color.FromRgb(0xFF,0x78,0x85))
+            : (Color.FromRgb(0x00,0x6C,0xA8), Color.FromRgb(0xDC,0xDF,0xE4), Color.FromRgb(0xB8,0x20,0x30));
 
     private static SolidColorBrush Frozen(Color color)
     {

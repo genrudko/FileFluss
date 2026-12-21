@@ -7,6 +7,7 @@ single source of truth for every shared string.
 | Area | Windows |
 |---|---|
 | Panels | Two independent panels (or one), local folders and cloud accounts side by side; copy, move, rename, delete to the Recycle Bin, drag & drop |
+| Sidebar | Storage usage with contrasting blue/red bars when capacity is reported; drag folders onto Favorites to pin them without copying contents. Ctrl/Shift over an existing favorite explicitly requests copy/move instead. |
 | Cloud accounts | 115, ASUSTOR, Box, Drime, Dropbox, Filen, FTP/FTPS, GitHub (read-only), GMX Cloud, GoPro, Google Drive, iCloud Drive, IDrive, Internxt, Jottacloud, kDrive, Koofr, MEGA, Nextcloud, OneDrive, pCloud, QNAP, S3 and S3-compatible, Seafile, SFTP, SMB2/3, NFSv3/v4.0, Yandex Disk (REST), Synology C2 / Drive, TeraBox, UGREEN, WebDAV, WordPress — credentials encrypted with DPAPI |
 | Archives | ZIP, RAR, 7z and TAR (.tar.gz/.tgz/.tar.bz2/.tar.xz) open in the panel like folders, on this PC and on cloud accounts; preview, open, drag or extract single entries; Extract Here / Extract to the other panel; Compress to ZIP, 7-Zip, TAR.GZ, TAR.BZ2, TAR.XZ (and RAR with RARLAB's rar tool) |
 | Cryptomator vaults | Open format 8 vaults (Cryptomator 1.6 and later) on any account in the panel, with no Cryptomator installed: unlock with the password, browse, copy, rename and delete as cleartext while the files stay encrypted in the cloud; "Copy Encrypted…" when dropping onto a cloud folder, creating a vault Cryptomator can open; a Vaults section in the sidebar; passwords optionally kept with DPAPI |
