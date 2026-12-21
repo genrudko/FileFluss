@@ -20,6 +20,8 @@ public static class SmokeWindow {
     [DllImport("user32.dll", SetLastError=true)] public static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wparam, IntPtr lparam);
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr hwnd);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string className, string title);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
 }
 '@
 function Find-Named($root, [string]$name) {
@@ -70,18 +72,27 @@ try {
     $add.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $deadline = (Get-Date).AddSeconds(10)
     $dialog = $null
-    $pidCondition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id)
+    # The UIA tree of the owner may include its modal descendants. Find the
+    # actual top-level dialog by exact localized caption, then verify its HWND
+    # and process, before checking its controls or sending WM_CLOSE.
+    $dialogHwnd = [IntPtr]::Zero
     do {
         Start-Sleep -Milliseconds 300
-        $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCondition)
-        foreach ($window in $windows) {
-            if ((Find-Named $window 'Yandex Disk') -and (Find-Named $window 'SMB') -and (Find-Named $window 'NFS')) { $dialog = $window; break }
+        $candidate = [SmokeWindow]::FindWindow($null, 'Добавить облачный аккаунт')
+        if ($candidate -eq [IntPtr]::Zero -or $candidate -eq $mainHwnd) { continue }
+        [uint32]$ownerPid = 0
+        [void][SmokeWindow]::GetWindowThreadProcessId($candidate,[ref]$ownerPid)
+        if ($ownerPid -ne $process.Id) { continue }
+        $element = [System.Windows.Automation.AutomationElement]::FromHandle($candidate)
+        if ($element -and (Find-Named $element 'Yandex Disk') -and (Find-Named $element 'SMB') -and (Find-Named $element 'NFS')) {
+            $dialog = $element; $dialogHwnd = $candidate
         }
     } while ($null -eq $dialog -and (Get-Date) -lt $deadline)
     if (-not $dialog) { throw 'Account picker does not expose all three new providers.' }
     Save-Window $dialog 'account-picker.png'
     Write-Host 'PASS: account picker exposes Yandex Disk, SMB and NFS.'
-    $dialogHwnd = [IntPtr]$dialog.Current.NativeWindowHandle
+    Write-Host "Main HWND: $mainHwnd; picker HWND: $dialogHwnd; PID: $($process.Id)"
+    if ($dialogHwnd -eq $mainHwnd) { throw 'Dialog and main window must be distinct.' }
     if (-not [SmokeWindow]::PostMessage($dialogHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero)) { throw 'Could not post close to account picker.' }
     $deadline = (Get-Date).AddSeconds(10)
     while (([SmokeWindow]::IsWindow($dialogHwnd) -or -not [SmokeWindow]::IsWindowEnabled($mainHwnd)) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 200 }
