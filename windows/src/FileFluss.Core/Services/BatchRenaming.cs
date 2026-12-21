@@ -22,7 +22,7 @@ public static class BatchRenaming
             (!local||SafeLocalPath.FileName(name)==name);
 
     public static IReadOnlyList<RenameProposal> Preview(IReadOnlyList<CloudFileItem> items,
-        IEnumerable<string> allNames,FileProvider provider,BatchRenameOptions options)
+        IEnumerable<string> allNames,FileProvider provider,BatchRenameOptions options,CancellationToken ct=default)
     {
         if(items.Count>10000||options.Find.Length>4096||options.Replace.Length>4096||options.Template.Length>4096)throw new ArgumentException(Localization.L("Too many items."));
         Regex? search=null;
@@ -32,9 +32,12 @@ public static class BatchRenaming
         var selected=items.Select(i=>i.Name).ToHashSet(provider.NameComparer);
         var occupied=allNames.Where(n=>!selected.Contains(n)).ToHashSet(provider.NameComparer);
         var proposals=new List<RenameProposal>();
+        var deadline=System.Diagnostics.Stopwatch.StartNew();
         int number=options.Start;
         foreach(var item in items)
         {
+            ct.ThrowIfCancellationRequested();
+            if(deadline.Elapsed>TimeSpan.FromSeconds(5))throw new TimeoutException(Localization.L("Rename preview limit exceeded."));
             var ext=item.Extension.Length==0?string.Empty:item.Name[(item.Name.Length-item.Extension.Length)..];
             var stem=ext.Length==0?item.Name:item.Name[..^(ext.Length+1)];
             if(search is not null)stem=options.Regex?search.Replace(stem,options.Replace):search.Replace(stem,_=>options.Replace);

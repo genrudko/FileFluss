@@ -20,7 +20,8 @@ internal sealed class TransferPreparationWindow : Window
     private readonly IReadOnlyList<CloudFileItem> _items;
     private readonly ComboBox _target=new(){DisplayMemberPath="Name",MinWidth=220};
     private readonly TextBox _path=new(),_include=new(),_exclude=new(),_min=new(),_max=new(),_rate=new(){Text="0"};
-    private readonly DatePicker _after=new(),_before=new();
+    private readonly DatePicker _after=new(){Language=System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag),SelectedDateFormat=DatePickerFormat.Short},
+        _before=new(){Language=System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag),SelectedDateFormat=DatePickerFormat.Short};
     private readonly CheckBox _move=new(){Content=L("Move files")},_preserve=new(){Content=L("Preserve modification dates"),IsChecked=true},
         _verify=new(){Content=L("Verify SHA-256 after copying")};
     private readonly ComboBox _policy=new(),_parallel=new(){ItemsSource=Enumerable.Range(1,8),SelectedIndex=3};
@@ -38,6 +39,7 @@ internal sealed class TransferPreparationWindow : Window
         _source=source;_items=items;_initial=initial;
         System.Windows.Automation.AutomationProperties.SetAutomationId(_path,"TransferDestinationPath");
         System.Windows.Automation.AutomationProperties.SetAutomationId(_include,"TransferIncludeMasks");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_rate,"TransferRateLimit");
         System.Windows.Automation.AutomationProperties.SetAutomationId(_verify,"TransferVerifySha256");
         System.Windows.Automation.AutomationProperties.SetAutomationId(_start,"TransferStart");
         System.Windows.Automation.AutomationProperties.SetAutomationId(_calculate,"TransferCalculate");
@@ -73,6 +75,8 @@ internal sealed class TransferPreparationWindow : Window
         foreach(var b in new[]{_calculate,_queue,_start,_cancel}){b.Margin=new Thickness(4);b.Padding=new Thickness(12,6,12,6);footer.Children.Add(b);}
         DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);root.Children.Add(new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});Content=root;
         _target.SelectionChanged+=(_,_)=>{_path.Text=(_target.SelectedItem as Target)?.Id is {} id?(id==_initial.AccountId?_initial.Path:"/"):(initial.IsLocal&&initial.Path.Length>0?initial.Path:Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));_browse.IsEnabled=(_target.SelectedItem as Target)?.Id is null;Invalidate();};
+        void UpdateParallel(){_parallel.IsEnabled=_target.SelectedItem is Target t&&_source.IsLocal!=t.Provider.IsLocal&&(_source is CloudProvider||t.Provider is CloudProvider);}
+        _target.SelectionChanged+=(_,_)=>UpdateParallel();UpdateParallel();
         _browse.IsEnabled=(_target.SelectedItem as Target)?.Id is null;
         _browse.Click+=(_,_)=>{var d=new Microsoft.Win32.OpenFolderDialog();if(Directory.Exists(_path.Text))d.InitialDirectory=_path.Text;if(d.ShowDialog(this)==true)_path.Text=d.FolderName;};
         foreach(var t in new[]{_path,_include,_exclude,_min,_max,_rate})t.TextChanged+=(_,_)=>Invalidate();

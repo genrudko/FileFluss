@@ -42,13 +42,14 @@ public sealed class ModernizationTests : IDisposable
     [Fact]
     public void WorkspaceRoundTripUsesFreshIdentityAndClampedLayout()
     {
-        var p=new WorkspaceProfile{Name="  Production  ",PreviewWidth=9999,LeftSidebarWidth=0,ShowPreview=true,SinglePane=true};
+        var p=new WorkspaceProfile{Name="  Production  ",PreviewWidth=9999,LeftSidebarWidth=0,LeftPaneRatio=.72,ShowPreview=true,SinglePane=true};
         var json=WorkspaceProfile.Export(p);
         var copy=WorkspaceProfile.Import(json);
         Assert.NotEqual(p.Id,copy.Id);
         Assert.Equal("Production",copy.Name);
         Assert.Equal(800,copy.PreviewWidth);
         Assert.Equal(44,copy.LeftSidebarWidth);
+        Assert.Equal(.72,copy.LeftPaneRatio);
         Assert.True(copy.ShowPreview);
         Assert.True(copy.SinglePane);
         Assert.NotEmpty(copy.Left.Tabs);
@@ -178,5 +179,81 @@ public sealed class ModernizationTests : IDisposable
         Assert.Equal(50,p.ReportedBytes);
         p.Pause();Assert.True(p.IsPaused);p.Resume();Assert.False(p.IsPaused);
         p.Queue();Assert.True(p.IsQueued);p.Cancel();Assert.True(p.IsComplete);Assert.True(p.IsCancelled);
+    }
+    [Fact]
+    public void FileDetailsKeepPerFileBytesAndFailureReasons()
+    {
+        var progress=new TransferProgress(TransferOperation.Copying,2,PanelSide.Left);
+        var a=progress.StartFile("same.txt",10,"/one/same.txt");
+        var b=progress.StartFile("same.txt",20,"/two/same.txt");
+        progress.AddDownloadBytes(a,7);progress.AddDownloadBytes(b,2);
+        Assert.Equal(2,progress.FileDetails().Active.Count);
+        progress.FinishFile(b,false,"test error");
+        var batch=progress.FileDetails();
+        Assert.Equal(7,Assert.Single(batch.Active).Bytes);
+        var failed=Assert.Single(batch.Finished);
+        Assert.Equal("/two/same.txt",failed.SourcePath);Assert.Equal(2,failed.Bytes);
+        Assert.Equal(FileTransferState.Failed,failed.State);Assert.Equal("test error",failed.Error);
+        progress.AddDownloadBytes(a,3);progress.FinishFile(a,true);
+        var next=progress.FileDetails(batch.Retained);
+        Assert.Empty(next.Active);Assert.Equal(FileTransferState.Copied,Assert.Single(next.Finished).State);
+        Assert.Equal(2,next.Retained);
+    }
+    [Fact]
+    public void SearchUsesChosenDateAndNeverMatchesUnknownDate()
+    {
+        var old=DateTimeOffset.UtcNow.AddDays(-10);
+        var recent=DateTimeOffset.UtcNow;
+        var item=new CloudFileItem("id","report.txt","/report.txt",false,10,recent){CreationDate=old,AccessDate=recent};
+        var c=new AdvancedSearchCriteria{ModifiedAfter=recent.AddDays(-1),DateField=FileListColumn.DateCreated};
+        Assert.False(new AdvancedSearchMatcher(c).MatchesBasic(item));
+        Assert.True(new AdvancedSearchMatcher(c with{DateField=FileListColumn.DateAccessed}).MatchesBasic(item));
+        Assert.False(new AdvancedSearchMatcher(c with{DateField=FileListColumn.DateAccessed}).MatchesBasic(item with{AccessDate=CloudFileItem.UnknownDate}));
+    }
+    [Fact]
+    public async Task PreparedReplacementKeepsOldFileWhenUploadIsTruncated()
+    {
+        var a=new MemoryCloudProvider(); var b=new MemoryCloudProvider();
+        a.AddFile("/a.txt","new contents"); b.AddFile("/a.txt","old contents");
+        b.OnUpload=path=>b.TruncatingUploads.Add(b.GetName(path));
+        var result=await Run(new(a,[await a.GetFileMetadataAsync("/a.txt")],b,"/",true)
+            {Options=new(new(),ConflictPolicy:TransferConflictPolicy.Replace)});
+        Assert.True(result.HasErrors); Assert.Equal("new contents",a.Read("/a.txt"));
+        Assert.Equal("old contents",b.Read("/a.txt"));
+        Assert.Single(await b.ListDirectoryAsync("/"));
+    }
+    [Fact]
+    public async Task PreparedReplacementRestoresOldFileWhenPublishRenameFails()
+    {
+        var a=new MemoryCloudProvider(); var b=new MemoryCloudProvider();
+        a.AddFile("/a.txt","new contents"); b.AddFile("/a.txt","old contents");
+        b.RejectRename=(path,name)=>path.Contains(".filefluss-part-")&&name=="a.txt";
+        var result=await Run(new(a,[await a.GetFileMetadataAsync("/a.txt")],b,"/",true)
+            {Options=new(new(),ConflictPolicy:TransferConflictPolicy.Replace)});
+        Assert.True(result.HasErrors); Assert.Equal("new contents",a.Read("/a.txt"));
+        Assert.Equal("old contents",b.Read("/a.txt"));
+        Assert.Contains(await b.ListDirectoryAsync("/"),x=>x.Name.Contains(".filefluss-part-"));
+    }
+    [Fact]
+    public async Task PreparedReplacementRejectsChangedDestination()
+    {
+        var a=new MemoryCloudProvider(); var b=new MemoryCloudProvider();
+        a.AddFile("/a.txt","new contents"); b.AddFile("/a.txt","old contents",DateTimeOffset.UtcNow.AddDays(-1));
+        b.OnUpload=_=>b.AddFile("/a.txt","concurrent edit");
+        var result=await Run(new(a,[await a.GetFileMetadataAsync("/a.txt")],b,"/",true)
+            {Options=new(new(),ConflictPolicy:TransferConflictPolicy.Replace)});
+        Assert.True(result.HasErrors); Assert.Equal("concurrent edit",b.Read("/a.txt"));
+        Assert.True(a.Exists("/a.txt"));
+    }
+    [Fact]
+    public async Task PreparedReplacementPublishesVerifiedFileAndRetiresBackup()
+    {
+        var a=new MemoryCloudProvider(); var b=new MemoryCloudProvider();
+        a.AddFile("/a.txt","new contents"); b.AddFile("/a.txt","old contents");
+        var result=await Run(new(a,[await a.GetFileMetadataAsync("/a.txt")],b,"/",true)
+            {Options=new(new(),ConflictPolicy:TransferConflictPolicy.Replace)});
+        Assert.True(result.CompletedCleanly,result.CompletionSummary);
+        Assert.False(a.Exists("/a.txt")); Assert.Equal("new contents",b.Read("/a.txt"));
+        Assert.Single(await b.ListDirectoryAsync("/"));
     }
 }

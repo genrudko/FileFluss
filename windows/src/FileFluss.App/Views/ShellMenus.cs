@@ -39,8 +39,9 @@ internal static class ShellMenus
                 var target=MessageDialog.Prompt(main.Shell.Window,L("Shortcut"),L("Target path"),"",L("Create"));if(target is null)return;
                 ShellNew.CreateShortcut(location.Path,name,target);
             }
+            main.Journal.Add(new(DateTimeOffset.Now,"Create",location.Path,Path.Combine(location.Path,name),"Succeeded"));
             if(panel.Location==location)await panel.RefreshAsync();
-        }catch(Exception ex){MessageDialog.Error(main.Shell.Window,L("New"),ex.Message);}
+        }catch(Exception ex){main.Journal.Add(new(DateTimeOffset.Now,"Create",location.Path,Path.Combine(location.Path,name),"Failed"));MessageDialog.Error(main.Shell.Window,L("New"),ex.Message);}
     }
     public static MenuItem Share(MainViewModel main,PanelViewModel panel){
         var menu=new MenuItem{Header=L("Share"),IsEnabled=WindowsShare.CanShare(panel)};

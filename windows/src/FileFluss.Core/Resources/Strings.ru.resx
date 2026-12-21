@@ -5655,4 +5655,46 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="Explorer command removed." xml:space="preserve">
     <value>Команда удалена из Проводника.</value>
   </data>
+  <data name="Succeeded" xml:space="preserve">
+    <value>Выполнено</value>
+  </data>
+  <data name="Rename preview limit exceeded." xml:space="preserve">
+    <value>Превышено время построения предварительного списка.</value>
+  </data>
+  <data name="No unchanged failed items can be retried." xml:space="preserve">
+    <value>Нет неизменённых объектов с ошибками для повтора.</value>
+  </data>
+  <data name="Retry failed items after checking the sources? Folders will be scanned again; existing destinations require a conflict decision." xml:space="preserve">
+    <value>Повторить объекты с ошибками после проверки источников? Папки будут просканированы заново; для существующих файлов потребуется решение конфликта.</value>
+  </data>
+  <data name="Ribbon home" xml:space="preserve">
+    <value>Главная</value>
+  </data>
+  <data name="Data copied" xml:space="preserve">
+    <value>Данные скопированы</value>
+  </data>
+  <data name="In progress" xml:space="preserve">
+    <value>Выполняется</value>
+  </data>
+  <data name="{0} additional file records omitted" xml:space="preserve">
+    <value>Не показано записей о файлах: {0}</value>
+  </data>
+  <data name="Date field" xml:space="preserve">
+    <value>Поле даты</value>
+  </data>
+  <data name="Date from" xml:space="preserve">
+    <value>Дата от</value>
+  </data>
+  <data name="Date to" xml:space="preserve">
+    <value>Дата до</value>
+  </data>
+  <data name="Cannot safely replace this item. Choose Keep Both or Skip." xml:space="preserve">
+    <value>Невозможно безопасно заменить объект. Выберите сохранение обеих версий или пропуск.</value>
+  </data>
+  <data name="Replacement could not be completed. Check recovery paths: {0}; {1}." xml:space="preserve">
+    <value>Не удалось завершить замену. Проверьте пути восстановления: {0}; {1}.</value>
+  </data>
+  <data name="Previous version retained at {0}." xml:space="preserve">
+    <value>Предыдущая версия сохранена: {0}.</value>
+  </data>
 </root>

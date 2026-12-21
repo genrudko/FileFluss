@@ -49,6 +49,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     private bool _showFolderTree,_showPreviewPane,_showDetailsPane;
     private List<FileTag> _customTags=[];
     private double _previewPaneWidth=340;
+    private double _leftPaneRatio=.5;
     private bool _ribbonCollapsed;
     private List<KeyboardCommand> _quickAccessCommands = [];
     private bool _cacheAutoManage = true;
@@ -146,6 +147,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool ShowPreviewPane {get=>_showPreviewPane;set=>Set(ref _showPreviewPane,value);}
     public bool ShowDetailsPane {get=>_showDetailsPane;set=>Set(ref _showDetailsPane,value);}
     public double PreviewPaneWidth {get=>_previewPaneWidth;set=>Set(ref _previewPaneWidth,double.IsFinite(value)?Math.Clamp(value,220,800):340);}
+    public double LeftPaneRatio {get=>_leftPaneRatio;set=>Set(ref _leftPaneRatio,double.IsFinite(value)?Math.Clamp(value,.15,.85):.5);}
     public bool RibbonCollapsed { get => _ribbonCollapsed; set => Set(ref _ribbonCollapsed,value); }
     public List<KeyboardCommand> QuickAccessCommands { get => _quickAccessCommands; set => Set(ref _quickAccessCommands,(value ?? []).Where(Enum.IsDefined).Distinct().Take(8).ToList()); }
 

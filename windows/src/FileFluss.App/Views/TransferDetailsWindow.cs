@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -35,6 +36,25 @@ public sealed class TransferDetailsWindow : Window
     private readonly Grid _figures = new();
     private readonly ListBox _items = new() { MaxHeight = 220, BorderThickness = new Thickness(0), Background = Brushes.Transparent };
     private readonly ObservableCollection<ResultRow> _rows = [];
+    private readonly ObservableCollection<FileRow> _fileRows=[];
+    private readonly DataGrid _activeFiles=NewFileGrid();
+    private readonly DataGrid _finishedFiles=NewFileGrid();
+    private readonly TabControl _resultTabs=new();
+    private readonly TabItem _fileTab=new(){Header=L("Files")};
+    private readonly TextBlock _fileOmitted=new(){Opacity=.8,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(4)};
+    private int _fileOffset;
+    private sealed record FileRow(string Path,string Size,string Bytes,string Status,string? Error);
+    private static FileRow FileRowFor(FileTransferDetail f)=>new(f.SourcePath,
+        f.Size>=0?ByteFormatter.Format(f.Size):"--",ByteFormatter.Format(f.Bytes),
+        L(f.State switch{FileTransferState.Active=>"In progress",FileTransferState.Copied=>"Data copied",FileTransferState.Cancelled=>"Canceled",_=>"Failed"}),f.Error);
+    private static DataGrid NewFileGrid()
+    {
+        var grid=new DataGrid{AutoGenerateColumns=false,IsReadOnly=true,CanUserAddRows=false,EnableRowVirtualization=true,EnableColumnVirtualization=true};
+        grid.Columns.Add(new DataGridTextColumn{Header=L("Full path"),Binding=new Binding(nameof(FileRow.Path)),Width=new DataGridLength(1,DataGridLengthUnitType.Star),MinWidth=180});
+        foreach(var (label,property,width) in new[]{("Size","Size",90),("Transferred","Bytes",100),("Status","Status",135),("Error","Error",220)})
+            grid.Columns.Add(new DataGridTextColumn{Header=L(label),Binding=new Binding(property),Width=width});
+        return grid;
+    }
     private bool _refreshPending;
     private readonly TextBlock _itemsHeader;
     private readonly Button _cancel;
@@ -43,17 +63,23 @@ public sealed class TransferDetailsWindow : Window
     private readonly Button _expand=new(){Content=L("Compact view"),Margin=new Thickness(3)};
     private readonly TextBlock _paths=new(){TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,6)};
     private readonly TextBlock _counts=new(){TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,6)};
+    private readonly TextBlock _percent=new(){FontSize=30,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center};
+    private readonly TextBlock _speed=new(){FontSize=22,FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Right};
+    private readonly TextBlock _remaining=new(){FontSize=11,TextAlignment=TextAlignment.Right,Opacity=.8};
+    private readonly TextBlock _transferred=new(){FontSize=12,Opacity=.85,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,0)};
+
     private readonly TransferSpeedGraph _graph;
     private readonly StackPanel _extended=new();
     private readonly TextBox _limit=new(){Width=75,Margin=new Thickness(4)};
     private bool _compact;
+    private bool _retryInProgress;
 
 
     private TransferDetailsWindow(TransferProgress transfer)
     {
         _transfer = transfer;
         Title = L("Transfer Details");
-        Width=690;Height=690;MinWidth=460;MinHeight=300;
+        Width=880;Height=720;MinWidth=520;MinHeight=300;
         ResizeMode=ResizeMode.CanResize;
         _graph=new TransferSpeedGraph(transfer){Height=142,Margin=new Thickness(0,10,0,6)};
         _limit.Text=(transfer.RateLimit/1024).ToString();
@@ -74,6 +100,8 @@ public sealed class TransferDetailsWindow : Window
         _fileBytes.FontSize = 11.5;
         _currentPanel.Children.Add(_fileBytes);
 
+        _figures.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _figures.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         _figures.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _figures.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         _itemsHeader = new TextBlock { Opacity = 0.7, Margin = new Thickness(0, 12, 0, 4) };
@@ -97,13 +125,13 @@ public sealed class TransferDetailsWindow : Window
 
         var footer=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};
         _pause.Click+=(_,_)=>{if(_transfer.IsPaused)_transfer.Resume();else _transfer.Pause();};
-        _retry.Click+=async (_,_)=>{if(_transfer.RetryFailed is {} run){_retry.IsEnabled=false;try{await run();}catch(Exception e){MessageDialog.Error(this,L("Retry failed files"),e.Message);}finally{Refresh();}}};
-        _expand.Click+=(_,_)=>{_compact=!_compact;_extended.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;_items.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;_itemsHeader.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;Height=_compact?390:690;_expand.Content=L(_compact?"Expanded view":"Compact view");};
+        _retry.Click+=async (_,_)=>{if(!_retryInProgress&&_transfer.RetryFailed is {} run){_retryInProgress=true;_retry.IsEnabled=false;try{await run();}catch(Exception e){MessageDialog.Error(this,L("Retry failed files"),e.Message);}finally{_retryInProgress=false;Refresh();}}};
+        _expand.Click+=(_,_)=>{_compact=!_compact;_extended.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;_resultTabs.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;_itemsHeader.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;Height=_compact?390:720;_expand.Content=L(_compact?"Expanded view":"Compact view");};
         var export=new Button{Content=L("Export report"),Margin=new Thickness(3)};
         export.Click+=(_,_)=>{
             var d=new Microsoft.Win32.SaveFileDialog{Filter="JSON (*.json)|*.json",FileName="filefluss-transfer.json"};
             if(d.ShowDialog(this)!=true)return;
-            try{System.IO.File.WriteAllText(d.FileName,System.Text.Json.JsonSerializer.Serialize(new{_transfer.Id,_transfer.Operation,_transfer.SourceDescription,_transfer.DestinationDescription,_transfer.StartTime,_transfer.EndTime,_transfer.StatusText,_transfer.Results,_transfer.Arrivals,_transfer.ReportedBytes,_transfer.ExpectedBytes}));}
+            try{System.IO.File.WriteAllText(d.FileName,System.Text.Json.JsonSerializer.Serialize(new{_transfer.Id,_transfer.Operation,_transfer.SourceDescription,_transfer.DestinationDescription,_transfer.StartTime,_transfer.EndTime,_transfer.StatusText,_transfer.Results,_transfer.Arrivals,FileDetails=_transfer.FileDetails(),_transfer.ReportedBytes,_transfer.ExpectedBytes}));}
             catch(Exception e){MessageDialog.Error(this,L("Export report"),e.Message);}
         };
         var background=new Button{Content=L("Continue in background"),Margin=new Thickness(3)};background.Click+=(_,_)=>Close();
@@ -114,8 +142,24 @@ public sealed class TransferDetailsWindow : Window
         _extended.Children.Add(_graph);_extended.Children.Add(rate);_extended.Children.Add(_figures);
         var root=new DockPanel{Margin=new Thickness(18)};
         DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);
-        var summary=new StackPanel{Children={_headline,_paths,_notes,_totalBar,_counts,Divider(),_currentPanel,_extended,_itemsHeader}};
-        DockPanel.SetDock(summary,Dock.Top);root.Children.Add(summary);root.Children.Add(_items);
+        _percent.SetResourceReference(TextBlock.ForegroundProperty,"StorageCapacityFillBrush");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_speed,"TransferMeasuredSpeed");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_percent,"TransferMeasuredPercent");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_transferred,"TransferByteSummary");
+        _totalBar.Height=10;_totalBar.SetResourceReference(ProgressBar.ForegroundProperty,"StorageCapacityFillBrush");
+        var metrics=new DockPanel{Margin=new Thickness(0,10,0,2)};
+        var rightMetrics=new StackPanel{Children={_speed,_remaining},HorizontalAlignment=HorizontalAlignment.Right};
+        DockPanel.SetDock(rightMetrics,Dock.Right);metrics.Children.Add(rightMetrics);metrics.Children.Add(_percent);
+        var summary=new StackPanel{Children={_headline,_paths,_notes,metrics,_totalBar,_transferred,_counts,Divider(),_currentPanel,_extended,_itemsHeader}};
+        DockPanel.SetDock(summary,Dock.Top);root.Children.Add(summary);
+        var fileLists=new DockPanel();
+        _activeFiles.MaxHeight=116;
+        DockPanel.SetDock(_activeFiles,Dock.Top);fileLists.Children.Add(_activeFiles);
+        DockPanel.SetDock(_fileOmitted,Dock.Bottom);fileLists.Children.Add(_fileOmitted);
+        _finishedFiles.ItemsSource=_fileRows;fileLists.Children.Add(_finishedFiles);
+        _fileTab.Content=fileLists;_resultTabs.Items.Add(_fileTab);
+        _resultTabs.Items.Add(new TabItem{Header=L("Results"),Content=_items});
+        root.Children.Add(_resultTabs);
         _items.MaxHeight=double.PositiveInfinity;
         Content=root;
 
@@ -223,14 +267,25 @@ public sealed class TransferDetailsWindow : Window
         _counts.Text=$"{t.CompletedFiles:N0}/{t.TotalFiles:N0} {L("Files")} · {L("Transferred")}: {ByteFormatter.Format(t.ReportedBytes)} · {L("Failed")}: {t.FailureCount+t.PartialCount} · {L("Skipped")}: {t.SkippedCount}";
         _graph.InvalidateVisual();
         _pause.IsEnabled=t.IsRunning&&t.CanPause&&!t.IsQueued;_pause.Content=L(t.IsPaused?"Resume":"Pause");
-        _retry.IsEnabled=t.IsComplete&&t.RetryFailed is not null&&t.FailureCount>0;
+        _retry.IsEnabled=!_retryInProgress&&t.IsComplete&&t.RetryFailed is not null&&t.FailureCount+t.PartialCount>0;
         _limit.IsEnabled=t.IsRunning&&t.CanPause;
 
         var notes = t.Notes;
         _notes.Text = string.Join("\n", notes.Select(n => "ℹ  " + n));
         _notes.Visibility = notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _totalBar.Value = t.Fraction;
-        _totalBar.Visibility = t.IsComplete ? Visibility.Collapsed : Visibility.Visible;
+        // The original Fraction measures job completion, including failed items.
+        // Show a byte percentage only for a known plan, never "100%" on a failed job.
+        double? fraction=t.ExpectedBytes>0?Math.Clamp((double)t.MovedBytes/t.ExpectedBytes,0,1):
+            t.IsComplete&&t.CompletedCleanly?1:null;
+        if(t.IsComplete&&!t.CompletedCleanly&&fraction>=1)fraction=null;
+        if(t.IsComplete&&t.CompletedCleanly)fraction=1;
+        _percent.Text=fraction is {} f?f.ToString("P0",Culture):"—";
+        _speed.Text=t.LiveSpeedText??(t.IsComplete?t.AverageSpeedText:"—");
+        _remaining.Text=t.IsPaused?L("Paused"):t.IsQueued?L("Queued"):t.EtaText??(t.IsComplete?L("Finished"):L("Avg. Speed")+": "+t.AverageSpeedText);
+        _transferred.Text=t.MovedOfExpectedText??(t.ReportedBytes>0?ByteFormatter.Format(t.ReportedBytes):"—");
+        _totalBar.Value=fraction??0;
+        _totalBar.IsIndeterminate=!t.IsComplete&&fraction is null&&!t.IsPaused&&!t.IsQueued;
+        _totalBar.Visibility=t.IsComplete&&fraction is null?Visibility.Collapsed:Visibility.Visible;
 
         var showCurrent = !t.IsComplete && t.CurrentFileName.Length > 0;
         _currentPanel.Visibility = showCurrent ? Visibility.Visible : Visibility.Collapsed;
@@ -241,12 +296,13 @@ public sealed class TransferDetailsWindow : Window
                 TransferPhase.Uploading => L("Uploading"),
                 TransferPhase.Downloading => L("Downloading"),
                 TransferPhase.Preparing => L("Preparing…"),
+                TransferPhase.Verifying => L("Verifying SHA-256"),
                 _ => TransferProgress.OperationLabel(t.Operation),
             };
             _currentName.Text = t.CurrentFileName;
-            var fraction = t.CurrentFileFraction;
-            _fileBar.Visibility = fraction is null ? Visibility.Collapsed : Visibility.Visible;
-            _fileBar.Value = fraction ?? 0;
+            var fileFraction = t.CurrentFileFraction;
+            _fileBar.Visibility = fileFraction is null ? Visibility.Collapsed : Visibility.Visible;
+            _fileBar.Value = fileFraction ?? 0;
             _fileBytes.Text = t.CurrentFileSize > 0 && t.CurrentFileBytes > 0
                 ? L("{0} of {1}", ByteFormatter.Format(Math.Min(t.CurrentFileBytes, t.CurrentFileSize)), ByteFormatter.Format(t.CurrentFileSize))
                 : string.Empty;
@@ -291,12 +347,13 @@ public sealed class TransferDetailsWindow : Window
         rows.Add((L("Elapsed"), ByteFormatter.FormatDuration(t.Duration)));
         for (var i = 0; i < rows.Count; i++)
         {
-            _figures.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var label = new TextBlock { Text = rows[i].Item1, Opacity = 0.7, Margin = new Thickness(0, 3, 14, 3) };
-            var value = new TextBlock { Text = rows[i].Item2, Margin = new Thickness(0, 3, 0, 3) };
-            Grid.SetRow(label, i);
-            Grid.SetRow(value, i);
-            Grid.SetColumn(value, 1);
+            int row=i/2,col=(i%2)*2;
+            if(i%2==0)_figures.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var label = new TextBlock { Text = rows[i].Item1, Opacity = 0.7, Margin = new Thickness(0, 3, 10, 3) };
+            var value = new TextBlock { Text = rows[i].Item2, Margin = new Thickness(0, 3, 8, 3) };
+            Grid.SetRow(label, row);Grid.SetColumn(label,col);
+            Grid.SetRow(value, row);
+            Grid.SetColumn(value, col+1);
             _figures.Children.Add(label);
             _figures.Children.Add(value);
         }
@@ -305,6 +362,17 @@ public sealed class TransferDetailsWindow : Window
         _itemsHeader.Text = t.IsComplete ? L("Items ({0})", results.Count) : L("Finished so far ({0})", results.Count);
         _itemsHeader.Visibility = !_compact&&results.Count>0?Visibility.Visible:Visibility.Collapsed;
         AppendNew(_rows, results);
+        if(!_compact)
+        {
+            var batch=t.FileDetails(_fileOffset);
+            _activeFiles.ItemsSource=batch.Active.Select(FileRowFor).ToList();
+            _activeFiles.Visibility=batch.Active.Count>0?Visibility.Visible:Visibility.Collapsed;
+            foreach(var file in batch.Finished)_fileRows.Add(FileRowFor(file));
+            _fileOffset=batch.Retained;
+            _fileOmitted.Text=batch.Omitted>0?L("{0} additional file records omitted",batch.Omitted):string.Empty;
+            _fileOmitted.Visibility=batch.Omitted>0?Visibility.Visible:Visibility.Collapsed;
+            _fileTab.Header=L("Files")+" ("+(batch.Retained+batch.Active.Count).ToString("N0",Culture)+")";
+        }
 
         _cancel.Visibility = t.IsComplete ? Visibility.Collapsed : Visibility.Visible;
     }

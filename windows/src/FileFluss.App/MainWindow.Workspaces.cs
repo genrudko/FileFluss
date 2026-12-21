@@ -21,7 +21,7 @@ public partial class MainWindow
             Name=name,Left=_vm.Left.CaptureTabLayout(),Right=_vm.Right.CaptureTabLayout(),
             ActiveSide=_vm.ActiveSide,SinglePane=_vm.SinglePaneMode,LeftSidebarWidth=s.LeftSidebarWidth,RightSidebarWidth=s.RightSidebarWidth,
             UseRibbon=s.UseRibbon,RibbonCollapsed=s.RibbonCollapsed,ShowTree=s.ShowFolderTree,
-            ShowPreview=s.ShowPreviewPane,ShowDetails=s.ShowDetailsPane,PreviewWidth=s.PreviewPaneWidth,
+            ShowPreview=s.ShowPreviewPane,ShowDetails=s.ShowDetailsPane,PreviewWidth=s.PreviewPaneWidth,LeftPaneRatio=s.LeftPaneRatio,
             Placement=new WindowPlacement(bounds.Left,bounds.Top,bounds.Width,bounds.Height,WindowState==WindowState.Maximized)
         }.Normalize();
     }
@@ -67,7 +67,7 @@ public partial class MainWindow
         _services.SettingsStore.Batch(s=>{
             s.SinglePaneMode=profile.SinglePane;s.LeftSidebarWidth=profile.LeftSidebarWidth;s.RightSidebarWidth=profile.RightSidebarWidth;
             s.UseRibbon=profile.UseRibbon;s.RibbonCollapsed=profile.RibbonCollapsed;s.ShowFolderTree=profile.ShowTree;
-            s.ShowPreviewPane=profile.ShowPreview;s.ShowDetailsPane=profile.ShowDetails;s.PreviewPaneWidth=profile.PreviewWidth;
+            s.ShowPreviewPane=profile.ShowPreview;s.ShowDetailsPane=profile.ShowDetails;s.PreviewPaneWidth=profile.PreviewWidth;s.LeftPaneRatio=profile.LeftPaneRatio;
             if(profile.Placement is {} placement)s.MainWindow=placement;
         });
         ApplySidebarWidths();

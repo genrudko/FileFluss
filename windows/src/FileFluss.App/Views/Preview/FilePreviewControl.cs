@@ -26,6 +26,37 @@ public sealed class FilePreviewControl:UserControl,IDisposable
     private PreviewHandlerHost? _handler;
     private string? _staging;
     private bool _disposed;
+    // Cache only inert rendered results, never a downloaded file or a live handler.
+    // Key by provider instance as well as exact item identity and version.
+    private sealed record CacheKey(Core.Providers.FileProvider Provider,string Path,string Id,long Size,DateTimeOffset Modified);
+    private sealed record CacheEntry(CacheKey Key,QuickLookWindow.Preview Preview,long Cost);
+    private readonly LinkedList<CacheEntry> _cache=[];
+    private const long CacheBudget=24L*1024*1024;
+    private long _cacheBytes;
+    private QuickLookWindow.Preview? Cached(CacheKey? key)
+    {
+        if(key is null)return null;
+        for(var node=_cache.First;node is not null;node=node.Next)
+            if(ReferenceEquals(node.Value.Key.Provider,key.Provider)&&node.Value.Key==key)
+            {
+                var value=node.Value;_cache.Remove(node);_cache.AddFirst(value);
+                return value.Preview;
+            }
+        return null;
+    }
+    private void Remember(CacheKey? key,QuickLookWindow.Preview preview)
+    {
+        if(key is null||Cached(key) is not null)return;
+        long cost=preview switch{
+            QuickLookWindow.ImagePreview image=>(long)image.Bitmap.PixelWidth*image.Bitmap.PixelHeight*Math.Max(4,(image.Bitmap.Format.BitsPerPixel+7)/8),
+            QuickLookWindow.TextPreview text=>text.Text.Length*2L,
+            _=>0};
+        if(cost<=0||cost>CacheBudget)return;
+        while(_cache.Last is {} last&&(_cacheBytes+cost>CacheBudget||_cache.Count>=12))
+        {_cacheBytes-=last.Value.Cost;_cache.RemoveLast();}
+        _cache.AddFirst(new CacheEntry(key,preview,cost));_cacheBytes+=cost;
+    }
+
     public FilePreviewControl()
     {
         var root=new DockPanel();
@@ -33,7 +64,7 @@ public sealed class FilePreviewControl:UserControl,IDisposable
         DockPanel.SetDock(_fetch,Dock.Top);root.Children.Add(_fetch);
         root.Children.Add(_content);Content=root;
         _fetch.Click+=(_,_)=>_=LoadAsync(true);
-        Unloaded+=(_,_)=>Clear();
+        Unloaded+=(_,_)=>{Clear();_cache.Clear();_cacheBytes=0;};
     }
 
     public void ShowItem(PanelViewModel panel,FileRowViewModel? row)
@@ -94,22 +125,47 @@ public sealed class FilePreviewControl:UserControl,IDisposable
         try
         {
             string path=row.Path;
+            CacheKey? key=null;
+            // Do not trust an old listing as proof of the current content version.
+            // Re-stat only on explicit remote preview, or an already admitted local file.
+            if(local&&!FileFluss.Native.ShellMetadata.CanRead(row.Item))
+            {Facts();return;}
+            if(!local&&(!explicitFetch||row.Item.Size>MaxRemoteBytes||row.Item.Size<0))return;
+            var fresh=await Task.Run(()=>provider.GetFileMetadataAsync(row.Path,cts.Token),cts.Token);
+            if(!ReferenceEquals(_loading,cts)||cts.IsCancellationRequested)return;
+            if(fresh.IsDirectory||fresh.IsSymlink||fresh.Role!=CloudItemRole.Normal||
+               (!local&&(fresh.Size<0||fresh.Size>MaxRemoteBytes))||
+               (local&&!FileFluss.Native.ShellMetadata.CanRead(fresh))){Facts();return;}
+            if(fresh.HasKnownModificationDate&&fresh.Size>=0)
+                key=new CacheKey(provider,fresh.Path,fresh.Id,fresh.Size,fresh.ModificationDate);
+            var preview=Cached(key);
+            if(preview is null)
+            {
             if(!local)
             {
                 if(!explicitFetch||row.Item.Size>MaxRemoteBytes||row.Item.Size<0)return;
                 staging=Path.Combine(Path.GetTempPath(),"FileFluss-preview-"+Guid.NewGuid().ToString("N"));
-                path=await Task.Run(()=>FileInspection.DownloadBoundedAsync(provider,row.Item,staging,MaxRemoteBytes,null,cts.Token),cts.Token);
+                path=await Task.Run(()=>FileInspection.DownloadBoundedAsync(provider,fresh,staging,MaxRemoteBytes,null,cts.Token),cts.Token);
             }
             else if(!FileFluss.Native.ShellMetadata.CanRead(row.Item))
             {Facts(L("No preview available"));return;}
             if(staging is not null)FileFluss.Core.IO.MarkOfTheWeb.Apply(path);
-            var preview=await Task.Run(()=>{
+            preview=await Task.Run(()=>{
                 var prepared=QuickLookWindow.Prepare(path,new Size(1200,1600));
                 if(prepared is QuickLookWindow.ImagePreview or QuickLookWindow.MediaPreview or QuickLookWindow.HandlerPreview)return prepared;
                 string? archive=null;try{archive=SafeArchivePreview.Read(path);}catch(Exception e)when(e is IOException or InvalidDataException or System.Xml.XmlException){}
                 return archive is not null?new QuickLookWindow.TextPreview(archive):prepared;
             },cts.Token);
             if(cts.IsCancellationRequested||!ReferenceEquals(_loading,cts)||_disposed)return;
+            // Never cache results if the file changed during decoding.
+            if(key is not null&&preview is QuickLookWindow.ImagePreview or QuickLookWindow.TextPreview)
+            {
+                var after=await Task.Run(()=>provider.GetFileMetadataAsync(row.Path,cts.Token),cts.Token);
+                if(!FileInspection.SameFile(fresh,after))key=null;
+            }
+            if(cts.IsCancellationRequested||!ReferenceEquals(_loading,cts)||_disposed)return;
+            Remember(key,preview);
+            }
             switch(preview)
             {
                 case QuickLookWindow.ImagePreview image:
@@ -148,5 +204,5 @@ public sealed class FilePreviewControl:UserControl,IDisposable
         }
     }
 
-    public void Dispose(){_disposed=true;Clear();}
+    public void Dispose(){_disposed=true;Clear();_cache.Clear();_cacheBytes=0;}
 }

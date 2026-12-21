@@ -959,3 +959,21 @@
 "Remove the FileFluss command from Explorer?" = "从资源管理器移除 FileFluss 命令？";
 "Explorer command added for the current user." = "已为当前用户添加资源管理器命令。";
 "Explorer command removed." = "已移除资源管理器命令。";
+"Succeeded" = "已成功";
+"Rename preview limit exceeded." = "重命名预览超时。";
+"No unchanged failed items can be retried." = "没有可重试的未更改失败项目。";
+"Retry failed items after checking the sources? Folders will be scanned again; existing destinations require a conflict decision." = "检查源后重试失败项目？将重新扫描文件夹；现有目标需要处理冲突。";
+
+"Ribbon home" = "主页";
+
+"Data copied" = "数据已复制";
+"In progress" = "进行中";
+"%@ additional file records omitted" = "省略了 %@ 条文件记录";
+
+"Date field" = "日期字段";
+"Date from" = "起始日期";
+"Date to" = "截止日期";
+
+"Cannot safely replace this item. Choose Keep Both or Skip." = "无法安全替换此项目。请选择保留两者或跳过。";
+"Replacement could not be completed. Check recovery paths: %@; %@." = "无法完成替换。请检查恢复路径：%@；%@。";
+"Previous version retained at %@." = "旧版本保留在 %@。";

@@ -28,6 +28,7 @@ public sealed class BatchRenameWindow:Window
     private readonly Button _cancel=new(){Content=L("Cancel"),MinWidth=100,Margin=new Thickness(4)};
     private IReadOnlyList<RenameProposal> _plan=[];
     private CancellationTokenSource? _work;
+    private CancellationTokenSource? _preview;
     private readonly StackPanel _fields=new();
     public BatchRenameWindow(MainViewModel main,PanelViewModel panel)
     {
@@ -73,28 +74,36 @@ public sealed class BatchRenameWindow:Window
         _apply.Click+=async (_,_)=>await ApplyAsync();
         _cancel.Click+=(_,_)=>{if(_work is not null)_work.Cancel();else Close();};
         Closing+=(_,e)=>{if(_work is not null){e.Cancel=true;_work.Cancel();}};
+        Closed+=(_,_)=>_preview?.Cancel();
         Preview();
     }
-    private void Preview()
+    private async void Preview()
     {
         if(_work is not null)return;
+        _preview?.Cancel();_apply.IsEnabled=false;
+        using var cts=new CancellationTokenSource();_preview=cts;
         try
         {
+            await Task.Delay(180,cts.Token);
             if(!int.TryParse(_start.Text,out int start)||!int.TryParse(_digits.Text,out int digits)||digits is <1 or >9)
                 throw new ArgumentException(L("Invalid number."));
-            _plan=BatchRenaming.Preview(_items,_panel.AllRows.Select(r=>r.Name),_provider,new(
-                _find.Text,_replace.Text,_regex.IsChecked==true,_ignoreCase.IsChecked==true,_template.Text,
-                _changeExtension.IsChecked==true?_extension.Text:null,(RenameLetterCase)((ComboBoxItem)_case.SelectedItem).Tag,start,digits));
-            _grid.ItemsSource=_plan;
+            var options=new BatchRenameOptions(_find.Text,_replace.Text,_regex.IsChecked==true,_ignoreCase.IsChecked==true,_template.Text,
+                _changeExtension.IsChecked==true?_extension.Text:null,(RenameLetterCase)((ComboBoxItem)_case.SelectedItem).Tag,start,digits);
+            var names=_panel.AllRows.Select(r=>r.Name).ToArray();
+            var proposals=await Task.Run(()=>BatchRenaming.Preview(_items,names,_provider,options,cts.Token),cts.Token);
+            if(cts.IsCancellationRequested||!ReferenceEquals(_preview,cts))return;
+            _plan=proposals;_grid.ItemsSource=_plan;
             int problems=_plan.Count(x=>x.Problem is not null);
             _status.Text=problems==0?L("{0} items",_plan.Count):L("Resolve invalid names before applying.");
             _apply.IsEnabled=problems==0&&_plan.Any(p=>p.Item.Name!=p.Name);
         }
-        catch(Exception e){_status.Text=e.Message;_apply.IsEnabled=false;}
+        catch(OperationCanceledException){}
+        catch(Exception e){if(ReferenceEquals(_preview,cts)){_status.Text=e.Message;_apply.IsEnabled=false;}}
+        finally{if(ReferenceEquals(_preview,cts))_preview=null;}
     }
     private async Task ApplyAsync()
     {
-        if(_work is not null||_panel.Location!=_location||!ReferenceEquals(_panel.Provider,_provider))return;
+        if(_work is not null||_preview is not null||!_apply.IsEnabled||_panel.Location!=_location||!ReferenceEquals(_panel.Provider,_provider))return;
         if(!MessageDialog.Confirm(this,L("Batch rename"),L("Apply these names?"),L("Apply")))return;
         using var cts=new CancellationTokenSource();
         _work=cts;_fields.IsEnabled=false;_apply.IsEnabled=false;
@@ -113,6 +122,7 @@ public sealed class BatchRenameWindow:Window
                 }
                 await _main.RecordBatchRenameAsync(_provider,_location,_plan,before);
             }
+            else _main.Journal.AddRange(result.Outcomes.Select(o=>new FileFluss.App.Services.JournalEntry(DateTimeOffset.Now,"Batch rename",_provider.CombinePath(_location.Path,o.OriginalName),_provider.CombinePath(_location.Path,o.CurrentName),o.Error is null?"Succeeded":"Failed")));
             _status.Text=string.Join(Environment.NewLine,result.Outcomes.Select(r=>$"{r.OriginalName} → {r.CurrentName}"+(r.Error is null?"":" — "+r.Error)).Take(100));
             _grid.ItemsSource=result.Outcomes.Select(o=>new {Item=new{Name=o.OriginalName},Name=o.CurrentName,Problem=o.Error}).ToList();
             if(_panel.Location==_location)await _panel.RefreshAsync();

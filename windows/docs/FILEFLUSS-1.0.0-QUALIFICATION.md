@@ -1,0 +1,46 @@
+# FileFluss 1.0.0-rc.1 — qualification scope
+
+This is a Windows x64 portable release candidate, not an accepted production release.
+The owner-approved baseline is the complete R1–R14 plan in FILEFLUSS-1.0.0-PLAN.md.
+The previous qualified 0.2.0-beta.1 package remains the rollback artifact.
+
+| Requirement | Implementation / test evidence |
+|---|---|
+| R1 | Expanded column model, Windows Shell metadata and provider metadata; per-tab column layouts, width and order. |
+| R2 | Detailed and gallery layouts, group/sort settings, view and New/context menus; shell integration is conditional on registered handlers. |
+| R3 | Collapsible ribbon with vector command icons, compact mode and quick access, command availability; both Windows themes in portable UI smoke. |
+| R4 | Share links, clipboard path, Windows sharing, email and installed Google Quick Share handoff. Remote staging is explicit and bounded. |
+| R5 | Resizable preview/details pane with safe built-in previews, available registered handlers, cancellation and bounded preview cache. |
+| R6 | Name/mask/regex, type, size, date field, metadata/tags and supported text search; provider/native/index/offline/live source scopes, presets and result operations. |
+| R7 | Lazy bounded directory tree and synchronized selection. Existing favorites, capacity bars and cloud accounts preserved. |
+| R8 | Named workspaces, pane ratio and sidebar/preview geometry, both tab sets, view profiles and credential-free interchange. |
+| R9 | Prepared copy/move with filter/estimate/rate/conflict/verification options; real speed/progress graph, per-file status and errors, queue/pause/cancel, retry/history/reports. |
+| R10 | Batch rename preview, regex bounds, templates, numbering, collisions, swaps and per-item outcomes. |
+| R11 | Explicit properties, folder inspection and checksums; unknown data remains unknown. |
+| R12 | Operation journal and identity-checked reversible operations with safe recovery. |
+| R13 | Path suggestions, breadcrumbs, status, opt-in Explorer entry, preference interchange and custom tags. |
+| R14 | Generated seven-language catalogues, full Windows test suites and unpacked portable UI smoke, isolated protocol fixtures, exact artifact hash verification. |
+
+## Capability and safety boundaries
+
+- Real owner credentials and remote data are not used in qualification. Windows sharing, email,
+  Google Quick Share and installed third-party preview handlers require the corresponding real
+  Windows environment and are not represented as independently field-tested integrations.
+- Native provider operations and byte progress depend on actual protocol support. Server-side
+  operations may have no measured transfer rate. Pause/rate control applies to reported stream
+  bytes; a server-side operation is not falsely described as controllable. There is no generic
+  persistent partial-byte resume API across all providers.
+- Prepared filtered transfers are copy-only. A move requires verified arrivals and unchanged
+  source identities. Prepared regular-file replacement stages and validates the new file,
+  preserves the previous version until publication, and reports recovery paths after ambiguous
+  failures. File/folder type conflicts and unavailable verification fail closed; use Keep Both
+  or Skip. This is not a distributed atomic compare-and-swap against concurrent writers.
+- Undo/redo is conditional on identity checks and supported reversible local operations in the
+  session. The journal does not claim that permanent or remote deletion can be undone.
+- Remote content/preview/checksum retrieval is explicit or bounded by its selected operation.
+  Unknown metadata, unavailable providers, partial search/scan results and unsupported handlers
+  remain visible as such. Advanced cached results are snapshots, not proof of current existence.
+- Final acceptance, installation on the owner's PC, merge to main and stable release are separate.
+
+Exact final CI, protocol fixture results, archive SHA-256/CRC, screenshots and acceptance state
+are recorded against the candidate commit in the project qualification evidence.

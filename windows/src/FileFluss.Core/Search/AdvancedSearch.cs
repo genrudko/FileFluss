@@ -15,6 +15,7 @@ public sealed record AdvancedSearchCriteria
     public string Extensions {get;init;}="";
     public long? MinBytes {get;init;}
     public long? MaxBytes {get;init;}
+    public FileListColumn DateField {get;init;}=FileListColumn.DateModified;
     public DateTimeOffset? ModifiedAfter {get;init;}
     public DateTimeOffset? ModifiedBefore {get;init;}
     public FileListColumn? Property {get;init;}
@@ -62,8 +63,9 @@ public sealed class AdvancedSearchMatcher
         if(_extensions.Count>0&&(item.IsDirectory||!_extensions.Contains(item.Extension)))return false;
         if((_criteria.MinBytes is not null||_criteria.MaxBytes is not null)&&(item.IsDirectory||item.Size<0))return false;
         if(item.Size<_criteria.MinBytes||item.Size>_criteria.MaxBytes)return false;
-        if((_criteria.ModifiedAfter is not null||_criteria.ModifiedBefore is not null)&&!item.HasKnownModificationDate)return false;
-        return !(item.ModificationDate<_criteria.ModifiedAfter||item.ModificationDate>_criteria.ModifiedBefore);
+        if(_criteria.ModifiedAfter is null&&_criteria.ModifiedBefore is null)return true;
+        var date=FileProperties.FromItem(item,_criteria.DateField).Date;
+        return date is {} known&&!(known<_criteria.ModifiedAfter||known>_criteria.ModifiedBefore);
     }
     public bool MatchesExtra(FilePropertyValue property,IReadOnlyList<FileTag> tags)
         => (string.IsNullOrWhiteSpace(_criteria.PropertyText)||property.IsKnown&&property.Text.Contains(_criteria.PropertyText,StringComparison.CurrentCultureIgnoreCase))

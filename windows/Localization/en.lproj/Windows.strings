@@ -951,3 +951,21 @@
 "Remove the FileFluss command from Explorer?" = "Remove the FileFluss command from Explorer?";
 "Explorer command added for the current user." = "Explorer command added for the current user.";
 "Explorer command removed." = "Explorer command removed.";
+"Succeeded" = "Succeeded";
+"Rename preview limit exceeded." = "Rename preview limit exceeded.";
+"No unchanged failed items can be retried." = "No unchanged failed items can be retried.";
+"Retry failed items after checking the sources? Folders will be scanned again; existing destinations require a conflict decision." = "Retry failed items after checking the sources? Folders will be scanned again; existing destinations require a conflict decision.";
+
+"Ribbon home" = "Home";
+
+"Data copied" = "Data copied";
+"In progress" = "In progress";
+"%@ additional file records omitted" = "%@ additional file records omitted";
+
+"Date field" = "Date field";
+"Date from" = "Date from";
+"Date to" = "Date to";
+
+"Cannot safely replace this item. Choose Keep Both or Skip." = "Cannot safely replace this item. Choose Keep Both or Skip.";
+"Replacement could not be completed. Check recovery paths: %@; %@." = "Replacement could not be completed. Check recovery paths: %@; %@.";
+"Previous version retained at %@." = "Previous version retained at %@.";

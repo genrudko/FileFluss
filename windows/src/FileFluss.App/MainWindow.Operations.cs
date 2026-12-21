@@ -20,14 +20,19 @@ public partial class MainWindow
     {
         if(redo?!_vm.Journal.CanRedo:!_vm.Journal.CanUndo)return;
         if(!MessageDialog.Confirm(this,L(redo?"Redo":"Undo"),L("Only unchanged local files can be reversed. Copied files are kept under recovery names."),L(redo?"Redo":"Undo")))return;
-        try{await _vm.Journal.ReverseAsync(redo);await _vm.Left.RefreshAsync();await _vm.Right.RefreshAsync();}
+        try{await _vm.Journal.ReverseAsync(redo,_services.Tags);await _vm.Left.RefreshAsync();await _vm.Right.RefreshAsync();}
         catch(Exception e){MessageDialog.Error(this,L("Operation history"),e.Message);}
+    }
+    private sealed class JournalLabelConverter:IValueConverter
+    {
+        public object Convert(object value,Type type,object parameter,System.Globalization.CultureInfo culture)=>value is string key?L(key):value;
+        public object ConvertBack(object value,Type type,object parameter,System.Globalization.CultureInfo culture)=>throw new NotSupportedException();
     }
     private void ShowOperationHistory()
     {
         var grid=new DataGrid{ItemsSource=_vm.Journal.Entries,AutoGenerateColumns=false,IsReadOnly=true,CanUserAddRows=false,EnableRowVirtualization=true};
         foreach(var (title,property,width) in new[]{("Date","Date",140),("Operation","Operation",130),("Source","Source",220),("Destination","Destination",220),("Status","Status",100)})
-            grid.Columns.Add(new DataGridTextColumn{Header=L(title),Binding=new Binding(property),Width=width});
+            grid.Columns.Add(new DataGridTextColumn{Header=L(title),Binding=property is "Operation" or "Status"?new Binding(property){Converter=new JournalLabelConverter()}:new Binding(property),Width=width});
         Button undo=new Button{Content=L("Undo"),Margin=new Thickness(4)},redo=new Button{Content=L("Redo"),Margin=new Thickness(4)};
         var export=new Button{Content=L("Export"),Margin=new Thickness(4)};
         var window=new Window{Owner=this,Title=L("Operation history"),Width=930,Height=510,ShowInTaskbar=false,WindowStartupLocation=WindowStartupLocation.CenterOwner};

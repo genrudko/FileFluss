@@ -5655,4 +5655,46 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="Explorer command removed." xml:space="preserve">
     <value>Explorer-Befehl entfernt.</value>
   </data>
+  <data name="Succeeded" xml:space="preserve">
+    <value>Erfolgreich</value>
+  </data>
+  <data name="Rename preview limit exceeded." xml:space="preserve">
+    <value>Zeitlimit für Umbenennungsvorschau überschritten.</value>
+  </data>
+  <data name="No unchanged failed items can be retried." xml:space="preserve">
+    <value>Keine unveränderten fehlgeschlagenen Elemente zum Wiederholen.</value>
+  </data>
+  <data name="Retry failed items after checking the sources? Folders will be scanned again; existing destinations require a conflict decision." xml:space="preserve">
+    <value>Fehlgeschlagene Elemente nach Quellenprüfung wiederholen? Ordner werden erneut gescannt; vorhandene Ziele erfordern eine Konfliktentscheidung.</value>
+  </data>
+  <data name="Ribbon home" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Data copied" xml:space="preserve">
+    <value>Daten kopiert</value>
+  </data>
+  <data name="In progress" xml:space="preserve">
+    <value>In Bearbeitung</value>
+  </data>
+  <data name="{0} additional file records omitted" xml:space="preserve">
+    <value>{0} weitere Dateieinträge ausgelassen</value>
+  </data>
+  <data name="Date field" xml:space="preserve">
+    <value>Datumsfeld</value>
+  </data>
+  <data name="Date from" xml:space="preserve">
+    <value>Datum ab</value>
+  </data>
+  <data name="Date to" xml:space="preserve">
+    <value>Datum bis</value>
+  </data>
+  <data name="Cannot safely replace this item. Choose Keep Both or Skip." xml:space="preserve">
+    <value>Dieses Element kann nicht sicher ersetzt werden. Wählen Sie Beide behalten oder Überspringen.</value>
+  </data>
+  <data name="Replacement could not be completed. Check recovery paths: {0}; {1}." xml:space="preserve">
+    <value>Ersetzen fehlgeschlagen. Prüfen Sie die Wiederherstellungspfade: {0}; {1}.</value>
+  </data>
+  <data name="Previous version retained at {0}." xml:space="preserve">
+    <value>Vorherige Version unter {0} behalten.</value>
+  </data>
 </root>

@@ -32,11 +32,21 @@ public sealed class OperationJournal
         }
         catch(Exception e) when(e is IOException or JsonException or UnauthorizedAccessException){}
     }
-    public void Add(JournalEntry entry)
+    public void Add(JournalEntry entry)=>AddRange([entry]);
+    public void AddRange(IEnumerable<JournalEntry> entries)
     {
-        Entries.Insert(0,entry);
-        while(Entries.Count>1000)Entries.RemoveAt(Entries.Count-1);
-        if(!_busy&&entry.Files is {Count:>0}){_undo.Push(entry);_redo.Clear();}
+        foreach(var entry in entries.TakeLast(1000))
+        {
+            Entries.Insert(0,entry);
+            while(Entries.Count>1000)Entries.RemoveAt(Entries.Count-1);
+            if(!_busy&&entry.Files is {Count:>0}){_undo.Push(entry);_redo.Clear();}
+        }
+        // Keep a bounded session undo stack, without serializing recovery identities.
+        if(_undo.Count>100)
+        {
+            var recent=_undo.Take(100).Reverse().ToArray();_undo.Clear();
+            foreach(var item in recent)_undo.Push(item);
+        }
         Persist();Changed?.Invoke(this,EventArgs.Empty);
     }
     private void Persist()
@@ -44,7 +54,7 @@ public sealed class OperationJournal
         try{AtomicFile.WriteAllText(_path,JsonSerializer.Serialize(Entries.Select(e=>e with {Files=null})));}
         catch(Exception e) when(e is IOException or UnauthorizedAccessException){}
     }
-    public async Task ReverseAsync(bool redo)
+    public async Task ReverseAsync(bool redo,Core.Services.TagStore? tags=null)
     {
         if(_busy)return;
         var stack=redo?_redo:_undo;
@@ -54,6 +64,18 @@ public sealed class OperationJournal
         {
             var reversed=await Task.Run(()=>ReverseFiles(files,redo));
             stack.Pop();(redo?_undo:_redo).Push(entry with {Files=reversed,Undone=!redo});
+            // Move local tag records through temporary keys, including rename cycles.
+            if(tags is not null)
+            {
+                var moves=reversed.Select(f=>(From:redo?(f.Copy?f.Recovery!:f.Source):f.Destination,
+                    To:redo?f.Destination:(f.Copy?f.Recovery!:f.Source),
+                    Temp:Path.Combine(Path.GetDirectoryName(f.Destination)!,".ff-undo-tags-"+Guid.NewGuid().ToString("N")))).ToList();
+                try{
+                    foreach(var move in moves)tags.MoveSubtree(Core.Services.TagScope.Local,move.From,move.Temp);
+                    foreach(var move in moves)tags.MoveSubtree(Core.Services.TagScope.Local,move.Temp,move.To);
+                }catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
+            }
+
             Entries.Insert(0,new(DateTimeOffset.Now,redo?"Redo":"Undo",entry.Source,entry.Destination,"Succeeded"));
             while(Entries.Count>1000)Entries.RemoveAt(Entries.Count-1);
             Persist();

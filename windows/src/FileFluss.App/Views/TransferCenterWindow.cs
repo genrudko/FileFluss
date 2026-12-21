@@ -30,7 +30,7 @@ internal static class TransferCenterWindow
         bar.Children.Add(new TextBlock{Text=L("Concurrent jobs"),VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(14,0,6,0)});
         var jobs=new ComboBox{ItemsSource=Enumerable.Range(1,4),SelectedItem=center.MaxConcurrentJobs,MinWidth=65,VerticalAlignment=VerticalAlignment.Center};
         jobs.SelectionChanged+=(_,_)=>{if(jobs.SelectedItem is int n)center.MaxConcurrentJobs=n;};bar.Children.Add(jobs);
-        void Refresh(){var t=Selected();details.IsEnabled=t is not null;pause.IsEnabled=t is {IsRunning:true,CanPause:true,IsQueued:false};pause.Content=L(t?.IsPaused==true?"Resume":"Pause");cancel.IsEnabled=t?.IsRunning==true;retry.IsEnabled=t is {IsComplete:true,RetryFailed:not null}&&t is {FailureCount:>0};hold.Content=L(center.QueuePaused?"Resume queue":"Pause queue");}
+        void Refresh(){var t=Selected();details.IsEnabled=t is not null;pause.IsEnabled=t is {IsRunning:true,CanPause:true,IsQueued:false};pause.Content=L(t?.IsPaused==true?"Resume":"Pause");cancel.IsEnabled=t?.IsRunning==true;retry.IsEnabled=t is {IsComplete:true,RetryFailed:not null}&&t.FailureCount+t.PartialCount>0;hold.Content=L(center.QueuePaused?"Resume queue":"Pause queue");}
         async Task RunAsync(Func<Task> run){try{await run();}catch(Exception e){MessageDialog.Error(window,L("Transfer center"),e.Message);}}
         grid.SelectionChanged+=(_,_)=>Refresh();grid.MouseDoubleClick+=(_,_)=>{if(Selected() is {} t)TransferDetailsWindow.Show(window,t);};
         System.ComponentModel.PropertyChangedEventHandler changed=(_,_)=>Refresh();

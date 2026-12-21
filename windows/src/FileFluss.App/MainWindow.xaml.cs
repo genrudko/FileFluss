@@ -122,6 +122,11 @@ public partial class MainWindow : Window, IShell
         UpdateToolbar();
         InitializeRibbon();
         InitializeInspector();
+        MiddleSplitter.DragCompleted+=(_,_)=>{
+            if(_vm.SinglePaneMode)return;
+            var total=LeftPanelColumn.ActualWidth+RightPanelColumn.ActualWidth;
+            if(total>0)_services.Settings.LeftPaneRatio=LeftPanelColumn.ActualWidth/total;
+        };
         InspectorSplitter.DragCompleted+=(_,_)=>_services.Settings.PreviewPaneWidth=InspectorColumn.ActualWidth;
     }
 
@@ -497,9 +502,9 @@ public partial class MainWindow : Window, IShell
         var showRight = !single || _vm.ActiveSide == PanelSide.Right;
         LeftSidebarColumn.Width = showLeft ? new GridLength(_services.Settings.LeftSidebarWidth) : new GridLength(0);
         LeftSidebarColumn.MinWidth = showLeft ? 44 : 0;
-        LeftPanelColumn.Width = showLeft ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        LeftPanelColumn.Width = showLeft ? new GridLength(single?1:_services.Settings.LeftPaneRatio, GridUnitType.Star) : new GridLength(0);
         LeftPanelColumn.MinWidth = showLeft ? 200 : 0;
-        RightPanelColumn.Width = showRight ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        RightPanelColumn.Width = showRight ? new GridLength(single?1:1-_services.Settings.LeftPaneRatio, GridUnitType.Star) : new GridLength(0);
         RightPanelColumn.MinWidth = showRight ? 200 : 0;
         RightSidebarColumn.Width = showRight ? new GridLength(_services.Settings.RightSidebarWidth) : new GridLength(0);
         RightSidebarColumn.MinWidth = showRight ? 44 : 0;

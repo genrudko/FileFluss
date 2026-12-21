@@ -1614,9 +1614,12 @@ public sealed partial class MainViewModel : Observable
 
         var tab = panel.ActiveTab;
         var location = panel.Location;
+        bool created=false;
         try
         {
             await provider.CreateDirectoryAsync(provider.CombinePath(location.Path, name));
+            created=true;
+            Journal.Add(new(DateTimeOffset.Now,"New Folder",location.Path,provider.CombinePath(location.Path,name),"Succeeded"));
             if (ReferenceEquals(panel.ActiveTab,tab) && panel.Location == location)
             {
                 await panel.RefreshAsync(quiet: true);
@@ -1629,6 +1632,7 @@ public sealed partial class MainViewModel : Observable
         }
         catch (Exception e)
         {
+            if(!created)Journal.Add(new(DateTimeOffset.Now,"New Folder",location.Path,provider.CombinePath(location.Path,name),"Failed"));
             MessageDialog.Error(Shell.Window, L("New Folder"), e.Message);
         }
     }
@@ -1655,12 +1659,14 @@ public sealed partial class MainViewModel : Observable
         var tab = panel.ActiveTab;
         var location = panel.Location;
         var scope = panel.TagScope;
+        bool renamed=false;
         try
         {
             var plan=new[]{new Core.Services.RenameProposal(row.Item,newName)};
             var before=await CaptureRenameIdentityAsync(provider,plan);
             await provider.RenameItemAsync(row.Path, newName);
-            await RecordBatchRenameAsync(provider,location,plan,before);
+            renamed=true;
+            await RecordBatchRenameAsync(provider,location,plan,before,"Rename");
             if (scope is { } tagScope)
             {
                 // The item's tags, and those of everything inside it, keep up with its name.
@@ -1682,8 +1688,9 @@ public sealed partial class MainViewModel : Observable
         }
         catch (Exception e)
         {
+            if(!renamed)Journal.Add(new(DateTimeOffset.Now,"Rename",row.Path,provider.CombinePath(location.Path,newName),"Failed"));
             MessageDialog.Error(Shell.Window, L("Rename"), e.Message);
-            return false;
+            return renamed;
         }
     }
 
@@ -1761,6 +1768,9 @@ public sealed partial class MainViewModel : Observable
         }
 
         var failures = new List<string>();
+        var outcomes=new List<JournalEntry>();
+        var operation=permanent?"Delete":"Move to Recycle Bin";
+        bool local=panel.IsLocal;
         var refused = new List<(FileRowViewModel Row, RecycleRefusal Refusal)>();
         var tagScope = panel.TagScope;
         await Task.Run(async () =>
@@ -1769,7 +1779,7 @@ public sealed partial class MainViewModel : Observable
             {
                 try
                 {
-                    if (panel.IsLocal && permanent)
+                    if (local && permanent)
                     {
                         LocalFileProvider.DeletePermanently(row.Path);
                     }
@@ -1778,6 +1788,7 @@ public sealed partial class MainViewModel : Observable
                         await provider.DeleteItemAsync(row.Path);
                     }
 
+                    outcomes.Add(new(DateTimeOffset.Now,operation,row.Path,string.Empty,"Succeeded"));
                     if (tagScope is not null)
                     {
                         _services.Tags.RemoveSubtree(tagScope, row.Path);
@@ -1786,19 +1797,23 @@ public sealed partial class MainViewModel : Observable
                 catch (RecycleRefusedException e) when (e.Refusal.Kind is not (RecycleRefusalKind.NotFound or RecycleRefusalKind.Declined))
                 {
                     refused.Add((row, e.Refusal));
+                    outcomes.Add(new(DateTimeOffset.Now,operation,row.Path,string.Empty,"Failed"));
                 }
                 catch (RecycleRefusedException)
                 {
+                    outcomes.Add(new(DateTimeOffset.Now,operation,row.Path,string.Empty,"Skipped"));
                     // Already gone (moved or deleted outside FileFluss), or the user declined Windows'
                     // "delete permanently?" warning: the refresh below shows how things stand.
                 }
                 catch (Exception e)
                 {
                     failures.Add($"{row.Name}: {e.Message}");
+                    outcomes.Add(new(DateTimeOffset.Now,operation,row.Path,string.Empty,"Failed"));
                 }
             }
         });
 
+        Journal.AddRange(outcomes);
         if (failures.Count > 0)
         {
             MessageDialog.Error(Shell.Window, L("Delete"), string.Join(Environment.NewLine, failures));
@@ -1878,6 +1893,7 @@ public sealed partial class MainViewModel : Observable
                 break;
             case "delete":
                 var failures = new List<string>();
+                var outcomes=new List<JournalEntry>();
                 await Task.Run(() =>
                 {
                     foreach (var (row, _) in refused)
@@ -1885,13 +1901,16 @@ public sealed partial class MainViewModel : Observable
                         try
                         {
                             LocalFileProvider.DeletePermanently(row.Path);
+                            outcomes.Add(new(DateTimeOffset.Now,"Delete",row.Path,string.Empty,"Succeeded"));
                         }
                         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                         {
                             failures.Add($"{row.Name}: {e.Message}");
+                            outcomes.Add(new(DateTimeOffset.Now,"Delete",row.Path,string.Empty,"Failed"));
                         }
                     }
                 });
+                Journal.AddRange(outcomes);
                 if (failures.Count > 0)
                 {
                     MessageDialog.Error(Shell.Window, L("Delete"), string.Join(Environment.NewLine, failures));

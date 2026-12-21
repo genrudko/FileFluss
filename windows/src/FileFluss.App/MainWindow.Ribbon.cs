@@ -84,6 +84,9 @@ public partial class MainWindow
     {
         var button=new Button {Content=L(title),Margin=new Thickness(2),Padding=new Thickness(10,4,10,4),
             VerticalAlignment=VerticalAlignment.Center,MinHeight=28};
+        button.Tag=new RibbonVisual(L(title),title);
+        button.Style=(Style)FindResource("RibbonActionButton");
+        AutomationProperties.SetName(button,L(title));
         if(id is not null)AutomationProperties.SetAutomationId(button,id);
         Func<bool> test=enabled??(()=>true);
         button.Click+=(_,_)=>{if(test())execute();};
@@ -94,6 +97,7 @@ public partial class MainWindow
     private Button RibbonCommand(KeyboardCommand command,string? title=null)
     {
         var b=RibbonButton(title??command.DisplayName(),()=>_= _vm.ExecuteAsync(command),()=>CanRibbon(command),"Ribbon"+command);
+        b.Tag=new RibbonVisual(L(title??command.DisplayName()),command.ToString());
         var shortcut=_services.Keyboard.BindingFor(command)?.DisplayString;
         b.ToolTip=string.IsNullOrEmpty(shortcut)?L(command.DisplayName()):L(command.DisplayName())+" ("+shortcut+")";
         if(QuickCommands.Contains(command))
@@ -121,6 +125,7 @@ public partial class MainWindow
     private Button RibbonMenuButton(string title,Func<MenuItem> create)
     {
         var b=RibbonButton(title,()=>{},id:"RibbonMenu"+title.Replace(" ",""));
+        b.Tag=new RibbonVisual(L(title),title,true);
         b.Click+=(_,_)=>{
             var source=create();
             var menu=new ContextMenu{PlacementTarget=b,Placement=PlacementMode.Bottom};
@@ -157,13 +162,18 @@ public partial class MainWindow
         var headers=new StackPanel{Orientation=Orientation.Horizontal};
         foreach(var page in RibbonPages)
         {
-            var tab=new Button{Content=L(page),FontWeight=page==_ribbonPage?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(2,0,2,0),
-                Padding=new Thickness(12,5,12,5)};
+            var title=page=="Home"?L("Ribbon home"):L(page);
+            var tab=new Button{Content=title,FontWeight=page==_ribbonPage?FontWeights.SemiBold:FontWeights.Normal,
+                Margin=new Thickness(0),Padding=new Thickness(12,5,12,5),Style=(Style)FindResource("RibbonTabButton")};
+            AutomationProperties.SetName(tab,title);
+            if(page==_ribbonPage){tab.BorderThickness=new Thickness(0,0,0,2);tab.SetResourceReference(Button.BorderBrushProperty,"AccentTextBrush");}
+            tab.PreviewMouseLeftButtonDown+=(_,e)=>{if(e.ClickCount==2&&page==_ribbonPage){e.Handled=true;settings.RibbonCollapsed=!settings.RibbonCollapsed;}};
             AutomationProperties.SetAutomationId(tab,"RibbonTab"+page.Replace(" ",""));
             tab.Click+=(_,_)=>{
+                bool changed=_ribbonPage!=page;
                 _ribbonPage=page;
                 if(settings.RibbonCollapsed)settings.RibbonCollapsed=false;
-                else BuildRibbon();
+                else if(changed)BuildRibbon();
             };
             headers.Children.Add(tab);
         }
@@ -172,7 +182,7 @@ public partial class MainWindow
         RibbonHost.Children.Add(bar);
 
         var quick=new WrapPanel{Margin=new Thickness(8,0,8,2)};
-        foreach(var c in PinnedCommands())quick.Children.Add(RibbonCommand(c));
+        foreach(var c in PinnedCommands()){var b=RibbonCommand(c);DecorateRibbonAction(b,false);quick.Children.Add(b);}
         var customize=RibbonMenuButton("Quick access",()=>{
             var menu=new MenuItem();
             var pins=PinnedCommands();
@@ -186,21 +196,31 @@ public partial class MainWindow
             return menu;
         });
         quick.Children.Add(customize);
+        DecorateRibbonAction(customize,false);
         RibbonHost.Children.Add(quick);
         if(settings.RibbonCollapsed){UpdateRibbonState();return;}
 
         var groups=new StackPanel{Orientation=Orientation.Horizontal};
         void Group(string title,params ButtonBase[] actions)
         {
-            var panel=new DockPanel{LastChildFill=true,Margin=new Thickness(8,1,8,1)};
+            var panel=new DockPanel{LastChildFill=true,Margin=new Thickness(8,1,8,1),Height=108};
             var caption=new TextBlock{Text=L(title),FontSize=11,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,4,0,2)};
             caption.SetResourceReference(TextBlock.ForegroundProperty,"TextFillColorSecondaryBrush");
             DockPanel.SetDock(caption,Dock.Bottom);panel.Children.Add(caption);
-            var buttons=new WrapPanel{Orientation=Orientation.Vertical,Height=68};
-            foreach(var action in actions)buttons.Children.Add(action);
+            var buttons=new StackPanel{Orientation=Orientation.Horizontal};
+            var primary=actions.Length>0 && title is not ("Selection" or "Show" or "Panels" or "Preferences");
+            if(primary){DecorateRibbonAction(actions[0],true);buttons.Children.Add(actions[0]);}
+            var secondary=new StackPanel{Orientation=Orientation.Vertical};
+            int n=0;
+            foreach(var action in actions.Skip(primary?1:0))
+            {
+                if(n%3==0){secondary=new StackPanel{Orientation=Orientation.Vertical};buttons.Children.Add(secondary);}
+                DecorateRibbonAction(action,false);secondary.Children.Add(action);n++;
+            }
             panel.Children.Add(buttons);
-            groups.Children.Add(panel);
-            groups.Children.Add(new Separator{Width=1,Margin=new Thickness(2,4,2,4)});
+            var boundary=new Border{BorderThickness=new Thickness(0,0,1,0),Child=panel};
+            boundary.SetResourceReference(Border.BorderBrushProperty,"DividerStrokeColorDefaultBrush");
+            groups.Children.Add(boundary);
         }
 
         Button C(KeyboardCommand c,string? label=null)=>RibbonCommand(c,label);
@@ -224,7 +244,9 @@ public partial class MainWindow
                 Group("Navigation",C(KeyboardCommand.IndexCurrentSource),C(KeyboardCommand.RefreshAll));
                 break;
             case "Share":
-                Group("Send",RibbonMenuButton("Share",()=>Views.ShellMenus.Share(_vm,RibbonPanel)),RibbonButton("Windows commands",()=>Views.ShellMenus.ShowNative(_vm,RibbonPanel),()=>RibbonPanel.IsLocal&&RibbonPanel.Selection.Count>0));
+                Group("Send",RibbonButton("Windows sharing",()=>_=FileFluss.App.Services.WindowsShare.SendAsync(_vm,RibbonPanel,"windows"),()=>FileFluss.App.Services.WindowsShare.CanShare(RibbonPanel)),
+                    RibbonButton("Quick Share",()=>_=FileFluss.App.Services.WindowsShare.SendAsync(_vm,RibbonPanel,"quick"),()=>FileFluss.App.Services.WindowsShare.CanShare(RibbonPanel)),
+                    RibbonButton("Email",()=>_=FileFluss.App.Services.WindowsShare.SendAsync(_vm,RibbonPanel,"mail"),()=>FileFluss.App.Services.WindowsShare.CanShare(RibbonPanel)&&RibbonPanel.Selection.All(r=>!r.IsDirectory)),RibbonButton("Windows commands",()=>Views.ShellMenus.ShowNative(_vm,RibbonPanel),()=>RibbonPanel.IsLocal&&RibbonPanel.Selection.Count>0));
                 Group("Share",RibbonButton("Share Link…",()=>{
                     var row=RibbonPanel.Selection.SingleOrDefault();if(row is not null)ShowShareLink(RibbonPanel,row.Item);
                 },()=>RibbonPanel.Selection.Count==1 && !RibbonPanel.Selection[0].IsDirectory &&

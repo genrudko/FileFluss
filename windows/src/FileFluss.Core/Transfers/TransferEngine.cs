@@ -289,6 +289,13 @@ public static class TransferEngine
                 targetName = clash.Name;
             }
 
+            if (options is not null && choice == ConflictChoice.Replace && clash is not null &&
+                (clash.IsSymlink || !clash.IsModifiable || clash.IsDirectory != item.IsDirectory))
+            {
+                progress.RecordFailure(item.Name,L("Conflicting file and folder types."));
+                continue;
+            }
+
             takenNames.Add(targetName);
             plannedNames.Add(targetName);
             var plan = new ItemPlan(item, targetName, choice == ConflictChoice.Replace && clash is not null, clash);
@@ -938,7 +945,7 @@ public static class TransferEngine
     /// </summary>
     private static bool UsesServerSide(TransferRequest request, ItemPlan plan)
     {
-        if (request.Options is { } options&&(options.Filter.IsActive||options.VerifyIntegrity||options.BytesPerSecond>0)||!ReferenceEquals(request.Source, request.Destination) || NeedsMerge(plan))
+        if (request.Options is { } options&&(options.Filter.IsActive||options.VerifyIntegrity||options.BytesPerSecond>0||plan.Replace)||!ReferenceEquals(request.Source, request.Destination) || NeedsMerge(plan))
         {
             return false;
         }
@@ -1103,6 +1110,110 @@ public static class TransferEngine
         }
 
         return provider.CombinePath(parent, name);
+    }
+
+    /// <summary>
+    /// Prepared jobs retain the previous version until the staged file has been checked and
+    /// published. A failed/uncertain rename never authorizes deleting either recovery copy.
+    /// This is a recovery protocol, not a distributed atomic compare-and-swap.
+    /// </summary>
+    private static async Task<string> PreparedReplaceAsync(FileProvider provider, CloudFileItem existing,
+        string finalName, Func<string, Task<string>> write, TransferProgress progress, CancellationToken ct)
+    {
+        if (!provider.CanVerifyArrivals || existing.IsDirectory || existing.IsSymlink ||
+            !existing.IsModifiable || existing.Size < 0 || !existing.HasKnownModificationDate)
+            throw new IOException(L("Cannot safely replace this item. Choose Keep Both or Skip."));
+
+        var parent = provider.GetParentPath(existing.Path);
+        // Keep the existing spelling (including case/normalization) for a replacement.
+        finalName = existing.Name;
+        var temporaryName = TemporaryReplacementName(finalName);
+        var temporaryPath = provider.CombinePath(parent, temporaryName);
+        var backupName = TemporaryReplacementName(existing.Name).Replace(".filefluss-part-", ".filefluss-backup-", StringComparison.Ordinal);
+        var backup = provider.CombinePath(parent, backupName);
+        var finalPath = existing.Path;
+        string landed = temporaryPath;
+
+        async Task<bool> IsAbsent(string path, CancellationToken token)
+        {
+            try
+            {
+                await provider.GetFileMetadataAsync(path, token).ConfigureAwait(false);
+                return false;
+            }
+            catch (CloudProviderException e) when (e.Kind == CloudErrorKind.NotFound) { return true; }
+        }
+
+        // Do not touch an unrelated file if a generated name happens to collide.
+        if (!await IsAbsent(temporaryPath, ct).ConfigureAwait(false) ||
+            !await IsAbsent(backup, ct).ConfigureAwait(false))
+            throw new IOException(L("Cannot safely replace this item. Choose Keep Both or Skip."));
+
+        CloudFileItem staged;
+        try
+        {
+            landed = await write(temporaryPath).ConfigureAwait(false);
+            if (!provider.NameComparer.Equals(landed, temporaryPath))
+                throw new IOException(L("Cannot safely replace this item. Choose Keep Both or Skip."));
+            staged = await provider.GetFileMetadataAsync(landed, ct).ConfigureAwait(false);
+            var current = await provider.GetFileMetadataAsync(existing.Path, ct).ConfigureAwait(false);
+            if (staged.IsDirectory || staged.IsSymlink || staged.Size < 0 ||
+                !Services.FileInspection.SameFile(existing, current))
+                throw new IOException(L("File changed during inspection."));
+            if (!await IsAbsent(backup, ct).ConfigureAwait(false))
+                throw new IOException(L("Cannot safely replace this item. Choose Keep Both or Skip."));
+            ct.ThrowIfCancellationRequested();
+        }
+        catch
+        {
+            // Only our uniquely named staging file, not the existing destination.
+            await TryDeleteQuietlyAsync(provider, temporaryPath).ConfigureAwait(false);
+            throw;
+        }
+
+        // Commit/rollback is deliberately non-cancellable once we move the old name aside.
+        // On a timeout an operation may already have succeeded on the server: preserve data.
+        try
+        {
+            await provider.RenameItemAsync(existing.Path, backupName, CancellationToken.None).ConfigureAwait(false);
+            if (!await IsAbsent(finalPath, CancellationToken.None).ConfigureAwait(false))
+                throw new IOException(L("File changed during inspection."));
+            await provider.RenameItemAsync(landed, finalName, CancellationToken.None).ConfigureAwait(false);
+            var published = await provider.GetFileMetadataAsync(finalPath, CancellationToken.None).ConfigureAwait(false);
+            if (published.IsDirectory || published.IsSymlink || published.Size != staged.Size)
+                throw new IOException(L("File changed during inspection."));
+        }
+        catch (Exception e)
+        {
+            try
+            {
+                if (await IsAbsent(finalPath, CancellationToken.None).ConfigureAwait(false) &&
+                    !await IsAbsent(backup, CancellationToken.None).ConfigureAwait(false))
+                    await provider.RenameItemAsync(backup, existing.Name, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception restore)
+            {
+                SupportLogger.Shared.Log($"Replacement recovery: {restore.Message}", "Transfer", LogLevel.Error);
+            }
+            throw new IOException(L("Replacement could not be completed. Check recovery paths: {0}; {1}.", backup, landed), e);
+        }
+
+        try
+        {
+            var old = await provider.GetFileMetadataAsync(backup, CancellationToken.None).ConfigureAwait(false);
+            // Path-based IDs can change on rename. Do not remove a changed backup.
+            if (!old.IsDirectory && !old.IsSymlink && old.Size == existing.Size &&
+                old.HasKnownModificationDate && old.ModificationDate == existing.ModificationDate &&
+                (existing.Checksum is null || existing.Checksum == old.Checksum))
+                await DeleteExistingAsync(provider, backup, CancellationToken.None).ConfigureAwait(false);
+            else progress.RecordNote(L("Previous version retained at {0}.", backup));
+        }
+        catch (Exception)
+        {
+            progress.RecordNote(L("Previous version retained at {0}.", backup));
+        }
+
+        return finalPath;
     }
 
     private static async Task TryDeleteQuietlyAsync(FileProvider provider, string path)
@@ -1333,7 +1444,7 @@ public static class TransferEngine
 
             try
             {
-                if (plan.Replace && plan.Existing is { } existing && (existing.IsDirectory || !destination.IsLocal || request.Options?.VerifyIntegrity==true))
+                if (plan.Replace && plan.Existing is { } existing && (existing.IsDirectory || !destination.IsLocal || request.Options is not null))
                 {
                     // A local file is overwritten by the staged copy only once that is complete
                     // (the old one survives a failure). Anywhere else the new copy is written
@@ -1342,15 +1453,22 @@ public static class TransferEngine
                     if (destination.CanVerifyArrivals)
                     {
                         Arrival? written = null;
-                        var final = await ReplaceAsync(destination, existing.Path, plan.TargetName, async temporary =>
+                        async Task<string> Write(string temporary)
                         {
-                            written = await CopyFileAsync(request, plan.Item, temporary, staging, progress, ct).ConfigureAwait(false);
+                            written = await CopyFileAsync(request, plan.Item, temporary, staging, progress, ct,
+                                verifyBeforeCommit: request.Options is not null).ConfigureAwait(false);
                             return written.DestinationPath;
-                        }, ct).ConfigureAwait(false);
+                        }
+                        var final = request.Options is not null
+                            ? await PreparedReplaceAsync(destination, existing, plan.TargetName, Write, progress, ct).ConfigureAwait(false)
+                            : await ReplaceAsync(destination, existing.Path, plan.TargetName, Write, ct).ConfigureAwait(false);
                         outcome.Arrivals.Add(written! with { DestinationPath = final });
                         await RestampAfterRenameAsync(request, plan.Item, final, ct).ConfigureAwait(false);
                         return outcome;
                     }
+
+                    if (request.Options is not null)
+                        throw new IOException(L("Cannot safely replace this item. Choose Keep Both or Skip."));
 
                     // An upload that doesn't land where it was sent (WordPress files it under
                     // the month) can't be renamed into place; clear the way as before.
@@ -1634,7 +1752,7 @@ public static class TransferEngine
         var destination = request.Destination;
         try
         {
-            if (clash is { IsDirectory: false } && (!destination.IsLocal||request.Options?.VerifyIntegrity==true))
+            if (clash is { IsDirectory: false } && (!destination.IsLocal||request.Options is not null))
             {
                 // Merging into an existing cloud folder: providers that keep duplicates
                 // would end up with two, so the new copy is written beside the old one
@@ -1642,16 +1760,22 @@ public static class TransferEngine
                 if (destination.CanVerifyArrivals)
                 {
                     Arrival? written = null;
-                    var final = await ReplaceAsync(destination, clash.Path, name, async temporary =>
+                    async Task<string> Write(string temporary)
                     {
-                        written = await CopyFileAsync(request, item, temporary, staging, progress, ct).ConfigureAwait(false);
+                        written = await CopyFileAsync(request, item, temporary, staging, progress, ct,
+                            verifyBeforeCommit: request.Options is not null).ConfigureAwait(false);
                         return written.DestinationPath;
-                    }, ct).ConfigureAwait(false);
+                    }
+                    var final = request.Options is not null
+                        ? await PreparedReplaceAsync(destination, clash, name, Write, progress, ct).ConfigureAwait(false)
+                        : await ReplaceAsync(destination, clash.Path, name, Write, ct).ConfigureAwait(false);
                     outcome.AddArrival(written! with { DestinationPath = final });
                     await RestampAfterRenameAsync(request, item, final, ct).ConfigureAwait(false);
                     return;
                 }
 
+                if (request.Options is not null)
+                    throw new IOException(L("Cannot safely replace this item. Choose Keep Both or Skip."));
                 await DeleteExistingAsync(destination, clash.Path, ct).ConfigureAwait(false);
             }
 
@@ -1686,13 +1810,15 @@ public static class TransferEngine
         string targetPath,
         Staging? staging,
         TransferProgress progress,
-        CancellationToken ct)
+        CancellationToken ct,
+        bool verifyBeforeCommit = false)
     {
         // Other files may be on their way beside this one: it keeps its own byte count, and
         // leaves the list of files in flight however it ends.
         progress.WaitForPermission();
-        var file = progress.StartFile(item.Name, item.Size);
+        var file = progress.StartFile(item.Name, item.Size,item.Path);
         var completed = false;
+        string? failure=null;
         try
         {
             string? beforeHash=null;
@@ -1709,6 +1835,12 @@ public static class TransferEngine
                     progress.SetPhase(TransferPhase.Copying);
                 }
                 var arrival=await CopyFileBytesAsync(request,item,targetPath,staging,progress,file,ct).ConfigureAwait(false);
+                if (verifyBeforeCommit)
+                {
+                    var written = await request.Destination.GetFileMetadataAsync(arrival.DestinationPath, ct).ConfigureAwait(false);
+                    if (arrival.ExpectedSize < 0 || written.IsDirectory || written.IsSymlink || written.Size != arrival.ExpectedSize)
+                        throw new IOException(L("\"{0}\" didn't arrive complete, so the original was kept.", item.Name));
+                }
                 if(beforeHash is not null)
                 {
                     progress.SetPhase(TransferPhase.Verifying);
@@ -1725,9 +1857,14 @@ public static class TransferEngine
             }
             finally{if(verifyFolder is not null)TryDeleteDirectory(verifyFolder);}
         }
+        catch(Exception e)
+        {
+            failure=Describe(e);
+            throw;
+        }
         finally
         {
-            progress.FinishFile(file, completed);
+            progress.FinishFile(file, completed,failure);
         }
     }
 

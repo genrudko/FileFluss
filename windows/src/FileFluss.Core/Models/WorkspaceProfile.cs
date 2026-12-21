@@ -25,6 +25,7 @@ public sealed record WorkspaceProfile
     public bool ShowPreview {get;init;}
     public bool ShowDetails {get;init;}
     public double PreviewWidth {get;init;}=340;
+    public double LeftPaneRatio {get;init;}=.5;
     public WindowPlacement? Placement {get;init;}
 
     private static double Bound(double value,double fallback,double min,double max)
@@ -45,7 +46,7 @@ public sealed record WorkspaceProfile
             Left=Clean(Left,fallback),Right=Clean(Right,fallback),
             ActiveSide=Enum.IsDefined(ActiveSide)?ActiveSide:PanelSide.Left,
             LeftSidebarWidth=Bound(LeftSidebarWidth,220,44,420),RightSidebarWidth=Bound(RightSidebarWidth,220,44,420),
-            PreviewWidth=Bound(PreviewWidth,340,220,800),Placement=placement
+            PreviewWidth=Bound(PreviewWidth,340,220,800),LeftPaneRatio=Bound(LeftPaneRatio,.5,.15,.85),Placement=placement
         };
     }
 

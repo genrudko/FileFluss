@@ -21,8 +21,9 @@ public sealed class AdvancedSearchWindow:Window
 {
     private readonly MainViewModel _main;
     private readonly TextBox _name=new(),_extensions=new(),_min=new(),_max=new(),_propertyText=new(),_tag=new(),_content=new(),_exclude=new();
-    private readonly ComboBox _mode=new(),_type=new(),_property=new(),_saved=new();
-    private readonly DatePicker _after=new(),_before=new();
+    private readonly ComboBox _mode=new(),_type=new(),_property=new(),_saved=new(),_dateField=new();
+    private readonly DatePicker _after=new(){Language=System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag),SelectedDateFormat=DatePickerFormat.Short},
+        _before=new(){Language=System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag),SelectedDateFormat=DatePickerFormat.Short};
     private readonly CheckBox _recursive=new(){Content=L("Include subfolders"),IsChecked=true},
         _live=new(){Content=L("Live traversal of remote sources")},_remoteContent=new(){Content=L("Read small remote text files")};
     private readonly ListBox _sources=new(){SelectionMode=SelectionMode.Multiple,MaxHeight=145};
@@ -39,7 +40,8 @@ public sealed class AdvancedSearchWindow:Window
     private sealed record SourceChoice(AdvancedSearchSource Source,string Caption)
     {public override string ToString()=>Caption;}
     private sealed record Option<T>(string Label,T Value){public override string ToString()=>Label;}
-    private sealed record Hit(SearchResultItem Result,string Source,string Name,string Path,long? Bytes,string Date,string Property,string Tags,string Origin);
+    private sealed record Hit(SearchResultItem Result,string Source,string Name,string Path,long? Bytes,string Date,string Property,string Tags,string Origin,DateTimeOffset? DateValue)
+    {public string SizeText=>Bytes is {} n&&n>=0?ByteFormatter.Format(n):"--";}
 
     public AdvancedSearchWindow(MainViewModel main)
     {
@@ -63,7 +65,10 @@ public sealed class AdvancedSearchWindow:Window
         var sizes=new Grid();sizes.ColumnDefinitions.Add(new ColumnDefinition());sizes.ColumnDefinitions.Add(new ColumnDefinition());
         _min.ToolTip=L("Minimum bytes");_max.ToolTip=L("Maximum bytes");Grid.SetColumn(_max,1);sizes.Children.Add(_min);sizes.Children.Add(_max);
         Field("Size range (bytes)",sizes);
-        Field("Modified after",_after);Field("Modified before",_before);
+        foreach(var field in new[]{FileListColumn.DateModified,FileListColumn.DateCreated,FileListColumn.DateAccessed})
+            _dateField.Items.Add(new Option<FileListColumn>(FileListColumns.Title(field),field));
+        _dateField.SelectedIndex=0;
+        Field("Date field",_dateField);Field("Date from",_after);Field("Date to",_before);
         _property.Items.Add(new Option<FileListColumn?>(L("None"),null));
         foreach(var d in FileListColumns.Catalog)_property.Items.Add(new Option<FileListColumn?>(L(d.TitleKey),d.Id));_property.SelectedIndex=0;
         Field("Property",_property);Field("Property contains",_propertyText);
@@ -87,7 +92,9 @@ public sealed class AdvancedSearchWindow:Window
         top.Children.Add(open);top.Children.Add(copy);DockPanel.SetDock(top,Dock.Top);right.Children.Add(top);
         DockPanel.SetDock(_status,Dock.Bottom);right.Children.Add(_status);
         foreach(var (label,property,width) in new[]{("Name","Name",170),("Source","Source",120),("Full path","Path",230),("Size","Bytes",100),("Date Modified","Date",140),("Property","Property",130),("Tags","Tags",120),("Origin","Origin",110)})
-            _results.Columns.Add(new DataGridTextColumn{Header=L(label),Binding=new Binding(property),Width=width});
+            _results.Columns.Add(new DataGridTextColumn{Header=L(label),
+                Binding=new Binding(property=="Bytes"?"SizeText":property),
+                SortMemberPath=property=="Date"?"DateValue":property,Width=width});
         _results.ItemsSource=_hits;_results.MouseDoubleClick+=async (_,_)=>await OpenAsync();
         var group=new Button{Content=L("Group by"),Margin=new Thickness(4)};top.Children.Add(group);
         group.Click+=(_,_)=>{
@@ -150,6 +157,7 @@ public sealed class AdvancedSearchWindow:Window
         long? Number(TextBox field)=>string.IsNullOrWhiteSpace(field.Text)?null:long.TryParse(field.Text,out long n)?n:throw new ArgumentException(L("Invalid number."));
         return new(){Name=_name.Text,Mode=((Option<SearchNameMode>)_mode.SelectedItem).Value,Type=((Option<SearchItemType>)_type.SelectedItem).Value,
             Extensions=_extensions.Text,MinBytes=Number(_min),MaxBytes=Number(_max),
+            DateField=((Option<FileListColumn>)_dateField.SelectedItem).Value,
             ModifiedAfter=_after.SelectedDate is {} a?new DateTimeOffset(a):null,
             ModifiedBefore=_before.SelectedDate is {} b?new DateTimeOffset(b.AddDays(1).AddTicks(-1)):null,
             Property=((Option<FileListColumn?>)_property.SelectedItem).Value,PropertyText=_propertyText.Text,Tag=_tag.Text,Content=_content.Text,
@@ -174,7 +182,8 @@ public sealed class AdvancedSearchWindow:Window
         try
         {
             var snapshots=sources.Select(source=>(Source:source,Provider:_main.Services.ProviderFor(source.Location),
-                Account:source.Location.AccountId is {} id?_main.Services.Accounts.Find(id):null)).ToList();
+                Account:source.Location.AccountId is {} id?_main.Services.Accounts.Find(id):null,
+                Indexed:source.IndexDriveId is {} indexId&&_main.Services.Search.Drives.Drives.Any(d=>d.Id==indexId&&d.IsIndexed))).ToList();
             await Task.Run(async ()=>{
                 var seen=new HashSet<string>(StringComparer.Ordinal);
                 var batch=new List<Hit>();
@@ -200,6 +209,7 @@ public sealed class AdvancedSearchWindow:Window
                         var scope=TagScope.For(provider);
                         if(scope is null&&account is not null)scope=TagScope.Account(account.Id,account.ProviderType.HasLastingItemIds());
                         var tags=scope is null?FileTags.None:_main.Services.Tags.Tags(scope,item.Path);
+                        if(criteria.Property==FileListColumn.Tags)property=new FilePropertyValue(string.Join(", ",tags.Select(t=>t.Name)));
                         if(!matcher.MatchesExtra(property,tags))return;
                         if(!string.IsNullOrWhiteSpace(criteria.Content)&&!await ContentMatchesAsync(provider,item,criteria,offline,cts.Token))return;
                         if(seen.Count>=HitLimit){limited=true;return;}
@@ -209,7 +219,7 @@ public sealed class AdvancedSearchWindow:Window
                             :offline?SearchResultItem.Offline(item,OfflineSourceKind.Cloud,SearchIndex.SourceIdFor(location.AccountId!.Value),source.Name)
                             :SearchResultItem.Cloud(item,location.AccountId!.Value,source.Name,account?.ProviderType);
                         batch.Add(new(result,source.Name,item.Name,item.Path,item.IsDirectory?null:item.Size,
-                            item.HasKnownModificationDate?item.ModificationDate.ToString("g",Culture):"--",property.Text??"",string.Join(", ",tags.Select(t=>t.Name)),L(cached?"Cached":"Live")));
+                            item.HasKnownModificationDate?item.ModificationDate.ToString("g",Culture):"--",property.Text??"",string.Join(", ",tags.Select(t=>t.Name)),L(cached?"Cached":"Live"),item.HasKnownModificationDate?item.ModificationDate:null));
                         if(batch.Count>=64)await Flush();
                     }
                     async Task Flush()
@@ -245,7 +255,26 @@ public sealed class AdvancedSearchWindow:Window
                             foreach(var entry in cached){examined++;await Visit(entry.ToCloudFileItem(),true);}
                             if(cached.Count>=remaining)limited=true;
                         }
-                        if(provider is not null&&!offline&&(local||criteria.Live||!criteria.Recursive))
+                        bool indexSufficient=local&&snapshot.Indexed&&!criteria.Live&&criteria.Recursive&&
+                            criteria.DateField==FileListColumn.DateModified&&string.IsNullOrWhiteSpace(criteria.Content)&&
+                            (string.IsNullOrWhiteSpace(criteria.PropertyText)||criteria.Property is FileListColumn.Name or FileListColumn.Path or FileListColumn.Size or FileListColumn.Extension or FileListColumn.DateModified or FileListColumn.Tags);
+                        if(indexSufficient&&source.IndexDriveId is {} driveId)
+                        {
+                            var entries=_main.Services.Search.Index.AdvancedDriveEntries(driveId,"/",Math.Max(1,criteria.EntryLimit-(int)examined));
+                            foreach(var entry in entries.Take(Math.Max(0,criteria.EntryLimit-(int)examined)))
+                            {
+                                examined++;
+                                // Reject malformed relative paths rather than letting an index escape its mounted source.
+                                var parts=entry.Path.Split('/',StringSplitOptions.RemoveEmptyEntries);
+                                if(parts.Length==0||parts.Any(part=>part is "." or ".."||part.Contains('\\')||part.Contains(':')))continue;
+                                var path=Path.GetFullPath(Path.Combine(location.Path,Path.Combine(parts)));
+                                var root=Path.GetFullPath(location.Path).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
+                                if(!path.StartsWith(root,StringComparison.OrdinalIgnoreCase))continue;
+                                await Visit(entry.ToCloudFileItem() with{Path=path,Id=path},true);
+                            }
+                            if(entries.Count>=criteria.EntryLimit||examined>=criteria.EntryLimit)limited=true;
+                        }
+                        if(provider is not null&&!offline&&!indexSufficient&&(local||criteria.Live||!criteria.Recursive))
                         {
                             remaining=Math.Max(0,criteria.EntryLimit-(int)examined);
                             if(remaining>0)
@@ -330,6 +359,7 @@ public sealed class AdvancedSearchWindow:Window
         var c=preset.Criteria;
         _name.Text=c.Name;_mode.SelectedIndex=(int)c.Mode;_type.SelectedIndex=(int)c.Type;
         _extensions.Text=c.Extensions;_min.Text=c.MinBytes?.ToString()??"";_max.Text=c.MaxBytes?.ToString()??"";
+        _dateField.SelectedItem=_dateField.Items.OfType<Option<FileListColumn>>().FirstOrDefault(o=>o.Value==c.DateField)??_dateField.Items[0];
         _after.SelectedDate=c.ModifiedAfter?.LocalDateTime;_before.SelectedDate=c.ModifiedBefore?.LocalDateTime;
         _property.SelectedItem=_property.Items.OfType<Option<FileListColumn?>>().FirstOrDefault(o=>o.Value==c.Property);
         _propertyText.Text=c.PropertyText;_tag.Text=c.Tag;_content.Text=c.Content;_exclude.Text=c.Exclusions;

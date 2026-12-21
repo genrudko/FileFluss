@@ -960,3 +960,21 @@
 "Remove the FileFluss command from Explorer?" = "從檔案總管移除 FileFluss 命令？";
 "Explorer command added for the current user." = "已為目前使用者加入檔案總管命令。";
 "Explorer command removed." = "已移除檔案總管命令。";
+"Succeeded" = "已成功";
+"Rename preview limit exceeded." = "重新命名預覽逾時。";
+"No unchanged failed items can be retried." = "沒有可重試的未變更失敗項目。";
+"Retry failed items after checking the sources? Folders will be scanned again; existing destinations require a conflict decision." = "檢查來源後重試失敗項目？將重新掃描資料夾；現有目的地需要處理衝突。";
+
+"Ribbon home" = "首頁";
+
+"Data copied" = "資料已複製";
+"In progress" = "進行中";
+"%@ additional file records omitted" = "省略了 %@ 筆檔案記錄";
+
+"Date field" = "日期欄位";
+"Date from" = "起始日期";
+"Date to" = "截止日期";
+
+"Cannot safely replace this item. Choose Keep Both or Skip." = "無法安全取代此項目。請選擇保留兩者或略過。";
+"Replacement could not be completed. Check recovery paths: %@; %@." = "無法完成取代。請檢查復原路徑：%@；%@。";
+"Previous version retained at %@." = "舊版本保留於 %@。";

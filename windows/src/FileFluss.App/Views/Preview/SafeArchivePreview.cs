@@ -1,4 +1,5 @@
 using System.IO;
+using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 using System.Xml;
@@ -21,6 +22,8 @@ internal static class SafeArchivePreview
         if(ext is not (".zip" or ".epub" or ".odt" or ".ods" or ".odp" or ".docx" or ".xlsx" or ".pptx" or ".fbz"))return null;
         using var file=File.OpenRead(path);
         if(file.Length>256L*1024*1024)return null;
+        if(!BoundedZipDirectory(file))return null;
+        file.Position=0;
         using var zip=new ZipArchive(file,ZipArchiveMode.Read,false);
         var entries=zip.Entries;
         if(ext is ".epub" or ".fbz" or ".odt" or ".ods" or ".odp" or ".docx")
@@ -39,6 +42,29 @@ internal static class SafeArchivePreview
         foreach(var e in entries.Take(500))result.Append(e.FullName.Length>300?e.FullName[..300]+"…":e.FullName).Append("  ·  ").AppendLine(Core.Formatting.ByteFormatter.Format(e.Length));
         if(entries.Count>500)result.AppendLine("…");
         return result.ToString();
+    }
+    // Bound the central directory before ZipArchive materializes its entry collection.
+    internal static bool BoundedZipDirectory(Stream file)
+    {
+        if(!file.CanSeek||file.Length<22)return false;
+        int length=(int)Math.Min(file.Length,65557);
+        var tail=new byte[length];file.Position=file.Length-length;file.ReadExactly(tail);
+        for(int i=length-22;i>=0;i--)
+        {
+            var end=tail.AsSpan(i);
+            if(BinaryPrimitives.ReadUInt32LittleEndian(end)!=0x06054b50)continue;
+            int comment=BinaryPrimitives.ReadUInt16LittleEndian(end[20..]);
+            if(i+22+comment!=length)continue;
+            int disk=BinaryPrimitives.ReadUInt16LittleEndian(end[4..]);
+            int centralDisk=BinaryPrimitives.ReadUInt16LittleEndian(end[6..]);
+            int count=BinaryPrimitives.ReadUInt16LittleEndian(end[10..]);
+            long bytes=BinaryPrimitives.ReadUInt32LittleEndian(end[12..]);
+            long offset=BinaryPrimitives.ReadUInt32LittleEndian(end[16..]);
+            return disk==0&&centralDisk==0&&count<=10000&&
+                BinaryPrimitives.ReadUInt16LittleEndian(end[8..])==count&&bytes<=8*1024*1024&&
+                offset+bytes<=file.Length-length+i;
+        }
+        return false;
     }
     private static string PlainXml(Stream stream,int max)
     {

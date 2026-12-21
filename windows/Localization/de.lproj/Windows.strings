@@ -941,3 +941,21 @@
 "Remove the FileFluss command from Explorer?" = "FileFluss-Befehl aus dem Explorer entfernen?";
 "Explorer command added for the current user." = "Explorer-Befehl für aktuellen Benutzer hinzugefügt.";
 "Explorer command removed." = "Explorer-Befehl entfernt.";
+"Succeeded" = "Erfolgreich";
+"Rename preview limit exceeded." = "Zeitlimit für Umbenennungsvorschau überschritten.";
+"No unchanged failed items can be retried." = "Keine unveränderten fehlgeschlagenen Elemente zum Wiederholen.";
+"Retry failed items after checking the sources? Folders will be scanned again; existing destinations require a conflict decision." = "Fehlgeschlagene Elemente nach Quellenprüfung wiederholen? Ordner werden erneut gescannt; vorhandene Ziele erfordern eine Konfliktentscheidung.";
+
+"Ribbon home" = "Start";
+
+"Data copied" = "Daten kopiert";
+"In progress" = "In Bearbeitung";
+"%@ additional file records omitted" = "%@ weitere Dateieinträge ausgelassen";
+
+"Date field" = "Datumsfeld";
+"Date from" = "Datum ab";
+"Date to" = "Datum bis";
+
+"Cannot safely replace this item. Choose Keep Both or Skip." = "Dieses Element kann nicht sicher ersetzt werden. Wählen Sie Beide behalten oder Überspringen.";
+"Replacement could not be completed. Check recovery paths: %@; %@." = "Ersetzen fehlgeschlagen. Prüfen Sie die Wiederherstellungspfade: %@; %@.";
+"Previous version retained at %@." = "Vorherige Version unter %@ behalten.";

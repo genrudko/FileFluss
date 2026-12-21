@@ -51,11 +51,19 @@ public sealed record TransferItemResult(string Name, TransferItemStatus Status, 
 /// (a transfer between a cloud and this PC moves a few files together); each keeps its own
 /// count, so the bar of the file shown never fills with another file's bytes.
 /// </summary>
-public sealed class TransferFile(string name, long size)
+public enum FileTransferState { Active, Copied, Failed, Cancelled }
+public sealed record FileTransferDetail(long Id,string Name,string SourcePath,long Size,long Bytes,FileTransferState State,string? Error);
+public sealed record FileTransferBatch(IReadOnlyList<FileTransferDetail> Active,IReadOnlyList<FileTransferDetail> Finished,int Retained,int Omitted);
+
+public sealed class TransferFile(string name, long size,long id=0,string? sourcePath=null)
 {
     private long _bytes;
 
     public string Name { get; } = name;
+    public long Id {get;}=id;
+    public string SourcePath {get;}=sourcePath??name;
+    internal FileTransferDetail Snapshot(FileTransferState state,string? error=null)
+        =>new(Id,Name,SourcePath,Size,Bytes,state,error);
 
     public long Size { get; } = size;
 
@@ -158,6 +166,20 @@ public sealed class TransferProgress : INotifyPropertyChanged
     // The file the details show, and the files started with StartFile that haven't finished.
     private TransferFile? _currentFile;
     private readonly List<TransferFile> _filesInFlight = [];
+    private readonly List<FileTransferDetail> _fileHistory=[];
+    private long _fileSerial;
+    private int _fileHistoryOmitted;
+    public const int FileHistoryLimit=100000;
+    // Incremental reads keep UI refresh proportional to changes, not folder size.
+    public FileTransferBatch FileDetails(int offset=0)
+    {
+        lock(_gate)
+        {
+            offset=Math.Clamp(offset,0,_fileHistory.Count);
+            return new(_filesInFlight.Select(f=>f.Snapshot(FileTransferState.Active)).ToList(),
+                _fileHistory.GetRange(offset,_fileHistory.Count-offset),_fileHistory.Count,_fileHistoryOmitted);
+        }
+    }
 
     public TransferProgress(TransferOperation operation, int totalItems, PanelSide panel)
     {
@@ -273,9 +295,9 @@ public sealed class TransferProgress : INotifyPropertyChanged
     /// started one still running is. Its bytes go through the overloads that name it, and
     /// <see cref="FinishFile"/> must follow, however the file ends.
     /// </summary>
-    public TransferFile StartFile(string name, long size)
+    public TransferFile StartFile(string name, long size,string? sourcePath=null)
     {
-        var file = new TransferFile(name, size);
+        var file = new TransferFile(name, size,Interlocked.Increment(ref _fileSerial),sourcePath);
         lock (_gate)
         {
             _filesInFlight.Add(file);
@@ -286,11 +308,14 @@ public sealed class TransferProgress : INotifyPropertyChanged
     }
 
     /// <summary>Ends a file begun with <see cref="StartFile"/>; it counts as done only when <paramref name="completed"/>.</summary>
-    public void FinishFile(TransferFile file, bool completed)
+    public void FinishFile(TransferFile file, bool completed,string? error=null)
     {
         lock (_gate)
         {
-            _filesInFlight.Remove(file);
+            if(!_filesInFlight.Remove(file))return;
+            if(_fileHistory.Count<FileHistoryLimit)
+                _fileHistory.Add(file.Snapshot(completed?FileTransferState.Copied:IsCancelled?FileTransferState.Cancelled:FileTransferState.Failed,error));
+            else _fileHistoryOmitted++;
             if (completed)
             {
                 CompletedFiles++;

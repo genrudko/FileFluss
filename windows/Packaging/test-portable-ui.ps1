@@ -455,6 +455,9 @@ try {
     Write-Host 'PASS: both tab groups restored after restart, including history and gallery.'
     # A separate launch verifies the new ribbon without weakening the legacy regression.
     Set-Content -Path (Join-Path $fixture 'ff-modern-file.txt') -Value 'ff-modern-preview-sentinel'
+    $large=Join-Path $fixture 'ff-modern-speed.bin'
+    $stream=[IO.File]::Open($large,[IO.FileMode]::CreateNew)
+    try { $stream.SetLength(8MB) } finally { $stream.Dispose() }
     $modernDestination=Join-Path $data 'modern-transfer-destination'
     New-Item -ItemType Directory -Force $modernDestination | Out-Null
     Set-ItemProperty -Path $themeKey -Name AppsUseLightTheme -Value 1
@@ -561,6 +564,8 @@ try {
     Save-Window $search 'advanced-search-ru.png'
     Close-ModernDialog $search
     Invoke-Modern $main 'RibbonTabHome'
+    if ((Find-Id $main 'RibbonTabHome').Current.Name -ne 'Главная') {throw 'Ribbon Home translation is incorrect.'}
+    Save-Window $main 'ribbon-home-ru.png'
     # Test the non-destructive rename preview, then cancel. Swap/rollback are covered by engine tests.
     $row=Find-Named (Find-Id $left 'NavigationFileList') 'ff-modern-file.txt'
     $row.SetFocus()
@@ -588,6 +593,30 @@ try {
     $details=[System.Windows.Automation.AutomationElement]::FromHandle($detailsHwnd)
     Save-Window $details 'transfer-details-ru.png'
     Close-ModernDialog $details
+    Wait-Row $left 'ff-modern-speed.bin'
+    $row=Find-Named (Find-Id $left 'NavigationFileList') 'ff-modern-speed.bin'
+    $row.SetFocus()
+    $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Invoke-Modern $main 'RibbonCopyToOtherPanel'
+    $prepare=Open-ModernDialog 'Копирование или перемещение' 'TransferDestinationPath'
+    Set-ModernText $prepare 'TransferDestinationPath' $modernDestination
+    Set-ModernText $prepare 'TransferRateLimit' '1024'
+    Invoke-Modern $prepare 'TransferStart'
+    $details=Open-ModernDialog 'Сведения о передаче' 'TransferMeasuredSpeed'
+    Wait-Until {
+        $speed=Find-Id $details 'TransferMeasuredSpeed'
+        $speed -and $speed.Current.Name -notin @('','—','--')
+    } 'No measured transfer rate appeared.' 20
+    Start-Sleep -Milliseconds 700
+    Save-Window $details 'transfer-live-ru.png'
+    $arrivedLarge=Join-Path $modernDestination 'ff-modern-speed.bin'
+    Wait-Until {
+        (Test-Path $arrivedLarge) -and (Get-Item $arrivedLarge).Length -eq 8MB -and
+        (Find-Id $details 'TransferMeasuredPercent').Current.Name -match '100'
+    } 'Rate-limited transfer did not complete.' 45
+    if ((Get-FileHash $arrivedLarge).Hash -ne (Get-FileHash $large).Hash) {throw 'Rate-limited copy hash mismatch.'}
+    Close-ModernDialog $details
+    Write-Host 'PASS: real rate-limited 8 MiB transfer, live measured speed and verified arrival.'
     Write-Host 'PASS: embedded preview, folder tree, advanced search, rename preview and verified prepared copy.'
     (Find-Id $main 'RibbonCompact').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Wait-Until { $null -eq (Find-Id $main 'RibbonTabView') } 'Compact mode did not hide ribbon.'
@@ -596,9 +625,36 @@ try {
     $persisted=Get-Content -Raw (Join-Path $data 'settings.json') | ConvertFrom-Json
     if ($persisted.UseRibbon -ne $false) {throw 'Compact-mode setting was not persisted.'}
     Write-Host 'PASS: actual ribbon, collapse/expand, column chooser and persisted compact switch.'
+    # Reopen the same portable in the dark theme and verify the actual command surface.
+    Set-ItemProperty -Path $themeKey -Name AppsUseLightTheme -Value 0
+    $persisted.UseRibbon=$true
+    $persisted.RibbonCollapsed=$false
+    $persisted | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $data 'settings.json')
+    $process=Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
+    $main=$null
+    Wait-Until {
+        $process.Refresh()
+        if ($process.HasExited) { throw "Dark ribbon app exited: $($process.ExitCode)" }
+        if ($process.MainWindowHandle -ne 0) {
+            $script:darkMain=[System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+            return $null -ne (Find-Id $script:darkMain 'RibbonTabView')
+        }
+        return $false
+    } 'Dark ribbon controls not found.' 40
+    $main=$script:darkMain
+    $mainHwnd=[IntPtr]$main.Current.NativeWindowHandle
+    [void][SmokeWindow]::ShowWindow($mainHwnd,3)
+    [void][SmokeWindow]::SetForegroundWindow($mainHwnd)
+    Save-Window $main 'ribbon-home-dark-ru.png'
+    Invoke-Modern $main 'RibbonTabView'
+    Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'Dark View commands missing.'
+    Save-Window $main 'ribbon-view-dark-ru.png'
+    if (-not [SmokeWindow]::PostMessage($mainHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero) -or
+        -not $process.WaitForExit(30000) -or $process.ExitCode -ne 0) {throw 'Dark ribbon app did not exit cleanly.'}
+    Write-Host 'PASS: new ribbon renders in both Windows color themes.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;darkRibbon=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }

@@ -270,8 +270,13 @@ public sealed class MemoryCloudProvider : CloudProvider
         return Task.CompletedTask;
     }
 
+    public Func<string, string, bool>? RejectRename { get; set; }
     public override Task RenameItemAsync(string path, string newName, CancellationToken cancellationToken = default)
-        => MoveTree(path, CloudPath.Combine(CloudPath.Parent(path), newName), copy: false);
+    {
+        if (RejectRename?.Invoke(path, newName) == true)
+            throw CloudProviderException.ServerError(500);
+        return MoveTree(path, CloudPath.Combine(CloudPath.Parent(path), newName), copy: false);
+    }
 
     public override Task MoveItemAsync(string path, string newPath, CancellationToken cancellationToken = default)
     {
