@@ -220,6 +220,20 @@ public sealed partial class PanelViewModel
         await ApplyTabAsync(state, defer: state.Location.IsCloud);
     }
 
+    public async Task RestoreWorkspaceTabsAsync(NavigationTabLayout layout)
+    {
+        var normalized=layout.Normalize(FreshState(HomeLocation),CanRestoreLocation);
+        var state=normalized.Tabs[normalized.ActiveIndex];
+        int revision=_navigationRevision;
+        if(state.Location.IsLocal && state.Location.Path.Length>0 && !await Task.Run(()=>Directory.Exists(state.Location.Path)))
+        {state=FreshState(HomeLocation);normalized.Tabs[normalized.ActiveIndex]=state;}
+        if(revision!=_navigationRevision)return;
+        Tabs.Clear();
+        foreach(var item in normalized.Tabs)Tabs.Add(MakeTab(item));
+        SetActiveTab(Tabs[normalized.ActiveIndex]);
+        await ApplyTabAsync(state);
+    }
+
     public async Task ResumeStartupTabAsync()
     {
         if (!_deferredStartupTab) return;

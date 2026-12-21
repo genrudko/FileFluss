@@ -33,7 +33,7 @@ public static class ContextMenus
         {
             if (panel.CanCreateFolders)
             {
-                items.Add(Item(L("New Folder"), Glyphs.NewFolder, Shortcut(KeyboardCommand.NewFolder), () => _ = main.NewFolderAsync(panel)));
+                items.Add(ShellMenus.New(main,panel));
             }
 
             if (!panel.IsReadOnly && !(panel.IsLocal && panel.CurrentPath.Length == 0))
@@ -150,6 +150,8 @@ public static class ContextMenus
 
         items.Add(new Separator());
 
+        if(modifiable && panel.Provider?.CanRenameWithoutOverwrite==true)
+            items.Add(Item(L("Batch rename"),null,null,()=>new BatchRenameWindow(main,panel).ShowDialog()));
         if (single is not null && modifiable)
         {
             items.Add(Item(L("Rename"), Glyphs.Rename, Shortcut(KeyboardCommand.Rename), view.BeginRename));
@@ -181,11 +183,15 @@ public static class ContextMenus
             items.AddRange(ShareItems(main, panel, view, cloud, single.Item));
         }
 
+        if(WindowsShare.CanShare(panel))items.Add(ShellMenus.Share(main,panel));
+        if(panel.IsLocal)items.Add(Item(L("Windows commands"),null,null,()=>ShellMenus.ShowNative(main,panel)));
         items.Add(new Separator());
         items.Add(Item(L("Copy Path"), Glyphs.Link, Shortcut(KeyboardCommand.CopyPath), () => main.CopyPaths(panel)));
         if (single is not null)
         {
             items.Add(Item(L("Properties"), Glyphs.Info, Shortcut(KeyboardCommand.GetInfo), () => main.Shell.ShowProperties(panel, single.Item)));
+            if(panel.IsLocal)
+                items.Add(Item(L("Windows properties"),null,null,()=>ShellFileOperations.ShowProperties(single.Path,new System.Windows.Interop.WindowInteropHelper(main.Shell.Window).Handle)));
         }
 
         if (modifiable)
@@ -239,7 +245,7 @@ public static class ContextMenus
         var menu = new MenuItem { Header = L("Tags"), Icon = new TextBlock { Text = Glyphs.Tag, FontFamily = new FontFamily(Glyphs.FontFamily), FontSize = 14 } };
         var rows = selection.ToList();
         var tagSets = rows.Select(r => r.Tags).ToList();
-        var standard = FileTags.Standard;
+        var standard = FileTags.Standard.Concat(main.Services.Settings.CustomTags).ToList();
         var index = 0;
         foreach (var row in TagMenuModel.Rows(standard, tagSets))
         {

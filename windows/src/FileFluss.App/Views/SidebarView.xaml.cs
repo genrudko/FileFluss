@@ -71,6 +71,7 @@ public partial class SidebarView : UserControl
         Main = main;
         main.Transfers.All.CollectionChanged += (_, _) => UpdateInfoSections();
         main.Services.SettingsStore.Changed += (_, _) => UpdateInfoSections();
+        InitializeFolderTree();
         UpdateInfoSections();
     }
 

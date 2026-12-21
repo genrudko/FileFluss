@@ -682,6 +682,29 @@ public sealed class SearchIndex : IDisposable
         });
     }
 
+    public IReadOnlyList<IndexedCloudFile> AdvancedCloudEntries(Guid accountId,string under,int limit)
+        => Read<IReadOnlyList<IndexedCloudFile>>([],connection=>{
+            using var command=Command(connection,null,$"""
+                SELECT cf.account_id, cf.path, cf.name, cf.is_directory, cf.size, cf.modification_date, cf.checksum, cf.last_indexed
+                FROM cloud_files cf WHERE cf.account_id=$account{UnderFilter(null,"cf",under)}
+                LIMIT $limit
+                """);
+            command.Parameters.AddWithValue("$account",SourceIdFor(accountId));
+            UnderFilter(command,"cf",under);command.Parameters.AddWithValue("$limit",Math.Clamp(limit,1,100000));
+            return ReadCloudHits(command);
+        });
+    public IReadOnlyList<IndexedFile> AdvancedDriveEntries(string sourceId,string under,int limit)
+        => Read<IReadOnlyList<IndexedFile>>([],connection=>{
+            using var command=Command(connection,null,$"""
+                SELECT i.path,i.parent_path,i.name,i.is_directory,i.size,i.modification_date,i.source_id
+                FROM indexed_files i WHERE i.source_id=$source{UnderFilter(null,"i",under)}
+                LIMIT $limit
+                """);
+            command.Parameters.AddWithValue("$source",sourceId);
+            UnderFilter(command,"i",under);command.Parameters.AddWithValue("$limit",Math.Clamp(limit,1,100000));
+            return ReadIndexedFiles(command,null,6);
+        });
+
     private static List<IndexedCloudFile> ReadCloudHits(SqliteCommand command)
     {
         var results = new List<IndexedCloudFile>();

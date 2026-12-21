@@ -43,6 +43,9 @@ public static class TransfersPopup
         body.Children.Add(new ScrollViewer { Content = list, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         body.Children.Add(empty);
         body.Children.Add(clear);
+        var center=new Button{Content=L("Transfer center"),Margin=new Thickness(0,6,0,0)};
+        center.Click+=(_,_)=>TransferCenterWindow.Show(owner,transfers);
+        body.Children.Add(center);
 
         var card = new Border
         {

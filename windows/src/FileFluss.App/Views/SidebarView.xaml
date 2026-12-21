@@ -243,6 +243,12 @@
                     <ListBox x:Name="VaultsList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Vaults}" Tag="vaults" AutomationProperties.Name="{u:Loc Vaults}" />
                 </StackPanel>
 
+                <StackPanel x:Name="FolderTreeSection" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource SectionHeader}" Text="{u:Loc 'Folder tree'}" />
+                    <TreeView x:Name="FolderTree" AutomationProperties.AutomationId="SidebarFolderTree" MaxHeight="460"
+                              BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                </StackPanel>
+
                 <!-- Transfers -->
                 <StackPanel x:Name="TransfersSection" Visibility="Collapsed">
                     <TextBlock Style="{StaticResource SectionHeader}" Text="{u:Loc Transfers}" />

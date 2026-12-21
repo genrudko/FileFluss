@@ -313,7 +313,7 @@ public sealed partial class MainViewModel : Observable
         => !CloudFileExport.IsHandingOver &&
            (!SinglePaneMode || command is not (KeyboardCommand.OpenInOtherPanel or KeyboardCommand.SwapPanels or
             KeyboardCommand.TargetToSource or KeyboardCommand.CompareFolders or KeyboardCommand.SyncPanels or
-            KeyboardCommand.CopyToOtherPanel or KeyboardCommand.MoveToOtherPanel or KeyboardCommand.ToggleActivePanel));
+            KeyboardCommand.ToggleActivePanel));
 
     /// <summary>Whether a menu shows the command enabled — the macOS menus' <c>.disabled(…)</c> conditions.</summary>
     public bool IsCommandEnabled(KeyboardCommand command)
@@ -1065,11 +1065,6 @@ public sealed partial class MainViewModel : Observable
     /// <summary>F5 / F6.</summary>
     public async Task TransferSelectionToOtherPanelAsync(bool isMove)
     {
-        if (SinglePaneMode)
-        {
-            return;
-        }
-
         var source = ActivePanel;
         var items = source.SelectedItems;
         if (items.Count == 0)
@@ -1077,14 +1072,17 @@ public sealed partial class MainViewModel : Observable
             return;
         }
 
-        await TransferAsync(source.Provider, items, OtherPanel.Location, isMove, OtherPanel.Side);
+        if(source.Provider is not {} provider)return;
+        var window=new FileFluss.App.Views.TransferPreparationWindow(this,provider,items,SinglePaneMode?source.Location:OtherPanel.Location,isMove);
+        if(window.ShowDialog()!=true||window.Result is not {} prepared)return;
+        await TransferAsync(provider,items,prepared.Destination,prepared.IsMove,SinglePaneMode?source.Side:OtherPanel.Side,prepared.Options,prepared.PreserveDates,true);
     }
 
     /// <summary>
     /// Copies or moves into a destination folder — every entry point (F5/F6, paste, drops onto
     /// rows, breadcrumbs, the sidebar) ends here. Shows progress in <paramref name="panel"/>'s sidebar.
     /// </summary>
-    public async Task TransferAsync(FileProvider? source, IReadOnlyList<CloudFileItem> items, PanelLocation destination, bool isMove, PanelSide panel)
+    public async Task TransferAsync(FileProvider? source, IReadOnlyList<CloudFileItem> items, PanelLocation destination, bool isMove, PanelSide panel,TransferOptions? options=null,bool preserveDates=true,bool showDetails=false)
     {
         if (source is null || items.Count == 0)
         {
@@ -1117,7 +1115,7 @@ public sealed partial class MainViewModel : Observable
             return;
         }
 
-        if (_services.Settings.CheckSpaceBeforeTransfer && !await SpaceCheckPassesAsync(source, items, target, destination, isMove))
+        if (options?.Filter.IsActive!=true && _services.Settings.CheckSpaceBeforeTransfer && !await SpaceCheckPassesAsync(source, items, target, destination, isMove))
         {
             return;
         }
@@ -1127,6 +1125,8 @@ public sealed partial class MainViewModel : Observable
             // One question at a time across every running transfer, in the order asked; a
             // cancelled transfer's question is withdrawn or closed (macOS 1.6 ConflictPrompter).
             ResolveConflict = Conflicts.AskAsync,
+            Options=options,
+            PreserveModificationDates=preserveDates,
         };
         if (source is Core.Archives.ArchiveProvider archive)
         {
@@ -1134,7 +1134,7 @@ public sealed partial class MainViewModel : Observable
             return;
         }
 
-        _services.Transfers.Start(request, panel, _ => RefreshAfterTransfer(source, destination));
+        StartTransferWithJournal(request,panel,destination,showDetails);
     }
 
     private ConflictPrompter? _conflicts;
@@ -1658,6 +1658,7 @@ public sealed partial class MainViewModel : Observable
         try
         {
             await provider.RenameItemAsync(row.Path, newName);
+            await RecordBatchRenameAsync(provider,location,[new Core.Services.RenameProposal(row.Item,newName)]);
             if (scope is { } tagScope)
             {
                 // The item's tags, and those of everything inside it, keep up with its name.

@@ -32,9 +32,16 @@ public readonly record struct GalleryTileMetrics(double ImageSize, double TileWi
 /// cells stretched to share the leftover space so the rows end flush. Pure arithmetic, so the
 /// virtualizing panel that uses it stays thin and this stays testable off Windows.
 /// </summary>
+public sealed record GalleryGroup(string Label,int Count);
+public readonly record struct GallerySection(string Label,int First,int Count,double HeaderTop,double ItemsTop,double Bottom);
 public readonly record struct GalleryLayout
 {
-    public GalleryLayout(double viewportWidth, double tileWidth, double tileHeight, int count)
+    private readonly GallerySection[]? _sections;
+    private readonly double _groupedHeight;
+    public const double HeaderHeight=30;
+    public IReadOnlyList<GallerySection> Sections=>_sections??[];
+
+    public GalleryLayout(double viewportWidth, double tileWidth, double tileHeight, int count,IReadOnlyList<GalleryGroup>? groups=null)
     {
         TileWidth = Math.Max(1, tileWidth);
         TileHeight = Math.Max(1, tileHeight);
@@ -43,6 +50,19 @@ public readonly record struct GalleryLayout
         Columns = Math.Max(1, (int)Math.Floor(width / TileWidth));
         CellWidth = Math.Max(TileWidth, width / Columns);
         Rows = (Count + Columns - 1) / Columns;
+        _sections=null;_groupedHeight=0;
+        if(groups is {Count:>0}&&groups.All(g=>g.Count>0)&&groups.Sum(g=>(long)g.Count)==Count)
+        {
+            _sections=new GallerySection[groups.Count];int first=0,rows=0;double y=0;
+            for(int i=0;i<groups.Count;i++)
+            {
+                var g=groups[i];int groupRows=(g.Count+Columns-1)/Columns;
+                double bottom=y+HeaderHeight+groupRows*TileHeight;
+                _sections[i]=new(g.Label,first,g.Count,y,y+HeaderHeight,bottom);
+                y=bottom;first+=g.Count;rows+=groupRows;
+            }
+            Rows=rows;_groupedHeight=y;
+        }
     }
 
     public double TileWidth { get; }
@@ -58,13 +78,23 @@ public readonly record struct GalleryLayout
     /// <summary>A tile's cell: at least the tile's width, more when the row has room to spare.</summary>
     public double CellWidth { get; }
 
-    public double ExtentHeight => Rows * TileHeight;
+    public double ExtentHeight => _sections is null?Rows*TileHeight:_groupedHeight;
 
     public double ExtentWidth => Columns * CellWidth;
 
     /// <summary>The top-left corner of the item's cell.</summary>
     public (double X, double Y) PositionOf(int index)
     {
+        if(_sections is not null&&index>=0&&index<Count)
+        {
+            int lo=0,hi=_sections.Length-1;
+            while(lo<=hi)
+            {
+                int mid=(lo+hi)/2;var g=_sections[mid];
+                if(index<g.First)hi=mid-1;else if(index>=g.First+g.Count)lo=mid+1;
+                else {int local=index-g.First;return ((local%Columns)*CellWidth,g.ItemsTop+(local/Columns)*TileHeight);}
+            }
+        }
         var row = index / Columns;
         var column = index % Columns;
         return (column * CellWidth, row * TileHeight);
@@ -82,6 +112,15 @@ public readonly record struct GalleryLayout
             return (0, -1);
         }
 
+        if(_sections is not null)
+        {
+            double lower=Math.Max(0,offset-extraRows*TileHeight),upper=offset+viewportHeight+extraRows*TileHeight;
+            int lo=0,hi=Count;
+            while(lo<hi){int m=(lo+hi)/2;if(PositionOf(m).Y+TileHeight<=lower)lo=m+1;else hi=m;}
+            int first=lo;hi=Count;
+            while(lo<hi){int m=(lo+hi)/2;if(PositionOf(m).Y<upper)lo=m+1;else hi=m;}
+            return (first,lo-1);
+        }
         var top = Math.Max(0, offset);
         var bottom = top + Math.Max(0, viewportHeight);
         var firstRow = Math.Max(0, (int)Math.Floor(top / TileHeight) - extraRows);
@@ -111,7 +150,7 @@ public readonly record struct GalleryLayout
             return 0;
         }
 
-        var top = (Math.Clamp(index, 0, Count - 1) / Columns) * TileHeight;
+        var top=PositionOf(Math.Clamp(index,0,Count-1)).Y;
         var bottom = top + TileHeight;
         var target = offset;
         if (top < offset)

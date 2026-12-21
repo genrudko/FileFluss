@@ -27,6 +27,8 @@ public enum TransferPhase
     Downloading,
     Uploading,
     Copying,
+    Queued,
+    Verifying,
 }
 
 public enum TransferItemStatus
@@ -93,6 +95,65 @@ public sealed class TransferProgress : INotifyPropertyChanged
     private readonly CancellationTokenSource _cancellation = new();
     private long _downloadBytes;
     private long _uploadBytes;
+    private long _reportedBytes;
+    private readonly ManualResetEventSlim _pauseGate=new(true);
+    private readonly Lock _rateGate=new();
+    private double _rateDeadline;
+    private long _rateLimit;
+    private readonly Queue<(DateTimeOffset Time,double BytesPerSecond)> _speedHistory=new();
+    private DateTimeOffset _lastGraphSample;
+    private readonly List<TransferArrival> _arrivals=[];
+    private DateTimeOffset? _runningSince;
+    public string SourceDescription {get;set;}="";
+    public string DestinationDescription {get;set;}="";
+    public bool CanPause {get;internal set;}
+    public bool IsPaused=>!_pauseGate.IsSet&&!IsComplete;
+    public bool IsQueued=>Phase==TransferPhase.Queued&&!IsComplete;
+    public long ReportedBytes=>Interlocked.Read(ref _reportedBytes);
+    public long RateLimit=>Interlocked.Read(ref _rateLimit);
+    public Func<Task>? RetryFailed {get;set;}
+    public IReadOnlyList<TransferArrival> Arrivals{get{lock(_gate)return [.._arrivals];}}
+    public IReadOnlyList<(DateTimeOffset Time,double BytesPerSecond)> SpeedHistory{get{lock(_gate)return [.._speedHistory];}}
+    public void AddArrival(TransferArrival arrival){lock(_gate)_arrivals.Add(arrival);}
+    public void ConfigureControls(long bytesPerSecond){CanPause=true;SetRateLimit(bytesPerSecond);}
+    public void SetRateLimit(long bytesPerSecond)
+    {
+        lock(_rateGate){Interlocked.Exchange(ref _rateLimit,Math.Max(0,bytesPerSecond));_rateDeadline=0;}
+    }
+    public void Queue(){Phase=TransferPhase.Queued;}
+    public void StartQueued(){_runningSince=DateTimeOffset.Now;Phase=TransferPhase.Preparing;}
+    public void Pause()
+    {
+        if(!CanPause||IsComplete||IsCancelled||IsQueued)return;
+        _pauseGate.Reset();Notify();
+    }
+    public void Resume(){_pauseGate.Set();Notify();}
+    public void WaitForPermission(){_pauseGate.Wait(CancellationToken);CancellationToken.ThrowIfCancellationRequested();}
+    private void ReportMeasured(long delta)
+    {
+        if(delta<=0)return;
+        Interlocked.Add(ref _reportedBytes,delta);
+        if(!CanPause)return;
+        WaitForPermission();
+        double wait;
+        lock(_rateGate)
+        {
+            var limit=RateLimit;
+            if(limit<=0)return;
+            var now=(double)System.Diagnostics.Stopwatch.GetTimestamp()/System.Diagnostics.Stopwatch.Frequency;
+            _rateDeadline=Math.Max(_rateDeadline,now)+delta/(double)limit;
+            wait=_rateDeadline-now;
+        }
+        // Byte callbacks run on provider workers. Cancellation is observed during a pause
+        // or rate wait. Rates apply to reported stream bytes, not server-side operations.
+        while(wait>0)
+        {
+            var seconds=Math.Min(wait,0.25);
+            if(CancellationToken.WaitHandle.WaitOne(TimeSpan.FromSeconds(seconds)))CancellationToken.ThrowIfCancellationRequested();
+            WaitForPermission();wait-=seconds;
+            if(RateLimit==0)break;
+        }
+    }
 
     // The file the details show, and the files started with StartFile that haven't finished.
     private TransferFile? _currentFile;
@@ -250,6 +311,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
             return;
         }
 
+        ReportMeasured(delta);
         Interlocked.Add(ref _downloadBytes, delta);
         Volatile.Read(ref _currentFile)?.Add(delta);
     }
@@ -261,6 +323,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
             return;
         }
 
+        ReportMeasured(delta);
         Interlocked.Add(ref _downloadBytes, delta);
         file.Add(delta);
     }
@@ -274,10 +337,8 @@ public sealed class TransferProgress : INotifyPropertyChanged
     /// <summary>Bytes that count for the transfer as a whole and for no file's own bar.</summary>
     internal void AddTransferBytes(bool upload, long delta)
     {
-        if (delta <= 0)
-        {
-            return;
-        }
+        if(delta<=0)return;
+        ReportMeasured(delta);
 
         if (upload)
         {
@@ -296,6 +357,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
             return;
         }
 
+        ReportMeasured(delta);
         Interlocked.Add(ref _uploadBytes, delta);
         Volatile.Read(ref _currentFile)?.Add(delta);
     }
@@ -307,6 +369,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
             return;
         }
 
+        ReportMeasured(delta);
         Interlocked.Add(ref _uploadBytes, delta);
         file.Add(delta);
     }
@@ -385,7 +448,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
     {
         lock (_gate)
         {
-            _notes.Add(note);
+            if(!_notes.Contains(note)&&_notes.Count<200)_notes.Add(note);
         }
 
         Notify();
@@ -413,7 +476,9 @@ public sealed class TransferProgress : INotifyPropertyChanged
         IsCancelled = true;
         LiveBytesPerSecond = null;
         _cancellation.Cancel();
-        Notify();
+        _pauseGate.Set();
+        if(IsQueued)Complete();
+        else Notify();
     }
 
     public void Complete()
@@ -431,6 +496,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
             LiveBytesPerSecond = null;
         }
 
+        _pauseGate.Set();
         Notify();
         Completed?.Invoke(this, EventArgs.Empty);
     }
@@ -553,7 +619,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
     {
         get
         {
-            if (IsComplete || IsCancelled || LiveBytesPerSecond is not { } speed || speed <= 0 || ExpectedBytes <= 0)
+            if (IsComplete || IsCancelled || IsQueued || IsPaused || LiveBytesPerSecond is not { } speed || speed <= 0 || ExpectedBytes <= 0)
             {
                 return null;
             }
@@ -563,7 +629,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
         }
     }
 
-    public TimeSpan Duration => (EndTime ?? DateTimeOffset.Now) - StartTime;
+    public TimeSpan Duration => (EndTime ?? DateTimeOffset.Now) - (_runningSince??StartTime);
 
     public string? LiveSpeedText => LiveBytesPerSecond is { } speed ? ByteFormatter.FormatSpeed(speed) : null;
 
@@ -595,7 +661,7 @@ public sealed class TransferProgress : INotifyPropertyChanged
         get
         {
             var seconds = Duration.TotalSeconds;
-            return seconds > 0 && MovedBytes > 0 ? ByteFormatter.FormatSpeed(MovedBytes / seconds / (IsCloudToCloud ? 2 : 1)) : "--";
+            return seconds > 0 && ReportedBytes > 0 ? ByteFormatter.FormatSpeed(ReportedBytes / seconds / (IsCloudToCloud ? 2 : 1)) : "--";
         }
     }
 
@@ -670,6 +736,9 @@ public sealed class TransferProgress : INotifyPropertyChanged
                 return L("Cancelling…");
             }
 
+            if(IsQueued)return L("Queued");
+            if(IsPaused)return L("Pause requested");
+            if(Phase==TransferPhase.Verifying)return L("Verifying SHA-256");
             if (Phase == TransferPhase.Preparing)
             {
                 return L("Preparing…");
@@ -761,13 +830,13 @@ public sealed class TransferProgress : INotifyPropertyChanged
         var now = DateTimeOffset.Now;
         lock (_gate)
         {
-            _samples.Enqueue((now, MovedBytes));
+            _samples.Enqueue((now, ReportedBytes));
             while (_samples.Count > 0 && now - _samples.Peek().Time > SpeedWindow)
             {
                 _samples.Dequeue();
             }
 
-            if (IsComplete || IsCancelled || _samples.Count < 2)
+            if (IsComplete || IsCancelled || IsQueued || IsPaused || _samples.Count < 2)
             {
                 LiveBytesPerSecond = null;
             }
@@ -775,8 +844,14 @@ public sealed class TransferProgress : INotifyPropertyChanged
             {
                 var first = _samples.Peek();
                 var seconds = (now - first.Time).TotalSeconds;
-                var moved = MovedBytes - first.Bytes;
+                var moved = ReportedBytes - first.Bytes;
                 LiveBytesPerSecond = seconds >= 0.5 && moved > 0 ? moved / seconds : null;
+            }
+            if(!IsQueued&&now-_lastGraphSample>=TimeSpan.FromMilliseconds(500))
+            {
+                _lastGraphSample=now;
+                if(ReportedBytes>0)_speedHistory.Enqueue((now,LiveBytesPerSecond??0));
+                while(_speedHistory.Count>120)_speedHistory.Dequeue();
             }
         }
 

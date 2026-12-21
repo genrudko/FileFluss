@@ -124,7 +124,9 @@ public partial class MainWindow
         b.Click+=(_,_)=>{
             var source=create();
             var menu=new ContextMenu{PlacementTarget=b,Placement=PlacementMode.Bottom};
-            while(source.Items.Count>0){var item=source.Items[0];source.Items.RemoveAt(0);menu.Items.Add(item);}
+            if(!source.IsEnabled)return;
+            if(title=="New"){menu.Items.Add(source);}
+            else while(source.Items.Count>0){var item=source.Items[0];source.Items.RemoveAt(0);menu.Items.Add(item);}
             b.ContextMenu=menu;menu.IsOpen=true;
         };
         return b;
@@ -210,8 +212,10 @@ public partial class MainWindow
                 Group("Arrange",RibbonMenuButton("Sort By",()=>View(_vm.ActiveSide).CreateSortMenu()),
                     RibbonMenuButton("Group by",()=>View(_vm.ActiveSide).CreateGroupMenu()));
                 Group("Show",C(KeyboardCommand.ToggleHiddenFiles),C(KeyboardCommand.QuickLook),
+                    RibbonButton("Preview pane",TogglePreview),RibbonButton("Details pane",ToggleDetails),
                     RibbonButton("File extensions",()=>settings.HideFileExtensions=!settings.HideFileExtensions));
                 Group("Panels",RibbonButton("Single Pane",()=>_vm.SinglePaneMode=!_vm.SinglePaneMode),
+                    RibbonButton("Folder tree",()=>settings.ShowFolderTree=!settings.ShowFolderTree),RibbonMenuButton("Workspaces",WorkspaceMenu),
                     C(KeyboardCommand.SwapPanels),C(KeyboardCommand.RefreshActive));
                 break;
             case "Network and cloud":
@@ -220,6 +224,7 @@ public partial class MainWindow
                 Group("Navigation",C(KeyboardCommand.IndexCurrentSource),C(KeyboardCommand.RefreshAll));
                 break;
             case "Share":
+                Group("Send",RibbonMenuButton("Share",()=>Views.ShellMenus.Share(_vm,RibbonPanel)),RibbonButton("Windows commands",()=>Views.ShellMenus.ShowNative(_vm,RibbonPanel),()=>RibbonPanel.IsLocal&&RibbonPanel.Selection.Count>0));
                 Group("Share",RibbonButton("Share Link…",()=>{
                     var row=RibbonPanel.Selection.SingleOrDefault();if(row is not null)ShowShareLink(RibbonPanel,row.Item);
                 },()=>RibbonPanel.Selection.Count==1 && !RibbonPanel.Selection[0].IsDirectory &&
@@ -227,10 +232,14 @@ public partial class MainWindow
                     cloud.ShareLinkCapabilities.CanCreate && !RibbonPanel.IsOffline),C(KeyboardCommand.CopyPath));
                 break;
             case "Tools":
+                Group("Transfers",RibbonButton("Transfer center",()=>FileFluss.App.Views.TransferCenterWindow.Show(this,_services.Transfers)));
                 Group("Search",C(KeyboardCommand.OpenSearch),C(KeyboardCommand.QuickFilter),
+                    RibbonButton("Advanced search",()=>new Views.Search.AdvancedSearchWindow(_vm).Show()),
                     RibbonButton("Find Duplicates…",()=>WindowsRegistry.Duplicates?.Invoke(this,_vm),()=>WindowsRegistry.Duplicates is not null));
                 Group("Storage",RibbonButton("Storage Analysis…",()=>ShowStorageAnalysis(RibbonPanel.Location)),C(KeyboardCommand.IndexCurrentSource));
-                Group("Tools",C(KeyboardCommand.OpenInTerminal),C(KeyboardCommand.OpenSettings));
+                Group("Tools",C(KeyboardCommand.OpenInTerminal),C(KeyboardCommand.OpenSettings),RibbonButton("Operation history",ShowOperationHistory));
+                Group("Preferences",RibbonButton("Export preferences",ExportPreferences),RibbonButton("Import preferences",ImportPreferences),
+                    RibbonButton("Explorer integration",SetExplorerIntegration),RibbonButton("Manage custom tags",ManageCustomTags));
                 break;
             case "Context":
                 Group("Properties",C(KeyboardCommand.GetInfo),C(KeyboardCommand.QuickLook),
@@ -242,7 +251,7 @@ public partial class MainWindow
                 Group("Clipboard",C(KeyboardCommand.CopyFiles),C(KeyboardCommand.CutFiles),C(KeyboardCommand.PasteFiles),C(KeyboardCommand.CopyPath));
                 Group("Organize",C(KeyboardCommand.CopyToOtherPanel),C(KeyboardCommand.MoveToOtherPanel),
                     C(KeyboardCommand.Rename),C(KeyboardCommand.DeleteToTrash));
-                Group("New",C(KeyboardCommand.NewFolder),C(KeyboardCommand.NewTab));
+                Group("New",RibbonMenuButton("New",()=>Views.ShellMenus.New(_vm,RibbonPanel)),C(KeyboardCommand.NewTab),RibbonButton("Batch rename",ShowBatchRename,CanBatchRename));
                 Group("Selection",C(KeyboardCommand.SelectAll),C(KeyboardCommand.DeselectAll),C(KeyboardCommand.InvertSelection),C(KeyboardCommand.GetInfo));
                 break;
         }

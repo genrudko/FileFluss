@@ -16,6 +16,15 @@ namespace FileFluss.Core.Providers;
 /// </summary>
 public sealed class LocalFileProvider : FileProvider
 {
+    public override bool CanRenameWithoutOverwrite=>true;
+    public override bool CanRemoveEmptyDirectory=>true;
+    public override Task RemoveEmptyDirectoryAsync(string path,CancellationToken ct=default)=>Task.Run(()=>{
+        ct.ThrowIfCancellationRequested();
+        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("Reparse point.");
+        Directory.Delete(path,false);
+    },ct);
+
+
     public static readonly LocalFileProvider Shared = new();
 
     /// <summary>Copies one file with progress; replaces the destination. Default: a buffered stream copy.</summary>

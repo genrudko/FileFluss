@@ -61,6 +61,7 @@ public partial class PanelView : UserControl
         List.PreviewKeyDown += OnMarkingKeyDown;
         Gallery.PreviewKeyDown += OnMarkingKeyDown;
         InitializeColumns();
+        InitializePathSuggestions();
     }
 
     public MainViewModel Main { get; set; } = null!;
@@ -265,7 +266,7 @@ public partial class PanelView : UserControl
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         // The hidden view's selection changes too when the rows are replaced; it speaks for nothing.
-        if (Vm is { } vm && ReferenceEquals(sender, Shown))
+        if (!_regrouping && Vm is { } vm && ReferenceEquals(sender, Shown))
         {
             vm.Selection = Shown.SelectedItems.Cast<FileRowViewModel>().ToList();
             MarkingSelectionChanged();
@@ -474,7 +475,7 @@ public partial class PanelView : UserControl
         }
 
         var target = Vm?.IsGallery == true && FindChild<VirtualizingTilePanel>(Gallery) is { } tiles
-            ? KeyboardMarking.GridTarget(pressed, index, rows.Count, tiles.GridShape.Columns, tiles.GridShape.Rows)
+            ? tiles.MarkingTarget(pressed,index,rows.Count)
             : KeyboardMarking.ListTarget(pressed, index, rows.Count, ListPage(index));
         if (target is not { } next)
         {
@@ -772,6 +773,7 @@ public partial class PanelView : UserControl
 
     private void EndEditPath()
     {
+        StopPathSuggestions();
         PathEditor.Visibility = Visibility.Collapsed;
         CrumbScroller.Visibility = Visibility.Visible;
     }
@@ -814,6 +816,7 @@ public partial class PanelView : UserControl
         if (!vm.IsLocal && !TypedPath.NamesThisPc(text))
         {
             var target = text.StartsWith('/') ? text : Core.IO.CloudPath.Combine(vm.CurrentPath, text);
+            if(Core.IO.CloudPath.IsTraversalName(target)||target.Any(char.IsControl)){MessageDialog.Error(Window.GetWindow(this),L("Go to Folder…"),L("Invalid path."));return;}
             await vm.NavigateAsync(vm.Location with { Path = Core.IO.CloudPath.Normalize(target) });
             FocusList();
             return;

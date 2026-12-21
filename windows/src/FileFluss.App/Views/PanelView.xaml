@@ -95,12 +95,11 @@
                                         DragEnter="OnCrumbDragOver" DragOver="OnCrumbDragOver" DragLeave="OnCrumbDragLeave" Drop="OnCrumbDrop">
                                     <TextBlock x:Name="Text" Text="{Binding Title}" MaxWidth="220" TextTrimming="CharacterEllipsis" />
                                 </Button>
-                                <TextBlock x:Name="Chevron" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="9" VerticalAlignment="Center"
-                                           Margin="1,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <Button x:Name="Chevron" Style="{StaticResource GlyphButton}" Content="&#xE76C;" Width="16" Height="26" FontSize="9"
+                                        Tag="{Binding}" Click="OnCrumbChildrenClick" ToolTip="{u:Loc 'Show folders'}" AutomationProperties.Name="{u:Loc 'Show folders'}" IsTabStop="False" />
                             </StackPanel>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsLast}" Value="True">
-                                    <Setter TargetName="Chevron" Property="Visibility" Value="Collapsed" />
                                     <Setter TargetName="Text" Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>
@@ -109,7 +108,7 @@
                 </ItemsControl>
             </ScrollViewer>
             <TextBox x:Name="PathEditor" Visibility="Collapsed" VerticalContentAlignment="Center"
-                     KeyDown="OnPathEditorKeyDown" LostKeyboardFocus="OnPathEditorLostFocus" />
+                     ToolTip="{u:Loc 'Type a path. Ctrl+Space requests remote suggestions.'}" KeyDown="OnPathEditorKeyDown" LostKeyboardFocus="OnPathEditorLostFocus" />
             <ProgressBar Grid.Column="1" Width="60" Height="3" Margin="6,0" IsIndeterminate="True" VerticalAlignment="Center"
                          Visibility="{Binding IsLoading, Converter={StaticResource Visible}}" />
 
@@ -339,7 +338,6 @@
                  through the code the list uses. Only one of the two is visible. -->
             <ListBox x:Name="Gallery" AutomationProperties.AutomationId="NavigationFileGallery"
                      Visibility="Collapsed"
-                     ItemsSource="{Binding Rows}"
                      ItemContainerStyle="{StaticResource GalleryTileStyle}"
                      SelectionMode="Extended"
                      BorderThickness="0"
@@ -365,7 +363,7 @@
                 </ListBox.ContextMenu>
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <local:VirtualizingTilePanel TileWidth="{DynamicResource GalleryTileWidth}" TileHeight="{DynamicResource GalleryTileHeight}" />
+                        <local:VirtualizingTilePanel TileWidth="{DynamicResource GalleryTileWidth}" TileHeight="{DynamicResource GalleryTileHeight}" Groups="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" />
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
                 <ListBox.ItemTemplate>

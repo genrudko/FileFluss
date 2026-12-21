@@ -34,6 +34,8 @@ namespace FileFluss.Core.Providers.Sftp;
 [CloudProvider(CloudProviderType.Sftp)]
 public sealed class SftpProvider : CloudProvider
 {
+    public override bool CanRenameWithoutOverwrite=>true;
+
     private const string LogCategory = "sftp";
 
     /// <summary>Symlink targets are looked up at most this many at once.</summary>
@@ -883,6 +885,17 @@ public sealed class SftpProvider : CloudProvider
     /// A file or link is removed itself; a folder is emptied depth-first (links inside are
     /// removed, never followed) and then removed.
     /// </summary>
+    public override bool CanRemoveEmptyDirectory=>true;
+    public override Task RemoveEmptyDirectoryAsync(string path,CancellationToken ct=default)
+    {
+        var normalized=CloudPath.Normalize(path);
+        if(normalized=="/"||CloudPath.IsTraversalName(path))throw CloudProviderException.CommandFailed("Invalid path.");
+        return RunAsync<bool>(normalized,async transport=>{
+            var entry=await transport.LStatAsync(normalized,ct).ConfigureAwait(false);
+            if(!entry.IsDirectory||entry.IsSymlink)throw CloudProviderException.CommandFailed("Not an ordinary directory.");
+            await transport.RemoveDirectoryAsync(normalized,ct).ConfigureAwait(false);return true;
+        },ct);
+    }
     public override Task DeleteItemAsync(string path, CancellationToken cancellationToken = default)
     {
         var normalized = CloudPath.Normalize(path);

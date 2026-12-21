@@ -249,17 +249,17 @@ public sealed class QuickLookWindow : Window
         => e is IOException or NotSupportedException or UnauthorizedAccessException or FileFormatException or
                 ArgumentException or InvalidOperationException or System.Runtime.InteropServices.COMException or OverflowException;
 
-    private abstract record Preview;
+    internal abstract record Preview;
 
-    private sealed record ImagePreview(BitmapSource Bitmap) : Preview;
+    internal sealed record ImagePreview(BitmapSource Bitmap) : Preview;
 
-    private sealed record TextPreview(string Text) : Preview;
+    internal sealed record TextPreview(string Text) : Preview;
 
-    private sealed record MediaPreview : Preview;
+    internal sealed record MediaPreview : Preview;
 
-    private sealed record HandlerPreview : Preview;
+    internal sealed record HandlerPreview : Preview;
 
-    private sealed record FactsPreview : Preview;
+    internal sealed record FactsPreview : Preview;
 
     /// <summary>
     /// The largest size, in device pixels, a photo is decoded to: the window as it is (at least
@@ -275,7 +275,7 @@ public sealed class QuickLookWindow : Window
     }
 
     /// <summary>What to show for <paramref name="path"/>, worked out on a background thread.</summary>
-    private static Preview Prepare(string path, Size box)
+    internal static Preview Prepare(string path, Size box)
     {
         try
         {

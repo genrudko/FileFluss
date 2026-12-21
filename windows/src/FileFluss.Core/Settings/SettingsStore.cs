@@ -239,6 +239,18 @@ public sealed class SettingsStore
                 }
             }
 
+            foreach(var key in new[]{nameof(AppSettings.SavedSearches),nameof(AppSettings.SearchHistory)})
+            {
+                if(root[key] is not {} saved)continue;
+                try{_=saved.Deserialize<List<Search.AdvancedSearchPreset>>(SerializerOptions);}
+                catch(Exception e) when(e is JsonException or NotSupportedException or InvalidOperationException){root.Remove(key);}
+            }
+            if(root[nameof(AppSettings.Workspaces)] is {} workspaces)
+            {
+                try { _=workspaces.Deserialize<List<WorkspaceProfile>>(SerializerOptions); }
+                catch(Exception e) when(e is JsonException or NotSupportedException or InvalidOperationException)
+                {root.Remove(nameof(AppSettings.Workspaces));}
+            }
             if (root.Deserialize<AppSettings>(SerializerOptions) is not { } settings)
             {
                 return null;

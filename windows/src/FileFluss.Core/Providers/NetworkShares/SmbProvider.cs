@@ -20,6 +20,8 @@ internal sealed record SmbSettings(string Host, string Share, string Domain, str
 [CloudProvider(CloudProviderType.Smb)]
 internal sealed class SmbProvider : NetworkShareProvider<SmbSettings>
 {
+    public override bool CanRenameWithoutOverwrite=>true;
+
     private readonly Func<SmbSettings, CancellationToken, IShareSession> _factory;
     public SmbProvider(Guid id, ICredentialStore credentials) : this(id, credentials, (s, ct) => new SmbSession(s, ct)) { }
     internal SmbProvider(Guid id, ICredentialStore credentials, Func<SmbSettings, CancellationToken, IShareSession> factory) : base(id, credentials)

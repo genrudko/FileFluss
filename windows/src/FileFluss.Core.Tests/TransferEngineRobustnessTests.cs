@@ -267,9 +267,9 @@ public sealed class TransferEngineRobustnessTests : IDisposable
     }
 
     [Fact]
-    public async Task WordPressStyleDestinationsSkipVerification()
+    public async Task WordPressStyleDestinationsRefuseUnverifiableMove()
     {
-        // A destination that can't be checked keeps the old behaviour rather than failing every move.
+        // A destination that cannot verify arrivals must never cost the only source.
         var source = LocalDir("unverifiable");
         var file = Path.Combine(source, "pic.jpg");
         await File.WriteAllBytesAsync(file, Encoding.UTF8.GetBytes("jpeg"));
@@ -278,8 +278,8 @@ public sealed class TransferEngineRobustnessTests : IDisposable
 
         var progress = await Run(new TransferRequest(_local, [await _local.GetFileMetadataAsync(file)], destination, "/", IsMove: true));
 
-        Assert.True(progress.CompletedCleanly, progress.CompletionSummary);
-        Assert.False(File.Exists(file));
+        Assert.False(progress.CompletedCleanly, progress.CompletionSummary);
+        Assert.True(File.Exists(file));
     }
 
     [Fact]

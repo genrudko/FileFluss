@@ -16,6 +16,7 @@ public enum ConflictChoice
     Skip,
     KeepBoth,
     Stop,
+    Newer,
 }
 
 public sealed record ConflictResolution(ConflictChoice Choice, bool ApplyToAll);
@@ -49,6 +50,9 @@ public sealed record TransferRequest(
 
     /// <summary>Where tags are kept, so they travel with what is copied or moved. Null uses the app's store.</summary>
     public Services.TagStore? Tags { get; init; }
+    public TransferOptions? Options {get;init;}
+    /// <summary>Called after a committed top-level arrival. Never used to determine deletion safety.</summary>
+    public Action<TransferArrival>? Committed {get;init;}
 }
 
 /// <summary>
@@ -91,9 +95,13 @@ public static class TransferEngine
     {
         var progress = new TransferProgress(OperationFor(request.Source, request.Destination, request.IsMove), request.Items.Count, panel)
         {
-            IsCloudToCloud = !request.Source.IsLocal && !request.Destination.IsLocal && !ReferenceEquals(request.Source, request.Destination),
+            IsCloudToCloud = !request.Source.IsLocal && !request.Destination.IsLocal && (!ReferenceEquals(request.Source,request.Destination)||request.Options?.VerifyIntegrity==true||(request.Options?.BytesPerSecond??0)>0),
         };
         progress.SetItems(request.Items);
+        progress.ConfigureControls(request.Options?.Normalize().BytesPerSecond??0);
+        progress.SourceDescription=string.Join("; ",request.Items.Take(3).Select(i=>i.Path));
+        progress.DestinationDescription=request.DestinationPath;
+        progress.CanPause=true;
         return progress;
     }
 
@@ -154,6 +162,15 @@ public static class TransferEngine
         var source = request.Source;
         var destination = request.Destination;
         var sameProvider = ReferenceEquals(source, destination);
+        var options=request.Options?.Normalize();
+        if(request.IsMove&&options?.Filter.IsActive==true)
+            throw new InvalidOperationException(L("Filtered jobs are copy-only; sources are retained."));
+        var filter=options?.Filter.IsActive==true?options.Filter.Compile():null;
+        if(options?.VerifyIntegrity==true&&!destination.CanVerifyArrivals)
+            throw new InvalidOperationException(L("The destination does not support verified arrivals."));
+        if(request.IsMove&&!destination.CanVerifyArrivals)
+            throw new InvalidOperationException(L("The destination does not support verified arrivals."));
+        progress.WaitForPermission();
 
         // What is already at the destination, for conflict detection and unique naming. Names
         // match as the destination folds them, and regardless of Unicode form (FileNames).
@@ -171,7 +188,9 @@ public static class TransferEngine
         // "A.txt" from a case-sensitive store onto NTFS, or "a:b" and "a_b" once made legal —
         // and the second would silently overwrite the first (and a move would then delete both).
         var plannedNames = new HashSet<string>(matcher);
-        var resolutions = await ResolveConflictsAsync(request, existingByName, ct).ConfigureAwait(false);
+        var included=filter is null?request.Items:request.Items.Where(i=>filter.Includes(i,i.Name)).ToList();
+        if(filter is not null)foreach(var excluded in request.Items.Where(i=>!filter.Includes(i,i.Name)))progress.RecordSkip(excluded.Name);
+        var resolutions = await ResolveConflictsAsync(request with{Items=included}, existingByName, ct).ConfigureAwait(false);
 
         // Plan the whole tree first: real totals for the progress bar, and one listing pass.
         progress.SetPhase(TransferPhase.Preparing);
@@ -180,13 +199,24 @@ public static class TransferEngine
         var totalFiles = 0;
         foreach (var (item, choice) in resolutions)
         {
+            progress.WaitForPermission();
             ct.ThrowIfCancellationRequested();
+            if(filter is not null&&!filter.Includes(item,item.Name))
+            {
+                progress.RecordSkip(item.Name);
+                continue;
+            }
             if (choice is ConflictChoice.Skip or ConflictChoice.Stop)
             {
                 progress.RecordSkip(item.Name);
                 continue;
             }
 
+            if(options is not null&&(item.IsSymlink||item.Role!=CloudItemRole.Normal))
+            {
+                progress.RecordFailure(item.Name,L("Unsafe or unsupported source entry."));
+                continue;
+            }
             if (!item.IsModifiable && request.IsMove)
             {
                 progress.RecordFailure(item.Name, L("\"{0}\" can't be moved.", item.Name));
@@ -248,6 +278,11 @@ public static class TransferEngine
             takenNames.Add(targetName);
             plannedNames.Add(targetName);
             var plan = new ItemPlan(item, targetName, choice == ConflictChoice.Replace && clash is not null, clash);
+            if(options is not null&&request.IsMove&&item.IsDirectory&&!source.CanRemoveEmptyDirectory&&!UsesServerSide(request,plan))
+            {
+                progress.RecordFailure(item.Name,L("This provider cannot safely remove empty source folders. Use Copy instead."));
+                continue;
+            }
             plans.Add(plan);
 
             if (UsesServerSide(request, plan))
@@ -260,7 +295,8 @@ public static class TransferEngine
             {
                 try
                 {
-                    plan.Tree = await WalkAsync(source, item, plan.Unreadable, ct).ConfigureAwait(false);
+                    plan.Tree = await WalkAsync(source, item, plan.Unreadable, ct,
+                        filter,options is not null).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
@@ -307,19 +343,22 @@ public static class TransferEngine
 
         // Between two accounts the downloads run ahead of the uploads, so one file goes up
         // while the next ones come down.
-        Staging? staging = progress.IsCloudToCloud ? StartStaging(request, plans, progress, ct) : null;
+        Staging? staging = progress.IsCloudToCloud && options?.VerifyIntegrity!=true && (options?.BytesPerSecond??0)==0
+            ? StartStaging(request, plans, progress, ct) : null;
 
         // Between a cloud and this PC a few files travel at once: a folder of small files is
         // otherwise bound by two round trips per file. One limit for the files of all items;
         // the items themselves are taken up a few at a time, in order.
-        var fileSlots = MovesFilesConcurrently(request) ? new TransferSlots(ConcurrentFileTransfers) : null;
-        var items = new Lanes(fileSlots is null ? null : new TransferSlots(ConcurrentFileTransfers));
+        int parallel=options?.ParallelFiles??ConcurrentFileTransfers;
+        var fileSlots = MovesFilesConcurrently(request) ? new TransferSlots(parallel) : null;
+        var items = new Lanes(fileSlots is null ? null : new TransferSlots(parallel));
         try
         {
             try
             {
                 foreach (var plan in plans)
                 {
+                    progress.WaitForPermission();
                     ct.ThrowIfCancellationRequested();
                     await items.RunAsync(() => TransferPlanAsync(plan), 1, ct).ConfigureAwait(false);
                 }
@@ -358,9 +397,16 @@ public static class TransferEngine
                     return;
                 }
 
+                progress.WaitForPermission();
+                if(options is not null&&request.IsMove&&UsesServerSide(request,plan))
+                {
+                    var current=await source.GetFileMetadataAsync(plan.Item.Path,ct).ConfigureAwait(false);
+                    if(!SameMoveSource(plan.Item,current))throw new IOException(L("File changed during inspection."));
+                }
                 if (UsesServerSide(request, plan) && await TryServerSideAsync(request, plan, targetPath, ct).ConfigureAwait(false))
                 {
                     CarryTagsServerSide(request, plan, targetPath);
+                    ReportCommitted(request,progress,plan,targetPath);
                     progress.RecordSuccess(plan.Item.Name);
                     return;
                 }
@@ -368,7 +414,8 @@ public static class TransferEngine
                 if (plan.Tree is null && plan.Item.IsDirectory)
                 {
                     // Server-side failed over to a byte copy; the tree wasn't walked yet.
-                    plan.Tree = await WalkAsync(source, plan.Item, plan.Unreadable, ct).ConfigureAwait(false);
+                    plan.Tree = await WalkAsync(source, plan.Item, plan.Unreadable, ct,
+                        filter,options is not null).ConfigureAwait(false);
                 }
 
                 // What couldn't be read is reported now, whatever becomes of the rest.
@@ -402,6 +449,18 @@ public static class TransferEngine
                 CarryTags(request, plan, targetPath, outcome.Arrivals);
                 if (request.IsMove)
                 {
+                    progress.WaitForPermission();
+                    ct.ThrowIfCancellationRequested();
+                    if(options is not null&&plan.Unreadable.Count>0)
+                    {
+                        progress.RecordPartial(plan.Item.Name,L("The source was retained because the copy is incomplete."),plan.Unreadable.Count,plan.Tree?.Count??1);
+                        return;
+                    }
+                    if(options is not null&&!await SourceStillMatchesAsync(request,plan,ct).ConfigureAwait(false))
+                    {
+                        progress.RecordFailure(plan.Item.Name,L("File changed during inspection."));
+                        return;
+                    }
                     // The source goes only once the copy is confirmed whole at the
                     // destination: a provider that reported success for a truncated upload
                     // must not cost the user the only complete copy.
@@ -412,10 +471,17 @@ public static class TransferEngine
                         return;
                     }
 
-                    await DeleteSourceAsync(source, plan, outcome.Arrivals, ct).ConfigureAwait(false);
+                    ct.ThrowIfCancellationRequested();
+                    if(options is not null)
+                        await DeleteVerifiedSourceAsync(source,plan,outcome.Arrivals,ct).ConfigureAwait(false);
+                    else
+                        await DeleteSourceAsync(source, plan, outcome.Arrivals, ct).ConfigureAwait(false);
                     ForgetMovedSourceTags(request, plan, outcome.Arrivals);
                 }
 
+                if(!plan.Item.IsDirectory&&outcome.Arrivals.Count==1)
+                    ReportCommitted(request,progress,plan,outcome.Arrivals[0].DestinationPath);
+                else ReportCommitted(request,progress,plan,targetPath);
                 progress.RecordSuccess(plan.Item.Name);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -450,7 +516,7 @@ public static class TransferEngine
     public const long LargeFileBytes = 64L * 1024 * 1024;
 
     /// <summary>How many of the places a file takes: all of them when it is large.</summary>
-    private static int SlotsFor(CloudFileItem file) => file.Size >= LargeFileBytes ? ConcurrentFileTransfers : 1;
+    private static int SlotsFor(CloudFileItem file,TransferRequest request) => file.Size >= LargeFileBytes ? (request.Options?.Normalize().ParallelFiles??ConcurrentFileTransfers) : 1;
 
     /// <summary>
     /// Whether files travel several at once: between a cloud account and this PC. Between two
@@ -759,7 +825,11 @@ public static class TransferEngine
             }
 
             ConflictChoice choice;
-            if (request.ResolveConflict is null)
+            if(request.Options is {ConflictPolicy:not TransferConflictPolicy.Ask} opts)
+            {
+                choice=TransferPreparation.ResolvePolicy(opts.ConflictPolicy,item,clash);
+            }
+            else if (request.ResolveConflict is null)
             {
                 choice = ConflictChoice.Replace;
             }
@@ -789,7 +859,7 @@ public static class TransferEngine
                 return results;
             }
 
-            results.Add((item, choice));
+            results.Add((item, choice==ConflictChoice.Newer?TransferPreparation.Newer(item,clash):choice));
         }
 
         return results;
@@ -854,7 +924,7 @@ public static class TransferEngine
     /// </summary>
     private static bool UsesServerSide(TransferRequest request, ItemPlan plan)
     {
-        if (!ReferenceEquals(request.Source, request.Destination) || NeedsMerge(plan))
+        if (request.Options is { } options&&(options.Filter.IsActive||options.VerifyIntegrity||options.BytesPerSecond>0)||!ReferenceEquals(request.Source, request.Destination) || NeedsMerge(plan))
         {
             return false;
         }
@@ -1239,7 +1309,7 @@ public static class TransferEngine
 
         if (!plan.Item.IsDirectory)
         {
-            var weight = SlotsFor(plan.Item);
+            var weight = SlotsFor(plan.Item,request);
             if (fileSlots is not null)
             {
                 await fileSlots.WaitAsync(weight, ct).ConfigureAwait(false);
@@ -1247,7 +1317,7 @@ public static class TransferEngine
 
             try
             {
-                if (plan.Replace && plan.Existing is { } existing && (existing.IsDirectory || !destination.IsLocal))
+                if (plan.Replace && plan.Existing is { } existing && (existing.IsDirectory || !destination.IsLocal || request.Options?.VerifyIntegrity==true))
                 {
                     // A local file is overwritten by the staged copy only once that is complete
                     // (the old one survives a failure). Anywhere else the new copy is written
@@ -1406,6 +1476,7 @@ public static class TransferEngine
         {
             foreach (var entry in plan.Tree ?? [])
             {
+                progress.WaitForPermission();
                 ct.ThrowIfCancellationRequested();
                 if (!createdFolders.TryGetValue(entry.ParentKey, out var parentPath))
                 {
@@ -1459,6 +1530,34 @@ public static class TransferEngine
                         name = clash.Name;
                     }
 
+                    if(clash is not null && request.Options is { } opts &&
+                       (!entry.Item.IsDirectory||!clash.IsDirectory))
+                    {
+                        ConflictChoice choice;
+                        if(opts.ConflictPolicy!=TransferConflictPolicy.Ask)
+                            choice=TransferPreparation.ResolvePolicy(opts.ConflictPolicy,entry.Item,clash);
+                        else if(request.ResolveConflict is not null)
+                            choice=(await request.ResolveConflict(new ConflictInfo(entry.Item,clash,1,request.Source,destination),ct).ConfigureAwait(false)).Choice;
+                        else choice=ConflictChoice.Skip;
+                        if(choice==ConflictChoice.Newer)choice=TransferPreparation.Newer(entry.Item,clash);
+                        if(choice==ConflictChoice.Stop){progress.Cancel();ct.ThrowIfCancellationRequested();}
+                        if(choice==ConflictChoice.Skip)
+                        {
+                            outcome.AddFailure(new CopyFailure(entry.Item.Name,L("Skipped by conflict policy.")));
+                            continue;
+                        }
+                        if(choice==ConflictChoice.KeepBoth)
+                        {
+                            var taken=new HashSet<string>(placed,matcher);taken.UnionWith(before.Keys);
+                            name=UniqueName(name,taken);clash=null;
+                        }
+                        // Directory/file type conflicts are never destructive inside a merge.
+                        if(clash is not null&&clash.IsDirectory!=entry.Item.IsDirectory)
+                        {
+                            outcome.AddFailure(new CopyFailure(entry.Item.Name,L("Conflicting file and folder types.")));
+                            continue;
+                        }
+                    }
                     placed.Add(name);
                     path = destination.CombinePath(parentPath, name);
                     if (entry.Item.IsDirectory)
@@ -1486,7 +1585,7 @@ public static class TransferEngine
                 }
 
                 var (file, fileName, filePath, inTheWay) = (entry.Item, name, path, clash);
-                await files.RunAsync(() => CopyTreeFileAsync(request, file, fileName, filePath, inTheWay, staging, progress, outcome, ct), SlotsFor(file), ct).ConfigureAwait(false);
+                await files.RunAsync(() => CopyTreeFileAsync(request, file, fileName, filePath, inTheWay, staging, progress, outcome, ct), SlotsFor(file,request), ct).ConfigureAwait(false);
             }
         }
         catch
@@ -1519,7 +1618,7 @@ public static class TransferEngine
         var destination = request.Destination;
         try
         {
-            if (clash is { IsDirectory: false } && !destination.IsLocal)
+            if (clash is { IsDirectory: false } && (!destination.IsLocal||request.Options?.VerifyIntegrity==true))
             {
                 // Merging into an existing cloud folder: providers that keep duplicates
                 // would end up with two, so the new copy is written beside the old one
@@ -1575,13 +1674,40 @@ public static class TransferEngine
     {
         // Other files may be on their way beside this one: it keeps its own byte count, and
         // leaves the list of files in flight however it ends.
+        progress.WaitForPermission();
         var file = progress.StartFile(item.Name, item.Size);
         var completed = false;
         try
         {
-            var arrival = await CopyFileBytesAsync(request, item, targetPath, staging, progress, file, ct).ConfigureAwait(false);
-            completed = true;
-            return arrival;
+            string? beforeHash=null;
+            string? verifyFolder=null;
+            try
+            {
+                if(request.Options?.VerifyIntegrity==true)
+                {
+                    if(item.Size<0||(!request.Source.IsLocal||!request.Destination.IsLocal)&&item.Size>512L*1024*1024)
+                        throw new IOException(L("File exceeds the inspection limit."));
+                    verifyFolder=StagingLocation.StagingDirectory("verify");
+                    progress.SetPhase(TransferPhase.Verifying);
+                    beforeHash=await Services.FileInspection.Sha256Async(request.Source,item,verifyFolder,null,ct).ConfigureAwait(false);
+                    progress.SetPhase(TransferPhase.Copying);
+                }
+                var arrival=await CopyFileBytesAsync(request,item,targetPath,staging,progress,file,ct).ConfigureAwait(false);
+                if(beforeHash is not null)
+                {
+                    progress.SetPhase(TransferPhase.Verifying);
+                    var landed=await request.Destination.GetFileMetadataAsync(arrival.DestinationPath,ct).ConfigureAwait(false);
+                    var afterHash=await Services.FileInspection.Sha256Async(request.Destination,landed,verifyFolder!,null,ct).ConfigureAwait(false);
+                    if(!string.Equals(beforeHash,afterHash,StringComparison.Ordinal))
+                        throw new IOException(L("SHA-256 verification failed; source retained."));
+                    var current=await request.Source.GetFileMetadataAsync(item.Path,ct).ConfigureAwait(false);
+                    if(!Services.FileInspection.SameFile(item,current))throw new IOException(L("File changed during inspection."));
+                    progress.SetPhase(TransferPhase.Copying);
+                }
+                completed=true;
+                return arrival;
+            }
+            finally{if(verifyFolder is not null)TryDeleteDirectory(verifyFolder);}
         }
         finally
         {
@@ -1643,7 +1769,7 @@ public static class TransferEngine
                 MarkOfTheWeb.Apply(landed);
             }
         }
-        else if (ReferenceEquals(source, destination) && await TryServerSideFileCopyAsync(source, item, targetPath, ct).ConfigureAwait(false))
+        else if (request.Options?.VerifyIntegrity!=true&&(request.Options?.BytesPerSecond??0)==0&&ReferenceEquals(source, destination) && await TryServerSideFileCopyAsync(source, item, targetPath, ct).ConfigureAwait(false))
         {
             // A same-account file inside a merge: the server copied it.
         }
@@ -1781,10 +1907,8 @@ public static class TransferEngine
     {
         var source = request.Source;
         var destination = request.Destination;
-        if (arrivals.Count == 0 || !destination.CanVerifyArrivals)
-        {
-            return null;
-        }
+        if(!destination.CanVerifyArrivals)return L("Unknown");
+        if(arrivals.Count==0)return null;
 
         long Expected(Arrival arrival)
         {
@@ -1812,7 +1936,7 @@ public static class TransferEngine
                 {
                     var info = new FileInfo(arrival.DestinationPath);
                     var expected = Expected(arrival);
-                    if (!info.Exists || (expected >= 0 && info.Length != expected))
+                    if (!info.Exists || (request.Options is not null&&expected<0) || (expected >= 0 && info.Length != expected))
                     {
                         return Path.GetFileName(arrival.DestinationPath);
                     }
@@ -1855,7 +1979,7 @@ public static class TransferEngine
                 }
 
                 var expected = Expected(arrival);
-                if (landed.IsDirectory || (expected >= 0 && landed.Size >= 0 && landed.Size != expected))
+                if (landed.IsDirectory || landed.IsSymlink || (request.Options is not null&&(expected<0||landed.Size<0)) || (expected >= 0 && landed.Size >= 0 && landed.Size != expected))
                 {
                     return name;
                 }
@@ -1863,6 +1987,60 @@ public static class TransferEngine
         }
 
         return null;
+    }
+
+    private static void ReportCommitted(TransferRequest request,TransferProgress progress,ItemPlan plan,string destination)
+    {
+        try{
+            var arrival=new TransferArrival(plan.Item.Path,destination,plan.Replace,request.IsMove,plan.Item.IsDirectory,plan.Item.Size);
+            progress.AddArrival(arrival);
+            request.Committed?.Invoke(arrival);
+        }catch(Exception e){SupportLogger.Shared.Log($"Transfer history: {e.Message}","Transfer",LogLevel.Notice);}
+    }
+    private static async Task<bool> SourceStillMatchesAsync(TransferRequest request,ItemPlan plan,CancellationToken ct)
+    {
+        var source=request.Source;
+        if(!plan.Item.IsDirectory)
+        {
+            var current=await source.GetFileMetadataAsync(plan.Item.Path,ct).ConfigureAwait(false);
+            return Services.FileInspection.SameFile(plan.Item,current);
+        }
+        var unreadable=new List<(string Key,string Reason)>();
+        var fresh=await WalkAsync(source,plan.Item,unreadable,ct,null,true).ConfigureAwait(false);
+        if(unreadable.Count!=0||plan.Tree is null||fresh.Count!=plan.Tree.Count)return false;
+        var map=fresh.ToDictionary(e=>e.Key,e=>e.Item,StringComparer.Ordinal);
+        return plan.Tree.All(e=>map.TryGetValue(e.Key,out var actual)&&
+            (e.Item.IsDirectory?actual.IsDirectory&&!actual.IsSymlink&&actual.Id==e.Item.Id:Services.FileInspection.SameFile(e.Item,actual)));
+    }
+
+    private static bool SameMoveSource(CloudFileItem original,CloudFileItem current)
+        => original.IsDirectory?current.IsDirectory&&!current.IsSymlink&&original.Id==current.Id
+            : Services.FileInspection.SameFile(original,current);
+
+    private static async Task DeleteVerifiedSourceAsync(FileProvider source,ItemPlan plan,IReadOnlyList<Arrival> arrivals,CancellationToken ct)
+    {
+        if(plan.Item.IsDirectory&&!source.CanRemoveEmptyDirectory)
+            throw new IOException(L("This provider cannot safely remove empty source folders. Use Copy instead."));
+        var originals=plan.Tree is {} tree?tree.Where(e=>!e.Item.IsDirectory).ToDictionary(e=>e.Item.Path,e=>e.Item,source.NameComparer):
+            new Dictionary<string,CloudFileItem>(source.NameComparer){{plan.Item.Path,plan.Item}};
+        foreach(var arrival in arrivals)
+        {
+            ct.ThrowIfCancellationRequested();
+            if(!originals.TryGetValue(arrival.SourcePath,out var original))throw new IOException(L("File changed during inspection."));
+            var current=await source.GetFileMetadataAsync(arrival.SourcePath,ct).ConfigureAwait(false);
+            if(!Services.FileInspection.SameFile(original,current))throw new IOException(L("File changed during inspection."));
+            ct.ThrowIfCancellationRequested();
+            if(source.IsLocal)File.Delete(arrival.SourcePath);else await source.DeleteItemAsync(arrival.SourcePath,ct).ConfigureAwait(false);
+        }
+        if(!plan.Item.IsDirectory)return;
+        foreach(var folder in (plan.Tree??[]).Where(e=>e.Item.IsDirectory).OrderByDescending(e=>e.Key.Count(c=>c=='/')).Select(e=>e.Item).Append(plan.Item))
+        {
+            ct.ThrowIfCancellationRequested();
+            var current=await source.GetFileMetadataAsync(folder.Path,ct).ConfigureAwait(false);
+            if(!SameMoveSource(folder,current))throw new IOException(L("File changed during inspection."));
+            // Protocol RMDIR/Directory.Delete(false) fails rather than removing new children.
+            await source.RemoveEmptyDirectoryAsync(folder.Path,ct).ConfigureAwait(false);
+        }
     }
 
     private static async Task DeleteSourceAsync(FileProvider source, ItemPlan plan, IReadOnlyList<Arrival> arrivals, CancellationToken ct)
@@ -2020,12 +2198,14 @@ public static class TransferEngine
     /// in queue order, so the entries — and every parent before its children — come out as
     /// they did one listing at a time.
     /// </summary>
-    internal static async Task<List<TreeEntry>> WalkAsync(FileProvider provider, CloudFileItem root, List<(string Key, string Reason)> unreadable, CancellationToken ct)
+    internal static async Task<List<TreeEntry>> WalkAsync(FileProvider provider, CloudFileItem root, List<(string Key, string Reason)> unreadable, CancellationToken ct,
+        TransferFilterMatcher? filter=null,bool strict=false)
     {
         var entries = new List<TreeEntry>();
         HashSet<TreeEntry>? leftOut = null;
         var folders = new List<WalkFolder> { new(root.Path, string.Empty, null) };
         var started = 0;
+        var seen=new HashSet<string>(provider.NameComparer){root.Path};
         for (var next = 0; next < folders.Count; next++)
         {
             ct.ThrowIfCancellationRequested();
@@ -2059,6 +2239,13 @@ public static class TransferEngine
                 // Junctions and symlinked folders are copied as what they point to only one
                 // level deep — following them recursively can loop forever.
                 var childKey = key.Length == 0 ? child.Name : key + "/" + child.Name;
+                if(strict&&(!provider.NameComparer.Equals(provider.GetParentPath(child.Path),path)||child.IsSymlink||child.Role!=CloudItemRole.Normal||
+                   childKey.Count(c=>c=='/')>128||!seen.Add(child.Path)))
+                {
+                    unreadable.Add((childKey,L("Unsafe or unsupported source entry.")));continue;
+                }
+                if(filter is not null&&!filter.Includes(child,root.Name+"/"+childKey))continue;
+                if(strict&&entries.Count>=250000)throw new IOException(L("Transfer preparation limit exceeded."));
                 var entry = new TreeEntry(child, childKey, key);
                 entries.Add(entry);
                 if (child.IsDirectory && !(provider.IsLocal && child.IsSymlink))

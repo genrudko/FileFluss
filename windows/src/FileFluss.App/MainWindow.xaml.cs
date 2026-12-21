@@ -121,6 +121,8 @@ public partial class MainWindow : Window, IShell
         ApplyStatusBar();
         UpdateToolbar();
         InitializeRibbon();
+        InitializeInspector();
+        InspectorSplitter.DragCompleted+=(_,_)=>_services.Settings.PreviewPaneWidth=InspectorColumn.ActualWidth;
     }
 
     public Window Window => this;
@@ -167,6 +169,8 @@ public partial class MainWindow : Window, IShell
         }
 #endif
 
+        if(Keyboard.Modifiers==ModifierKeys.Alt && (e.Key==Key.P||e.SystemKey==Key.P))
+        {e.Handled=true;TogglePreview();return;}
         if (ShortcutFromKey(e) is not { } pressed)
         {
             return;
@@ -269,6 +273,8 @@ public partial class MainWindow : Window, IShell
     {
         switch (pressed)
         {
+            case {Key:"z",Modifiers:ShortcutModifiers.Control}:_=UndoOperationAsync(false);return true;
+            case {Key:"y",Modifiers:ShortcutModifiers.Control}:_=UndoOperationAsync(true);return true;
             case { Key: "f1", Modifiers: ShortcutModifiers.None }:
                 ShowHelp();
                 return true;
@@ -330,9 +336,20 @@ public partial class MainWindow : Window, IShell
         file.Items.Add(ContextMenus.Item(L("Settings…"), null, S(KeyboardCommand.OpenSettings), () => ShowSettings()));
         file.Items.Add(new Separator());
         file.Items.Add(ContextMenus.Item(L("Exit"), null, "Alt+F4", Close));
+        var workspaces=new MenuItem{Header=L("Workspaces")};
+        workspaces.SubmenuOpened+=(_,_)=>{
+            workspaces.Items.Clear();
+            var source=WorkspaceMenu();
+            while(source.Items.Count>0){var item=source.Items[0];source.Items.RemoveAt(0);workspaces.Items.Add(item);}
+        };
+        workspaces.Items.Add(new MenuItem{Header=L("Workspaces")});
+        file.Items.Add(workspaces);
         MainMenu.Items.Add(file);
 
         var edit = new MenuItem { Header = "_" + L("Edit") };
+        edit.Items.Add(ContextMenus.Item(L("Undo"),null,"Ctrl+Z",()=>_=UndoOperationAsync(false)));
+        edit.Items.Add(ContextMenus.Item(L("Redo"),null,"Ctrl+Y",()=>_=UndoOperationAsync(true)));
+        edit.Items.Add(ContextMenus.Item(L("Batch rename"),null,null,ShowBatchRename));
         edit.Items.Add(Cmd(KeyboardCommand.CutFiles));
         edit.Items.Add(Cmd(KeyboardCommand.CopyFiles));
         edit.Items.Add(Cmd(KeyboardCommand.PasteFiles));
@@ -343,6 +360,7 @@ public partial class MainWindow : Window, IShell
         edit.Items.Add(Cmd(KeyboardCommand.ToggleSelection));
         edit.Items.Add(new Separator());
         edit.Items.Add(Cmd(KeyboardCommand.OpenSearch, "Search…"));
+        edit.Items.Add(ContextMenus.Item(L("Advanced search"),null,null,()=>new Views.Search.AdvancedSearchWindow(_vm).Show()));
         edit.Items.Add(Cmd(KeyboardCommand.QuickFilter, "Quick Filter…"));
         MainMenu.Items.Add(edit);
 
@@ -404,6 +422,10 @@ public partial class MainWindow : Window, IShell
         tools.Items.Add(Cmd(KeyboardCommand.SwapPanels));
         tools.Items.Add(new Separator());
         tools.Items.Add(Cmd(KeyboardCommand.IndexCurrentSource));
+        tools.Items.Add(ContextMenus.Item(L("Operation history"),null,null,ShowOperationHistory));
+        tools.Items.Add(ContextMenus.Item(L("Preview pane"),null,"Alt+P",TogglePreview));
+        tools.Items.Add(ContextMenus.Item(L("Details pane"),null,null,ToggleDetails));
+        tools.Items.Add(ContextMenus.Item(L("Folder tree"),null,null,()=>_services.Settings.ShowFolderTree=!_services.Settings.ShowFolderTree));
         MainMenu.Items.Add(tools);
 
         var help = new MenuItem { Header = "_" + L("Help") };
@@ -700,40 +722,7 @@ public partial class MainWindow : Window, IShell
     public void ShowShareLink(PanelViewModel panel, CloudFileItem item) => ShareLinkDialog.Show(this, panel, item);
 
     public void ShowProperties(PanelViewModel panel, CloudFileItem item)
-    {
-        if (panel.IsLocal)
-        {
-            ShellFileOperations.ShowProperties(item.Path, new System.Windows.Interop.WindowInteropHelper(this).Handle);
-            return;
-        }
-
-        var lines = new List<string>
-        {
-            $"{L("Kind")}: {ShellIcons.TypeName(item.Name, item.IsDirectory)}",
-            $"{L("Where")}: {(panel.IsArchive ? panel.Location.ArchiveName : panel.Account?.DisplayName)} — {item.Path}",
-        };
-        if (!item.IsDirectory)
-        {
-            lines.Add($"{L("Size")}: {ByteFormatter.Format(item.Size)} ({item.Size:N0} {L("bytes")})");
-        }
-
-        if (item.HasKnownModificationDate)
-        {
-            lines.Add($"{L("Date Modified")}: {item.ModificationDate.ToString("F", Culture)}");
-        }
-
-        if (item.CreationDate > CloudFileItem.UnknownDate)
-        {
-            lines.Add($"{L("Date Created")}: {item.CreationDate.ToString("F", Culture)}");
-        }
-
-        if (!string.IsNullOrEmpty(item.Checksum))
-        {
-            lines.Add($"{L("Checksum")}: {item.Checksum}");
-        }
-
-        MessageDialog.Info(this, item.Name, string.Join(Environment.NewLine, lines));
-    }
+        => ShowInspectorProperties(panel,item);
 
     private void ShowHelp() => WindowsRegistry.Help?.Invoke(this);
 

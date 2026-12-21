@@ -44,12 +44,7 @@ public partial class PanelView
         var menu=new MenuItem{Header=L("Group by")};
         if(Vm is not {} vm)return menu;
         menu.Items.Add(ContextMenus.Check(L("None"),vm.GroupField is null,()=>vm.GroupField=null));
-        AddFields(menu,vm.GroupField,field=>{
-            // The current virtualizing gallery has no grouped tile panel. Keep the
-            // grouping choice and use the fully virtualized details presentation.
-            if(vm.IsGallery)vm.ViewMode=FileListViewMode.List;
-            vm.GroupField=field;
-        });
+        AddFields(menu,vm.GroupField,field=>vm.GroupField=field);
         menu.Items.Add(new Separator());
         menu.Items.Add(ContextMenus.Check(L("Ascending"),vm.GroupAscending,()=>vm.GroupAscending=true));
         menu.Items.Add(ContextMenus.Check(L("Descending"),!vm.GroupAscending,()=>vm.GroupAscending=false));
@@ -110,20 +105,37 @@ public partial class PanelView
         if(Vm is not {} vm || List.ItemsSource is null)return;
         var view=CollectionViewSource.GetDefaultView(List.ItemsSource);
         if(!view.CanGroup)return;
-        var field=vm.IsGallery?null:vm.GroupField;
-        if(field is null && view.GroupDescriptions.Count==0)return;
-        // Preserve selection across a change of collection-view grouping.
+        var field=vm.GroupField;
         var selection=vm.Selection.ToList();
-        using(view.DeferRefresh())
+        _regrouping=true;
+        try
         {
-            view.GroupDescriptions.Clear();
-            if(field is {} f)
+            if(view.GroupDescriptions.Count>0||field is not null)
             {
-                view.GroupDescriptions.Add(new PropertyGrouping(FileListColumns.Definition(f).Id,vm.GroupAscending));
+                using(view.DeferRefresh())
+                {
+                    view.GroupDescriptions.Clear();
+                    if(field is {} f)view.GroupDescriptions.Add(new PropertyGrouping(FileListColumns.Definition(f).Id,vm.GroupAscending));
+                }
             }
+            var ordered=vm.Rows.ToList();
+            Gallery.Tag=null;
+            if(field is {} groupField)
+            {
+                var column=FileListColumns.Definition(groupField).Id;
+                var groups=ordered.GroupBy(row=>FileGrouping.Key(row.Item,column,row.Property(column))).ToList();
+                groups.Sort((a,b)=>(vm.GroupAscending?1:-1)*Math.Sign(FilePropertyValue.Compare(a.Key.Order,b.Key.Order)));
+                Gallery.Tag=groups.Select(g=>new GalleryGroup(g.Key.Label,g.Count())).ToList();
+                ordered=groups.SelectMany(g=>g).ToList();
+            }
+            Gallery.ItemsSource=ordered;
+            SelectRows(selection.Where(vm.Rows.Contains).ToList());
         }
-        if(!vm.IsGallery)SelectRows(selection.Where(vm.Rows.Contains).ToList());
+        finally{_regrouping=false;}
+        vm.Selection=Shown.SelectedItems.Cast<FileRowViewModel>().ToList();
     }
+
+    private bool _regrouping;
 
     private sealed class PropertyGrouping : GroupDescription
     {

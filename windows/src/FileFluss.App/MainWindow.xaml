@@ -55,6 +55,8 @@
                 <ColumnDefinition x:Name="RightPanelColumn" Width="*" MinWidth="200" />
                 <ColumnDefinition x:Name="RightSplitterColumn" Width="Auto" />
                 <ColumnDefinition x:Name="RightSidebarColumn" Width="220" MinWidth="44" MaxWidth="420" />
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition x:Name="InspectorColumn" Width="0" MinWidth="0" MaxWidth="800"/>
             </Grid.ColumnDefinitions>
 
             <v:SidebarView x:Name="LeftSidebar" Grid.Column="0" />
@@ -74,6 +76,12 @@
                           v:SidebarSplitter.Side="Right"
                           DragCompleted="OnSplitterMoved" />
             <v:SidebarView x:Name="RightSidebar" Grid.Column="6" />
+            <GridSplitter x:Name="InspectorSplitter" Grid.Column="7" Width="5" HorizontalAlignment="Center" Background="Transparent" ResizeBehavior="PreviousAndNext" Visibility="Collapsed"/>
+            <Grid x:Name="InspectorDock" Grid.Column="8" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition x:Name="PreviewRow" Height="*"/><RowDefinition x:Name="DetailsRow" Height="*"/></Grid.RowDefinitions>
+                <ContentControl x:Name="PreviewHost" AutomationProperties.AutomationId="EmbeddedPreview" Grid.Row="0"/>
+                <ContentControl x:Name="DetailsHost" AutomationProperties.AutomationId="EmbeddedDetails" Grid.Row="1"/>
+            </Grid>
         </Grid>
     </DockPanel>
 </Window>

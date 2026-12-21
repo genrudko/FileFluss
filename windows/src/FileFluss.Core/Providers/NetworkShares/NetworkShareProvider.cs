@@ -284,6 +284,17 @@ internal abstract class NetworkShareProvider<T> : CloudProvider where T : class
         }, cancellationToken);
     }
 
+    public override bool CanRemoveEmptyDirectory=>true;
+    public override Task RemoveEmptyDirectoryAsync(string path,CancellationToken ct=default)
+    {
+        path=SharePaths.Validate(path,false);
+        return Run(s=>{
+            SharePaths.CheckParents(s,path,ct);
+            var stat=s.Stat(path);SharePaths.RejectLink(stat);
+            if(!stat.IsDirectory)throw CloudProviderException.CommandFailed("Not a directory.");
+            ct.ThrowIfCancellationRequested();s.Remove(path,true);return true;
+        },ct);
+    }
     public override Task DeleteItemAsync(string path, CancellationToken cancellationToken = default)
     {
         path = SharePaths.Validate(path, false);

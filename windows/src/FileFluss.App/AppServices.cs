@@ -25,6 +25,7 @@ public sealed class AppServices
     {
         DataDirectory = dataDirectory;
         SettingsStore = new SettingsStore(Path.Combine(dataDirectory, "settings.json"));
+        Journal=new OperationJournal(dataDirectory);
         Credentials = new DpapiCredentialStore(Path.Combine(dataDirectory, "credentials"));
         Hub = new ProviderHub();
         Accounts = new AccountsService(new AccountStore(Path.Combine(dataDirectory, "accounts.json")), Hub, Credentials);
@@ -62,6 +63,7 @@ public sealed class AppServices
     public string DataDirectory { get; }
 
     public SettingsStore SettingsStore { get; }
+    public OperationJournal Journal {get;}
 
     public AppSettings Settings => SettingsStore.Settings;
 

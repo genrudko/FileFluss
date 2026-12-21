@@ -144,6 +144,7 @@ public partial class App : Application
 
         // A web sign-in's browser folder that a crash or a quick exit left behind.
         _ = Task.Run(Views.Accounts.WebSignInWindow.RemoveLeftoverProfiles);
+        _ = Task.Run(()=>WindowsShare.Cleanup(services.DataDirectory));
 
         if (services.Settings.CacheAutoManage)
         {

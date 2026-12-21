@@ -677,7 +677,7 @@ public sealed partial class PanelViewModel : Observable
     /// The whole status line, as on macOS: "3 files, 2 folders — 1.2 MB · Selected: 2 items,
     /// 800 KB · 120 GB free of 500 GB" (a cloud panel ends with the account's quota).
     /// </summary>
-    public string StatusText => StatusBarText.Join(ListingText, SelectionText, QuotaText);
+    public string StatusText => StatusBarText.Join(ListingText, SelectionText, IsOffline?L("Offline"):IsReadOnly?L("Read-only"):null, QuotaText);
 
     /// <summary>
     /// "3 files, 2 folders — 1.2 MB" for what the list shows — "Loading..." while a folder is
@@ -688,7 +688,8 @@ public sealed partial class PanelViewModel : Observable
         : StatusBarText.Listing(_listingFiles, _listingFolders, _listingBytes);
 
     /// <summary>"Selected: 2 items, 800 KB", "… calculating…" while folder sizes are summed, or empty.</summary>
-    public string SelectionText => StatusBarText.Selection(_selection.Count, _selectionSize, _isCalculatingSelectionSize);
+    public string SelectionText => StatusBarText.Join(StatusBarText.Selection(_selection.Count,_selectionSize,_isCalculatingSelectionSize),
+        _selection.Count>0?L("{0} files, {1} folders selected",_selection.Count(r=>!r.IsDirectory),_selection.Count(r=>r.IsDirectory)):null);
 
     /// <summary>"Dropbox: 12.3 GB of 2 TB used (1%)" for cloud accounts; "120 GB free of 500 GB" for local volumes.</summary>
     public string QuotaText
@@ -1117,6 +1118,7 @@ public sealed partial class PanelViewModel : Observable
             {
                 _services.Accounts.MarkSignInWorks(signedIn);
             }
+            if(generation!=_loadGeneration||!ReferenceEquals(provider,_provider))return;
 
             UpdateVaultState(location, provider, items);
             IsRefreshLoad = _listedLocation == location;

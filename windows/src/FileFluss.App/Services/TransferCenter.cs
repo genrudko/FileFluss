@@ -19,6 +19,26 @@ public sealed class TransferCenter : Observable
 {
     private readonly DispatcherTimer _pump;
     private readonly SleepBlocker _sleep;
+    private readonly Queue<(TransferRequest Request,TransferProgress Progress)> _pending=[];
+    private int _activeJobs;
+    private int _maxConcurrentJobs=1;
+    private bool _queuePaused;
+    public int MaxConcurrentJobs{get=>_maxConcurrentJobs;set{_maxConcurrentJobs=Math.Clamp(value,1,4);PumpQueue();OnAllPropertiesChanged();}}
+    public bool QueuePaused{get=>_queuePaused;set{_queuePaused=value;PumpQueue();OnAllPropertiesChanged();}}
+    private void PumpQueue()
+    {
+        if(!_pump.Dispatcher.CheckAccess()){_pump.Dispatcher.BeginInvoke(PumpQueue);return;}
+        while(!_queuePaused&&_activeJobs<_maxConcurrentJobs&&_pending.TryDequeue(out var pending))
+        {
+            if(pending.Progress.IsComplete)continue;
+            _activeJobs++;
+            pending.Progress.StartQueued();
+            _=Task.Run(async ()=>{
+                try{await TransferEngine.RunAsync(pending.Request,pending.Progress);}
+                finally{_= _pump.Dispatcher.BeginInvoke(()=>{_activeJobs--;PumpQueue();});}
+            });
+        }
+    }
 
     public TransferCenter()
         : this(new SleepBlocker())
@@ -75,8 +95,16 @@ public sealed class TransferCenter : Observable
     public TransferProgress Start(TransferRequest request, PanelSide panel, Action<TransferProgress>? onFinished = null)
     {
         var progress = TransferEngine.CreateProgress(request, panel);
-        Track(progress, onFinished);
-        _ = Task.Run(() => TransferEngine.RunAsync(request, progress));
+        progress.Queue();
+        void Submit()
+        {
+            Track(progress,onFinished);
+            _pending.Enqueue((request,progress));
+            if(request.Options?.Queue==true && _activeJobs==0) _queuePaused=true;
+            else if(request.Options?.Queue==false)_queuePaused=false;
+            PumpQueue();
+        }
+        if(_pump.Dispatcher.CheckAccess())Submit();else _pump.Dispatcher.BeginInvoke(Submit);
         return progress;
     }
 
@@ -115,6 +143,7 @@ public sealed class TransferCenter : Observable
 
     public void Remove(TransferProgress progress)
     {
+        if(progress.IsRunning)return;
         All.Remove(progress);
         OnAllPropertiesChanged();
     }

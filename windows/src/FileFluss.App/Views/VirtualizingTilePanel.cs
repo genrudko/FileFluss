@@ -29,6 +29,12 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel, IScrollInfo
         nameof(TileHeight), typeof(double), typeof(VirtualizingTilePanel),
         new FrameworkPropertyMetadata(172.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    public static readonly DependencyProperty GroupsProperty=DependencyProperty.Register(nameof(Groups),typeof(IReadOnlyList<GalleryGroup>),typeof(VirtualizingTilePanel),
+        new FrameworkPropertyMetadata(null,FrameworkPropertyMetadataOptions.AffectsMeasure|FrameworkPropertyMetadataOptions.AffectsRender));
+    public IReadOnlyList<GalleryGroup>? Groups{get=>(IReadOnlyList<GalleryGroup>?)GetValue(GroupsProperty);set=>SetValue(GroupsProperty,value);}
+    private IReadOnlyList<GalleryGroup>? _previousGroups;
+    private double _previousWidth=-1;
+
     /// <summary>Scroll step for the arrow buttons and one wheel line.</summary>
     private const double LineStep = 16;
 
@@ -56,13 +62,41 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel, IScrollInfo
     public (int Columns, int Rows) GridShape
         => (Math.Max(1, _layout.Columns), FileFluss.Core.Commands.KeyboardMarking.RowsFitting(_viewport.Height, _layout.TileHeight));
 
+    public int? MarkingTarget(FileFluss.Core.Commands.CursorKey key,int index,int count)
+    {
+        if(_layout.Sections.Count==0)return FileFluss.Core.Commands.KeyboardMarking.GridTarget(key,index,count,GridShape.Columns,GridShape.Rows);
+        // Group headers can reset the row's starting column. Vertical movement uses
+        // actual coordinates, selecting the nearest column in the next/previous row.
+        if(key is FileFluss.Core.Commands.CursorKey.Up or FileFluss.Core.Commands.CursorKey.Down)
+        {
+            var current=_layout.PositionOf(index);
+            int direction=key==FileFluss.Core.Commands.CursorKey.Up?-1:1;
+            for(int i=index+direction;i>=0&&i<count;i+=direction)
+            {
+                var next=_layout.PositionOf(i);
+                if(direction*(next.Y-current.Y)<=0)continue;
+                int best=i;
+                for(int j=i+direction;j>=0&&j<count&&_layout.PositionOf(j).Y==next.Y;j+=direction)
+                    if(Math.Abs(_layout.PositionOf(j).X-current.X)<Math.Abs(_layout.PositionOf(best).X-current.X))best=j;
+                return best;
+            }
+            return null;
+        }
+        return FileFluss.Core.Commands.KeyboardMarking.GridTarget(key,index,count,GridShape.Columns,GridShape.Rows);
+    }
+
     private int ItemCount => ItemsControl.GetItemsOwner(this) is { } owner ? owner.Items.Count : 0;
 
     // MARK: - Layout
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        _layout = new GalleryLayout(availableSize.Width, TileWidth, TileHeight, ItemCount);
+        if(_previousWidth!=availableSize.Width||_layout.Count!=ItemCount||_layout.TileWidth!=TileWidth||_layout.TileHeight!=TileHeight||!ReferenceEquals(_previousGroups,Groups))
+        {
+            _layout=new GalleryLayout(availableSize.Width,TileWidth,TileHeight,ItemCount,Groups);
+            _previousWidth=availableSize.Width;_previousGroups=Groups;
+        }
+        InvalidateVisual();
         UpdateScrollInfo(availableSize);
 
         var (first, last) = _layout.VisibleRange(_offset, _viewport.Height);
@@ -131,6 +165,23 @@ public sealed class VirtualizingTilePanel : VirtualizingPanel, IScrollInfo
         }
 
         return finalSize;
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        base.OnRender(dc);
+        if(_layout.Sections.Count==0)return;
+        var brush=TryFindResource("TextFillColorPrimaryBrush") as Brush??SystemColors.ControlTextBrush;
+        var line=TryFindResource("DividerStrokeColorDefaultBrush") as Brush??SystemColors.ControlDarkBrush;
+        foreach(var g in _layout.Sections)
+        {
+            double y=g.HeaderTop-_offset;
+            if(y+GalleryLayout.HeaderHeight<0||y>ActualHeight)continue;
+            var text=new FormattedText(g.Label+"  ("+g.Count+")",System.Globalization.CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,
+                new Typeface(new FontFamily("Segoe UI"),FontStyles.Normal,FontWeights.SemiBold,FontStretches.Normal),12,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip)
+                {MaxTextWidth=Math.Max(1,ActualWidth-16),Trimming=TextTrimming.CharacterEllipsis};
+            dc.DrawText(text,new Point(8,y+7));dc.DrawLine(new Pen(line,1),new Point(8,y+28),new Point(Math.Max(8,ActualWidth-8),y+28));
+        }
     }
 
     /// <summary>

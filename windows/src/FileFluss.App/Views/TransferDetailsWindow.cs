@@ -38,14 +38,26 @@ public sealed class TransferDetailsWindow : Window
     private bool _refreshPending;
     private readonly TextBlock _itemsHeader;
     private readonly Button _cancel;
+    private readonly Button _pause=new(){Content=L("Pause"),Margin=new Thickness(3)};
+    private readonly Button _retry=new(){Content=L("Retry failed files"),Margin=new Thickness(3)};
+    private readonly Button _expand=new(){Content=L("Compact view"),Margin=new Thickness(3)};
+    private readonly TextBlock _paths=new(){TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,6)};
+    private readonly TextBlock _counts=new(){TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,6)};
+    private readonly TransferSpeedGraph _graph;
+    private readonly StackPanel _extended=new();
+    private readonly TextBox _limit=new(){Width=75,Margin=new Thickness(4)};
+    private bool _compact;
+
 
     private TransferDetailsWindow(TransferProgress transfer)
     {
         _transfer = transfer;
         Title = L("Transfer Details");
-        Width = 460;
-        SizeToContent = SizeToContent.Height;
-        ResizeMode = ResizeMode.NoResize;
+        Width=690;Height=690;MinWidth=460;MinHeight=300;
+        ResizeMode=ResizeMode.CanResize;
+        _graph=new TransferSpeedGraph(transfer){Height=142,Margin=new Thickness(0,10,0,6)};
+        _limit.Text=(transfer.RateLimit/1024).ToString();
+
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
@@ -83,22 +95,29 @@ public sealed class TransferDetailsWindow : Window
             }
         };
 
-        Content = new StackPanel
-        {
-            Margin = new Thickness(22, 18, 22, 20),
-            Children =
-            {
-                _headline,
-                _notes,
-                _totalBar,
-                Divider(),
-                _currentPanel,
-                _figures,
-                _itemsHeader,
-                _items,
-                _cancel,
-            },
+        var footer=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};
+        _pause.Click+=(_,_)=>{if(_transfer.IsPaused)_transfer.Resume();else _transfer.Pause();};
+        _retry.Click+=async (_,_)=>{if(_transfer.RetryFailed is {} run){_retry.IsEnabled=false;try{await run();}catch(Exception e){MessageDialog.Error(this,L("Retry failed files"),e.Message);}finally{Refresh();}}};
+        _expand.Click+=(_,_)=>{_compact=!_compact;_extended.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;_items.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;_itemsHeader.Visibility=_compact?Visibility.Collapsed:Visibility.Visible;Height=_compact?390:690;_expand.Content=L(_compact?"Expanded view":"Compact view");};
+        var export=new Button{Content=L("Export report"),Margin=new Thickness(3)};
+        export.Click+=(_,_)=>{
+            var d=new Microsoft.Win32.SaveFileDialog{Filter="JSON (*.json)|*.json",FileName="filefluss-transfer.json"};
+            if(d.ShowDialog(this)!=true)return;
+            try{System.IO.File.WriteAllText(d.FileName,System.Text.Json.JsonSerializer.Serialize(new{_transfer.Id,_transfer.Operation,_transfer.SourceDescription,_transfer.DestinationDescription,_transfer.StartTime,_transfer.EndTime,_transfer.StatusText,_transfer.Results,_transfer.Arrivals,_transfer.ReportedBytes,_transfer.ExpectedBytes}));}
+            catch(Exception e){MessageDialog.Error(this,L("Export report"),e.Message);}
         };
+        var background=new Button{Content=L("Continue in background"),Margin=new Thickness(3)};background.Click+=(_,_)=>Close();
+        _cancel.Margin=new Thickness(3);foreach(var b in new[]{_expand,export,_retry,_pause,_cancel,background})footer.Children.Add(b);
+        var rate=new WrapPanel();rate.Children.Add(new TextBlock{Text=L("Rate limit (KiB/s; 0 = unlimited)"),VerticalAlignment=VerticalAlignment.Center});rate.Children.Add(_limit);
+        var applyRate=new Button{Content=L("Apply"),Margin=new Thickness(3)};
+        applyRate.Click+=(_,_)=>{if(long.TryParse(_limit.Text,out long n)&&n>=0&&n<=10L*1024*1024)_transfer.SetRateLimit(n*1024);};rate.Children.Add(applyRate);
+        _extended.Children.Add(_graph);_extended.Children.Add(rate);_extended.Children.Add(_figures);
+        var root=new DockPanel{Margin=new Thickness(18)};
+        DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);
+        var summary=new StackPanel{Children={_headline,_paths,_notes,_totalBar,_counts,Divider(),_currentPanel,_extended,_itemsHeader}};
+        DockPanel.SetDock(summary,Dock.Top);root.Children.Add(summary);root.Children.Add(_items);
+        _items.MaxHeight=double.PositiveInfinity;
+        Content=root;
 
         transfer.PropertyChanged += OnTransferChanged;
         Closed += (_, _) =>
@@ -199,7 +218,14 @@ public sealed class TransferDetailsWindow : Window
     private void Refresh()
     {
         var t = _transfer;
-        _headline.Text = t.StatusText;
+        _headline.Text=t.StatusText;
+        _paths.Text=(t.SourceDescription.Length>0?L("Source")+": "+t.SourceDescription+"\n":"")+(t.DestinationDescription.Length>0?L("Destination")+": "+t.DestinationDescription:"");
+        _counts.Text=$"{t.CompletedFiles:N0}/{t.TotalFiles:N0} {L("Files")} · {L("Transferred")}: {ByteFormatter.Format(t.ReportedBytes)} · {L("Failed")}: {t.FailureCount+t.PartialCount} · {L("Skipped")}: {t.SkippedCount}";
+        _graph.InvalidateVisual();
+        _pause.IsEnabled=t.IsRunning&&t.CanPause&&!t.IsQueued;_pause.Content=L(t.IsPaused?"Resume":"Pause");
+        _retry.IsEnabled=t.IsComplete&&t.RetryFailed is not null&&t.FailureCount>0;
+        _limit.IsEnabled=t.IsRunning&&t.CanPause;
+
         var notes = t.Notes;
         _notes.Text = string.Join("\n", notes.Select(n => "ℹ  " + n));
         _notes.Visibility = notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -231,6 +257,7 @@ public sealed class TransferDetailsWindow : Window
         var rows = new List<(string, string)>();
         if (!t.IsComplete)
         {
+            rows.Add((L("Avg. Speed"), t.AverageSpeedText));
             if (t.LiveSpeedText is { } speed)
             {
                 rows.Add((L("Speed"), speed));
@@ -276,7 +303,7 @@ public sealed class TransferDetailsWindow : Window
 
         var results = t.Results;
         _itemsHeader.Text = t.IsComplete ? L("Items ({0})", results.Count) : L("Finished so far ({0})", results.Count);
-        _itemsHeader.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _itemsHeader.Visibility = !_compact&&results.Count>0?Visibility.Visible:Visibility.Collapsed;
         AppendNew(_rows, results);
 
         _cancel.Visibility = t.IsComplete ? Visibility.Collapsed : Visibility.Visible;

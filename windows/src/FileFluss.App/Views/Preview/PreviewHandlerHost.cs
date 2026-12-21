@@ -28,6 +28,8 @@ public sealed class PreviewHandlerHost : HwndHost
     /// <summary>True when Windows has a preview handler registered for the file's extension.</summary>
     public static bool CanPreview(string path) => HandlerClsid(Path.GetExtension(path)) is not null;
 
+    public event EventHandler? PreviewFailed;
+
     public void Show(string path)
     {
         _pendingPath = path;
@@ -81,6 +83,7 @@ public sealed class PreviewHandlerHost : HwndHost
                 return;
             }
         }
+        PreviewFailed?.Invoke(this,EventArgs.Empty);
     }
 
     private bool TryLoad(Guid clsid, uint context, string path)

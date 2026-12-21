@@ -14,6 +14,8 @@ namespace FileFluss.Core.Providers.WebDav;
 /// </summary>
 public abstract class WebDavProviderBase : CloudProvider
 {
+    public override bool CanRenameWithoutOverwrite=>true;
+
     private protected WebDavProviderBase(Guid accountId, ICredentialStore credentials, HttpMessageHandler? handler)
         : base(accountId, credentials)
     {

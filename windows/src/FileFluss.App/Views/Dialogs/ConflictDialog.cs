@@ -23,7 +23,7 @@ public sealed class ConflictDialog : Window
     private ConflictDialog(ConflictInfo conflict)
     {
         Title = L("Replace or Skip");
-        Width = 560;
+        Width=790;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
@@ -55,20 +55,40 @@ public sealed class ConflictDialog : Window
         cards.Children.Add(source);
         cards.Children.Add(destination);
         root.Children.Add(cards);
+        var hashes=new TextBlock{TextWrapping=TextWrapping.Wrap,Margin=new Thickness(20,0,20,8)};
+        var check=new Button{Content=L("Compare SHA-256"),HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(20,0,20,8)};
+        check.IsEnabled=!conflict.Source.IsDirectory&&!conflict.Destination.IsDirectory;
+        var lifetime=new CancellationTokenSource();
+        Closed+=(_,_)=>{lifetime.Cancel();};
+        check.Click+=async (_,_)=>{
+            if(!MessageDialog.Confirm(this,L("Compare SHA-256"),L("Read both files to compare their content? Remote files up to 512 MiB may be downloaded."),L("Compare")))return;
+            check.IsEnabled=false;hashes.Text=L("Calculating…");
+            string folder=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"filefluss-compare-"+Guid.NewGuid().ToString("N"));
+            try{
+                System.IO.Directory.CreateDirectory(folder);
+                var a=await Task.Run(()=>Core.Services.FileInspection.Sha256Async(conflict.SourceProvider,conflict.Source,folder,null,lifetime.Token),lifetime.Token);
+                var b=await Task.Run(()=>Core.Services.FileInspection.Sha256Async(conflict.DestinationProvider,conflict.Destination,folder,null,lifetime.Token),lifetime.Token);
+                if(!lifetime.IsCancellationRequested)hashes.Text=L(a==b?"Contents match":"Contents differ")+"\n"+a+"\n"+b;
+            }catch(OperationCanceledException){}catch(Exception e){hashes.Text=e.Message;}
+            finally{try{System.IO.Directory.Delete(folder,true);}catch(Exception){}check.IsEnabled=!lifetime.IsCancellationRequested;}
+        };
+        root.Children.Add(check);root.Children.Add(hashes);
+
 
         _applyToAll = new CheckBox
         {
             Content = conflict.RemainingConflicts > 0 ? $"{L("Apply to all")} ({conflict.RemainingConflicts})" : L("Apply to all"),
             Margin = new Thickness(20, 0, 20, 12),
-            IsEnabled = conflict.RemainingConflicts > 0,
+            IsEnabled=true,
         };
         root.Children.Add(_applyToAll);
 
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(20, 4, 20, 20) };
+        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(20, 4, 20, 20) };
         buttons.Children.Add(MakeButton(L("Stop"), ConflictChoice.Stop, isCancel: true));
         buttons.Children.Add(MakeButton(L("Skip"), ConflictChoice.Skip));
         buttons.Children.Add(MakeButton(L("Keep Both"), ConflictChoice.KeepBoth));
-        buttons.Children.Add(MakeButton(L("Replace"), ConflictChoice.Replace, isDefault: true));
+        buttons.Children.Add(MakeButton(L("Replace if newer"), ConflictChoice.Newer));
+        buttons.Children.Add(MakeButton(L("Replace"), ConflictChoice.Replace));
         root.Children.Add(buttons);
         Content = root;
     }
@@ -153,6 +173,14 @@ public sealed class ConflictDialog : Window
         nameRow.Children.Add(icon);
         nameRow.Children.Add(new TextBlock { Text = item.Name, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
         panel.Children.Add(nameRow);
+        if(isLocal&&!item.IsDirectory&&FileFluss.Native.ShellMetadata.CanRead(item)&&ThumbnailCache.ShouldUseThumbnail(item,true))
+        {
+            var thumbnail=new Image{Height=100,Stretch=Stretch.Uniform,Margin=new Thickness(0,4,0,8)};
+            panel.Children.Add(thumbnail);
+            _=LoadThumbnailAsync();
+            async Task LoadThumbnailAsync(){try{thumbnail.Source=await Task.Run(()=>IconCache.Thumbnail(item.Path,160));}catch(Exception){}}
+        }
+
         if (age.Length > 0)
         {
             panel.Children.Add(new TextBlock { Text = age, Margin = new Thickness(0, 0, 0, 4) });

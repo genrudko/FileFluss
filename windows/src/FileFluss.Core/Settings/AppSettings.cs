@@ -44,6 +44,11 @@ public sealed class AppSettings : INotifyPropertyChanged
     private bool _showStatusBar = true;
     private bool _singlePaneMode;
     private bool _useRibbon = true;
+    private List<WorkspaceProfile> _workspaces=[];
+    private List<Search.AdvancedSearchPreset> _savedSearches=[],_searchHistory=[];
+    private bool _showFolderTree,_showPreviewPane,_showDetailsPane;
+    private List<FileTag> _customTags=[];
+    private double _previewPaneWidth=340;
     private bool _ribbonCollapsed;
     private List<KeyboardCommand> _quickAccessCommands = [];
     private bool _cacheAutoManage = true;
@@ -133,6 +138,14 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool SinglePaneMode { get => _singlePaneMode; set => Set(ref _singlePaneMode, value); }
 
     public bool UseRibbon { get => _useRibbon; set => Set(ref _useRibbon,value); }
+    public List<WorkspaceProfile> Workspaces {get=>_workspaces;set=>Set(ref _workspaces,(value??[]).Where(x=>x is not null).Take(WorkspaceProfile.MaxProfiles).Select(x=>x.Normalize()).ToList());}
+    public List<Search.AdvancedSearchPreset> SavedSearches {get=>_savedSearches;set=>Set(ref _savedSearches,(value??[]).Where(x=>x is not null).Take(50).ToList());}
+    public List<Search.AdvancedSearchPreset> SearchHistory {get=>_searchHistory;set=>Set(ref _searchHistory,(value??[]).Where(x=>x is not null).Take(20).ToList());}
+    public List<FileTag> CustomTags{get=>_customTags;set=>Set(ref _customTags,PortablePreferences.NormalizeTags(value).ToList());}
+    public bool ShowFolderTree {get=>_showFolderTree;set=>Set(ref _showFolderTree,value);}
+    public bool ShowPreviewPane {get=>_showPreviewPane;set=>Set(ref _showPreviewPane,value);}
+    public bool ShowDetailsPane {get=>_showDetailsPane;set=>Set(ref _showDetailsPane,value);}
+    public double PreviewPaneWidth {get=>_previewPaneWidth;set=>Set(ref _previewPaneWidth,double.IsFinite(value)?Math.Clamp(value,220,800):340);}
     public bool RibbonCollapsed { get => _ribbonCollapsed; set => Set(ref _ribbonCollapsed,value); }
     public List<KeyboardCommand> QuickAccessCommands { get => _quickAccessCommands; set => Set(ref _quickAccessCommands,(value ?? []).Where(Enum.IsDefined).Distinct().Take(8).ToList()); }
 
