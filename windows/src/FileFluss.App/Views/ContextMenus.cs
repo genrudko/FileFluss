@@ -45,7 +45,7 @@ public static class ContextMenus
             if (panel.IsLocal && panel.CurrentPath.Length > 0)
             {
                 items.Add(Item(L("Open in Terminal"), Glyphs.Terminal, Shortcut(KeyboardCommand.OpenInTerminal), () => _ = main.ExecuteAsync(KeyboardCommand.OpenInTerminal)));
-                items.Add(Item(L("Show in Explorer"), Glyphs.OpenFolder, null, () => ShellFileOperations.Open(panel.CurrentPath)));
+                items.Add(Item(L("Show in Explorer"), Glyphs.OpenFolder, null, () => ShellFileOperations.OpenFolderInExplorer(panel.CurrentPath)));
             }
 
             items.Add(Item(L("Refresh"), Glyphs.Refresh, Shortcut(KeyboardCommand.RefreshActive), () => _ = panel.RefreshAsync()));

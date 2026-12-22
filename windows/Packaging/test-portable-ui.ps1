@@ -432,19 +432,19 @@ try {
         $row.GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView()
         $rect=$row.Current.BoundingRectangle
         [SmokeWindow]::RightClick([int]($rect.X+[Math]::Min(50,$rect.Width/2)),[int]($rect.Y+$rect.Height/2),[uint32]$process.Id)
-        $condition=[System.Windows.Automation.AndCondition]::new(
+        $shellCondition=[System.Windows.Automation.AndCondition]::new(
             [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'FileFluss shell test tools'),
             [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id))
         Wait-Until {
-            $script:shellCascade=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+            $script:shellCascade=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$shellCondition)
             $script:shellCascade -and -not $script:shellCascade.Current.IsOffscreen
         } 'Registered Shell cascade is not visible directly in FileFluss.' 20
         $shellCascade.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
-        $condition=[System.Windows.Automation.AndCondition]::new(
+        $shellCondition=[System.Windows.Automation.AndCondition]::new(
             [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'FileFluss shell test selection'),
             [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id))
         Wait-Until {
-            $script:shellLeaf=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+            $script:shellLeaf=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$shellCondition)
             $script:shellLeaf -and -not $script:shellLeaf.Current.IsOffscreen
         } 'Registered Shell submenu did not populate.' 20
         $shellLeaf.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()

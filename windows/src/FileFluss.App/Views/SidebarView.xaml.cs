@@ -333,7 +333,7 @@ public partial class SidebarView : UserControl
                 break;
             case SidebarEntryKind.Drive when entry.Location is { IsOfflineDrive: false } drive:
                 menu.Items.Add(new Separator());
-                menu.Items.Add(ContextMenus.Item(L("Show in Explorer"), Glyphs.OpenFolder, null, () => ShellFileOperations.Open(drive.Path)));
+                menu.Items.Add(ContextMenus.Item(L("Show in Explorer"), Glyphs.OpenFolder, null, () => ShellFileOperations.OpenFolderInExplorer(drive.Path)));
                 menu.Items.Add(ContextMenus.Item(L("Storage Analysis"), Glyphs.Pie, null, () => Main.Shell.ShowStorageAnalysis(drive)));
                 menu.Items.Add(ContextMenus.Item(L("Properties"), Glyphs.Info, null, () => ShellFileOperations.ShowProperties(drive.Path, 0)));
                 if (entry.DriveId is { } driveId)

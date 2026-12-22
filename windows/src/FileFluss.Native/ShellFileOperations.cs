@@ -358,6 +358,10 @@ public static class ShellFileOperations
         ShellExecuteEx(ref info);
     }
 
+    /// <summary>Explicitly open Windows Explorer, even when another manager owns the folder verb.</summary>
+    public static void OpenFolderInExplorer(string path)
+        => Process.Start(new ProcessStartInfo(ExplorerPath) { ArgumentList = { path }, UseShellExecute = false })?.Dispose();
+
     /// <summary>Explorer with the items selected ("Show in Explorer").</summary>
     public static void RevealInExplorer(IReadOnlyList<string> paths)
     {
@@ -369,7 +373,7 @@ public static class ShellFileOperations
         var folder = Path.GetDirectoryName(paths[0]);
         if (folder is null)
         {
-            Process.Start(new ProcessStartInfo(ExplorerPath) { ArgumentList = { paths[0] }, UseShellExecute = false })?.Dispose();
+            OpenFolderInExplorer(paths[0]);
             return;
         }
 
