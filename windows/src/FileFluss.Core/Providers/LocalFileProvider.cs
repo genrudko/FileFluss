@@ -313,9 +313,19 @@ public sealed class LocalFileProvider : FileProvider
         CancellationToken cancellationToken)
     {
         var probes = drives.Select(drive => Task.Run(() => probe(drive), CancellationToken.None)).ToList();
+        return await CollectDriveProbesAsync(drives,probes,slow,Task.Delay(timeout,cancellationToken),cancellationToken).ConfigureAwait(false);
+    }
+
+    // Separate the deadline race from scheduling blocking OS probes. Tests can
+    // verify the exact completion/fallback semantics without assuming a worker
+    // thread is scheduled within an arbitrary 200 ms on a loaded CI runner.
+    internal static async Task<IReadOnlyList<CloudFileItem>> CollectDriveProbesAsync<T>(
+        IReadOnlyList<T> drives,IReadOnlyList<Task<CloudFileItem?>> probes,
+        Func<T,CloudFileItem?> slow,Task deadline,CancellationToken cancellationToken)
+    {
         var all = Task.WhenAll(probes);
         _ = all.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
-        await Task.WhenAny(all, Task.Delay(timeout, cancellationToken)).ConfigureAwait(false);
+        await Task.WhenAny(all,deadline).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
 
         var items = new List<CloudFileItem>(drives.Count);

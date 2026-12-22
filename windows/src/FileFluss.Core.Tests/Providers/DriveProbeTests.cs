@@ -40,27 +40,20 @@ public sealed class DriveProbeTests
     [Fact]
     public async Task ADriveThatDoesNotAnswerIsListedWithoutWaitingForIt()
     {
-        using var release = new ManualResetEventSlim();
-        var watch = Stopwatch.StartNew();
-        var items = await LocalFileProvider.ProbeDrivesAsync(
+        var slow=new TaskCompletionSource<CloudFileItem?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var deadline=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending=LocalFileProvider.CollectDriveProbesAsync(
             ["C:", "Z:"],
-            root =>
-            {
-                if (root == "Z:")
-                {
-                    release.Wait(TimeSpan.FromSeconds(30));
-                }
-
-                return Drive(root, used: 5);
-            },
-            root => Drive(root, used: 0),
-            TimeSpan.FromMilliseconds(200),
-            CancellationToken.None);
-        release.Set();
-
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"took {watch.Elapsed}");
-        Assert.Equal(["C:", "Z:"], items.Select(i => i.Path));
-        Assert.Equal([5L, 0L], items.Select(i => i.Size));
+            [Task.FromResult<CloudFileItem?>(Drive("C:",used:5)),slow.Task],
+            root=>Drive(root,used:0),deadline.Task,CancellationToken.None);
+        try{
+            Assert.False(pending.IsCompleted);
+            deadline.SetResult();
+            var items=await pending.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.False(slow.Task.IsCompleted);
+            Assert.Equal(["C:","Z:"],items.Select(i=>i.Path));
+            Assert.Equal([5L,0L],items.Select(i=>i.Size));
+        }finally{slow.TrySetResult(Drive("Z:",used:5));}
     }
 
     [Fact]
