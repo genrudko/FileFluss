@@ -22,6 +22,7 @@ public sealed record WorkspaceProfile
     public bool UseRibbon {get;init;}=true;
     public bool RibbonCollapsed {get;init;}
     public bool ShowTree {get;init;}
+    public bool ShowTreeCapacity {get;init;}
     public bool ShowPreview {get;init;}
     public bool ShowDetails {get;init;}
     public double PreviewWidth {get;init;}=340;

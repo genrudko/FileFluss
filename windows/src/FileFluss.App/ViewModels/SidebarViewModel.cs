@@ -20,6 +20,7 @@ public enum SidebarEntryKind
     Account,
     AddAccount,
     Vault,
+    Folder,
 }
 
 /// <summary>One row of a sidebar: a favourite, a drive or a cloud account.</summary>
@@ -104,6 +105,8 @@ public sealed class SidebarEntry : Observable
     public bool IsCapacityLow => Capacity?.UsedFraction >= 0.9;
 
     public bool IsOffline { get; init; }
+
+    public bool IsNetwork { get; init; }
 
     public bool IsSelected
     {
@@ -201,6 +204,7 @@ public sealed class SidebarViewModel : Observable
             OnPropertyChanged(nameof(ShowTransfers));
             OnPropertyChanged(nameof(ShowFolderSizes));
             OnPropertyChanged(nameof(ShowAddAccount));
+            OnPropertyChanged(nameof(ShowTreeCapacity));
             OnPropertyChanged(nameof(IsCompact));
         };
         panel.LocationChanged += (_, _) => UpdateSelection();
@@ -242,6 +246,7 @@ public sealed class SidebarViewModel : Observable
     public bool ShowFolderSizes => _services.Settings.ShowSidebarFolderSizes && FolderSizes.Count > 0;
 
     public bool ShowAddAccount => _services.Settings.ShowSidebarAddAccount;
+    public bool ShowTreeCapacity => _services.Settings.ShowTreeCapacity;
 
     /// <summary>Icon-only mode.</summary>
     public bool IsCompact
@@ -489,6 +494,7 @@ public sealed class SidebarViewModel : Observable
                 ToolTip = tooltip,
                 Capacity = CloudStorageQuota.FromCapacity(drive.Free, drive.Total),
                 Glyph = drive.Type == DriveType.Network ? Glyphs.NetworkDrive : Glyphs.HardDrive,
+                IsNetwork = drive.Type == DriveType.Network,
                 DriveId = online.FirstOrDefault(d => d.RootPath is { } r && string.Equals(r.TrimEnd('\\'), root.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))?.Id,
             };
 
@@ -513,6 +519,7 @@ public sealed class SidebarViewModel : Observable
                     _ => Glyphs.HardDrive,
                 },
                 DriveId = drive.Id,
+                IsNetwork = drive.Kind == Core.Search.DriveKind.Network,
                 IsOffline = true,
                 RestingTrailing = L("Offline"),
                 Trailing = L("Offline"),
@@ -537,6 +544,8 @@ public sealed class SidebarViewModel : Observable
                 Title = account.DisplayName,
                 Location = PanelLocation.Cloud(account.Id, account.EffectiveRootPath),
                 Account = account,
+                IsNetwork = account.ProviderType is CloudProviderType.Ftp or CloudProviderType.Sftp or CloudProviderType.Nfs or CloudProviderType.Smb or CloudProviderType.WebDav
+                    || account.ProviderType.Category() == ProviderCategory.Nas,
                 Glyph = account.ProviderType is CloudProviderType.Nfs or CloudProviderType.Smb ? Glyphs.NetworkDrive : Glyphs.Cloud,
                 Capacity = account.IsConnected && !account.IsOfflineMode ? _services.Accounts.CachedQuota(account.Id) : null,
                 IsConnected = _services.Accounts.IsSignedIn(account),

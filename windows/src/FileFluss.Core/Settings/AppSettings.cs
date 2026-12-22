@@ -46,7 +46,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     private bool _useRibbon = true;
     private List<WorkspaceProfile> _workspaces=[];
     private List<Search.AdvancedSearchPreset> _savedSearches=[],_searchHistory=[];
-    private bool _showFolderTree,_showPreviewPane,_showDetailsPane;
+    private bool _showFolderTree=true,_showTreeCapacity,_showPreviewPane,_showDetailsPane;
     private List<FileTag> _customTags=[];
     private double _previewPaneWidth=340;
     private double _leftPaneRatio=.5;
@@ -144,6 +144,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     public List<Search.AdvancedSearchPreset> SearchHistory {get=>_searchHistory;set=>Set(ref _searchHistory,(value??[]).Where(x=>x is not null).Take(20).ToList());}
     public List<FileTag> CustomTags{get=>_customTags;set=>Set(ref _customTags,PortablePreferences.NormalizeTags(value).ToList());}
     public bool ShowFolderTree {get=>_showFolderTree;set=>Set(ref _showFolderTree,value);}
+    public bool ShowTreeCapacity {get=>_showTreeCapacity;set=>Set(ref _showTreeCapacity,value);}
     public bool ShowPreviewPane {get=>_showPreviewPane;set=>Set(ref _showPreviewPane,value);}
     public bool ShowDetailsPane {get=>_showDetailsPane;set=>Set(ref _showDetailsPane,value);}
     public double PreviewPaneWidth {get=>_previewPaneWidth;set=>Set(ref _previewPaneWidth,double.IsFinite(value)?Math.Clamp(value,220,800):340);}

@@ -12,6 +12,7 @@ public sealed record PortablePreferences
     public bool UseRibbon {get;init;}=true;
     public bool RibbonCollapsed {get;init;}
     public bool ShowFolderTree {get;init;}
+    public bool ShowTreeCapacity {get;init;}
     public bool ShowPreviewPane {get;init;}
     public bool ShowDetailsPane {get;init;}
     public bool SinglePaneMode {get;init;}
@@ -33,7 +34,7 @@ public sealed record PortablePreferences
     public List<KeyboardCommand> QuickAccessCommands {get;init;}=[];
     public List<FileTag> CustomTags {get;init;}=[];
     public static PortablePreferences Capture(AppSettings s)=>new(){
-        UseRibbon=s.UseRibbon,RibbonCollapsed=s.RibbonCollapsed,ShowFolderTree=s.ShowFolderTree,ShowPreviewPane=s.ShowPreviewPane,
+        UseRibbon=s.UseRibbon,RibbonCollapsed=s.RibbonCollapsed,ShowFolderTree=s.ShowFolderTree,ShowTreeCapacity=s.ShowTreeCapacity,ShowPreviewPane=s.ShowPreviewPane,
         ShowDetailsPane=s.ShowDetailsPane,SinglePaneMode=s.SinglePaneMode,ShowHiddenFiles=s.ShowHiddenFiles,HideFileExtensions=s.HideFileExtensions,ShowStatusBar=s.ShowStatusBar,
         NameAutoResize=s.NameAutoResize,PreviewPaneWidth=s.PreviewPaneWidth,LeftPaneRatio=s.LeftPaneRatio,LeftSidebarWidth=s.LeftSidebarWidth,RightSidebarWidth=s.RightSidebarWidth,Language=s.Language,
         RowSize=s.RowSize,LeftViewMode=s.LeftViewMode,RightViewMode=s.RightViewMode,LocalColumns=[..s.LocalColumns],CloudColumns=[..s.CloudColumns],
@@ -47,7 +48,7 @@ public sealed record PortablePreferences
     public void Apply(AppSettings s)
     {
         if(Version!=1)throw new FormatException("Unsupported preferences version.");
-        s.UseRibbon=UseRibbon;s.RibbonCollapsed=RibbonCollapsed;s.ShowFolderTree=ShowFolderTree;s.ShowPreviewPane=ShowPreviewPane;s.ShowDetailsPane=ShowDetailsPane;
+        s.UseRibbon=UseRibbon;s.RibbonCollapsed=RibbonCollapsed;s.ShowFolderTree=ShowFolderTree;s.ShowTreeCapacity=ShowTreeCapacity;s.ShowPreviewPane=ShowPreviewPane;s.ShowDetailsPane=ShowDetailsPane;
         s.SinglePaneMode=SinglePaneMode;s.ShowHiddenFiles=ShowHiddenFiles;s.HideFileExtensions=HideFileExtensions;s.ShowStatusBar=ShowStatusBar;s.NameAutoResize=NameAutoResize;
         s.PreviewPaneWidth=Width(PreviewPaneWidth,340,220,800);s.LeftPaneRatio=Width(LeftPaneRatio,.5,.15,.85);s.LeftSidebarWidth=Width(LeftSidebarWidth,220,44,480);s.RightSidebarWidth=Width(RightSidebarWidth,220,44,480);
         if(Enum.IsDefined(Language))s.Language=Language;if(Enum.IsDefined(RowSize))s.RowSize=RowSize;

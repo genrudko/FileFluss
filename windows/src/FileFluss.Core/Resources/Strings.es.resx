@@ -930,7 +930,7 @@
     <value>Mover al panel derecho</value>
   </data>
   <data name="Add to Favorites" xml:space="preserve">
-    <value>Añadir a Favoritos</value>
+    <value>Añadir a favoritos</value>
   </data>
   <data name="Calculate Folder Size" xml:space="preserve">
     <value>Calcular tamaño de la carpeta</value>
@@ -5699,5 +5699,44 @@ Ahora: {2}
   </data>
   <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
     <value>Deshacer y rehacer solo pueden renombrar archivos dentro del mismo volumen.</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menú</value>
+  </data>
+  <data name="Expanded ribbon" xml:space="preserve">
+    <value>Cinta expandida</value>
+  </data>
+  <data name="Collapsed ribbon" xml:space="preserve">
+    <value>Cinta contraída</value>
+  </data>
+  <data name="Command panel mode" xml:space="preserve">
+    <value>Modo del panel de comandos</value>
+  </data>
+  <data name="Storage capacity" xml:space="preserve">
+    <value>Capacidad de almacenamiento</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Select a date" xml:space="preserve">
+    <value>Seleccionar fecha</value>
+  </data>
+  <data name="Open Quick Share" xml:space="preserve">
+    <value>Abrir Quick Share</value>
+  </data>
+  <data name="Drag the files below into Quick Share." xml:space="preserve">
+    <value>Arrastra los archivos de abajo a Quick Share.</value>
+  </data>
+  <data name="Choose the receiving device in Quick Share." xml:space="preserve">
+    <value>Elige el dispositivo receptor en Quick Share.</value>
+  </data>
+  <data name="Open the installed Quick Share app manually, then drag the files into its window." xml:space="preserve">
+    <value>Abre Quick Share manualmente y arrastra los archivos a su ventana.</value>
+  </data>
+  <data name="Copy paths" xml:space="preserve">
+    <value>Copiar rutas</value>
+  </data>
+  <data name="Paths copied." xml:space="preserve">
+    <value>Rutas copiadas.</value>
   </data>
 </root>

@@ -13,22 +13,22 @@ public class UpdateLookupTests
     /// <summary>Both apps release from one repository; the Mac's release is newest here.</summary>
     private const string Releases = """
         [
-          { "tag_name": "v0.9.0", "draft": false, "prerelease": false, "body": "Mac", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/v0.9.0",
+          { "tag_name": "v0.9.0", "draft": false, "prerelease": false, "body": "Mac", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/v0.9.0",
             "assets": [
-              { "name": "FileFluss-v0.9.0.dmg", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v0.9.0/FileFluss-v0.9.0.dmg" },
-              { "name": "appcast.xml", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v0.9.0/appcast.xml" }
+              { "name": "FileFluss-v0.9.0.dmg", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v0.9.0/FileFluss-v0.9.0.dmg" },
+              { "name": "appcast.xml", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v0.9.0/appcast.xml" }
             ] },
-          { "tag_name": "win-v1.2.0", "draft": false, "prerelease": true, "body": "beta", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.2.0", "assets": [] },
-          { "tag_name": "win-v1.3.0", "draft": true, "prerelease": false, "body": "draft", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.3.0", "assets": [] },
-          { "tag_name": "win-v1.0.2", "draft": false, "prerelease": false, "body": "Fixes", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.0.2",
+          { "tag_name": "win-v1.2.0", "draft": false, "prerelease": true, "body": "beta", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.2.0", "assets": [] },
+          { "tag_name": "win-v1.3.0", "draft": true, "prerelease": false, "body": "draft", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.3.0", "assets": [] },
+          { "tag_name": "win-v1.0.2", "draft": false, "prerelease": false, "body": "Fixes", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.0.2",
             "assets": [
-              { "name": "FileFluss-1.0.2-arm64-portable.zip", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.2/FileFluss-1.0.2-arm64-portable.zip" },
-              { "name": "FileFluss-1.0.2-x64-portable.zip", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.2/FileFluss-1.0.2-x64-portable.zip" },
-              { "name": "FileFluss-Setup-1.0.2-arm64.exe", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.2/FileFluss-Setup-1.0.2-arm64.exe" },
-              { "name": "FileFluss-Setup-1.0.2-x64.exe", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.2/FileFluss-Setup-1.0.2-x64.exe" },
-              { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.2/SHA256SUMS.txt" }
+              { "name": "FileFluss-1.0.2-arm64-portable.zip", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/win-v1.0.2/FileFluss-1.0.2-arm64-portable.zip" },
+              { "name": "FileFluss-1.0.2-x64-portable.zip", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/win-v1.0.2/FileFluss-1.0.2-x64-portable.zip" },
+              { "name": "FileFluss-Setup-1.0.2-arm64.exe", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/win-v1.0.2/FileFluss-Setup-1.0.2-arm64.exe" },
+              { "name": "FileFluss-Setup-1.0.2-x64.exe", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/win-v1.0.2/FileFluss-Setup-1.0.2-x64.exe" },
+              { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/win-v1.0.2/SHA256SUMS.txt" }
             ] },
-          { "tag_name": "win-v1.0.1", "draft": false, "prerelease": false, "body": "Older", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.0.1", "assets": [] }
+          { "tag_name": "win-v1.0.1", "draft": false, "prerelease": false, "body": "Older", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.0.1", "assets": [] }
         ]
         """;
 
@@ -40,7 +40,7 @@ public class UpdateLookupTests
         Assert.NotNull(update);
         Assert.Equal("1.0.2", update.Version);
         Assert.Equal("Fixes", update.ReleaseNotes);
-        Assert.Equal("https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.0.2", update.ReleasePage.ToString());
+        Assert.Equal("https://github.com/genrudko/FileFluss/releases/tag/win-v1.0.2", update.ReleasePage.ToString());
     }
 
     [Fact]
@@ -69,18 +69,18 @@ public class UpdateLookupTests
     {
         var update = UpdateLookup.Newest(Releases, "1.0.0", architecture)!;
 
-        Assert.Equal($"https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.2/FileFluss-Setup-1.0.2-{architecture}.exe", update.Installer!.ToString());
-        Assert.Equal($"https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.2/FileFluss-1.0.2-{architecture}-portable.zip", update.Portable!.ToString());
-        Assert.Equal("https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.2/SHA256SUMS.txt", update.Checksums!.ToString());
+        Assert.Equal($"https://github.com/genrudko/FileFluss/releases/download/win-v1.0.2/FileFluss-Setup-1.0.2-{architecture}.exe", update.Installer!.ToString());
+        Assert.Equal($"https://github.com/genrudko/FileFluss/releases/download/win-v1.0.2/FileFluss-1.0.2-{architecture}-portable.zip", update.Portable!.ToString());
+        Assert.Equal("https://github.com/genrudko/FileFluss/releases/download/win-v1.0.2/SHA256SUMS.txt", update.Checksums!.ToString());
     }
 
     [Fact]
     public void AMissingArchitecture_HasNoInstaller()
     {
         const string json = """
-            [{ "tag_name": "win-v2.0.0", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v2.0.0", "assets": [
-                { "name": "FileFluss-Setup-2.0.0-x64.exe", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/win-v2.0.0/FileFluss-Setup-2.0.0-x64.exe" },
-                { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/win-v2.0.0/SHA256SUMS.txt" }
+            [{ "tag_name": "win-v2.0.0", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v2.0.0", "assets": [
+                { "name": "FileFluss-Setup-2.0.0-x64.exe", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/win-v2.0.0/FileFluss-Setup-2.0.0-x64.exe" },
+                { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/win-v2.0.0/SHA256SUMS.txt" }
             ] }]
             """;
 
@@ -97,7 +97,7 @@ public class UpdateLookupTests
         Assert.Null(UpdateLookup.Newest(page, "1.0.0", "x64"));
 
         const string asset = """
-            [{ "tag_name": "win-v9.0.0", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v9.0.0", "assets": [
+            [{ "tag_name": "win-v9.0.0", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v9.0.0", "assets": [
                 { "name": "FileFluss-Setup-9.0.0-x64.exe", "browser_download_url": "http://evil.example/setup.exe" }
             ] }]
             """;
@@ -108,8 +108,8 @@ public class UpdateLookupTests
     public void TagsThatAreNotPlainVersions_AreIgnored()
     {
         const string json = """
-            [{ "tag_name": "win-v9.0.0/../../x", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/x", "assets": [] },
-             { "tag_name": "win-v", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v", "assets": [] }]
+            [{ "tag_name": "win-v9.0.0/../../x", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/x", "assets": [] },
+             { "tag_name": "win-v", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v", "assets": [] }]
             """;
         Assert.Null(UpdateLookup.Newest(json, "1.0.0", "x64"));
     }
@@ -142,8 +142,8 @@ public class UpdateLookupTests
     {
         const string json = """
         [
-          { "tag_name": "win-v1.6.0-beta.2", "draft": false, "prerelease": true, "body": "b2", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.6.0-beta.2", "assets": [] },
-          { "tag_name": "win-v1.6.0-beta.1", "draft": false, "prerelease": true, "body": "b1", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.6.0-beta.1", "assets": [] }
+          { "tag_name": "win-v1.6.0-beta.2", "draft": false, "prerelease": true, "body": "b2", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.6.0-beta.2", "assets": [] },
+          { "tag_name": "win-v1.6.0-beta.1", "draft": false, "prerelease": true, "body": "b1", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.6.0-beta.1", "assets": [] }
         ]
         """;
         Assert.Equal("1.6.0-beta.2", UpdateLookup.Newest(json, "1.6.0-beta.1", "x64")?.Version);
@@ -153,8 +153,8 @@ public class UpdateLookupTests
 
         const string withRelease = """
         [
-          { "tag_name": "win-v1.6.0", "draft": false, "prerelease": false, "body": "final", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.6.0", "assets": [] },
-          { "tag_name": "win-v1.6.0-beta.2", "draft": false, "prerelease": true, "body": "b2", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.6.0-beta.2", "assets": [] }
+          { "tag_name": "win-v1.6.0", "draft": false, "prerelease": false, "body": "final", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.6.0", "assets": [] },
+          { "tag_name": "win-v1.6.0-beta.2", "draft": false, "prerelease": true, "body": "b2", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.6.0-beta.2", "assets": [] }
         ]
         """;
         Assert.Equal("1.6.0", UpdateLookup.Newest(withRelease, "1.6.0-beta.1", "x64")?.Version);
@@ -167,27 +167,27 @@ public class UpdateLookupTests
     /// </summary>
     private const string JointReleases = """
         [
-          { "tag_name": "v1.7.0", "draft": false, "prerelease": false, "body": "Both", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/v1.7.0",
+          { "tag_name": "v1.7.0", "draft": false, "prerelease": false, "body": "Both", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/v1.7.0",
             "assets": [
-              { "name": "FileFluss-v1.7.0.dmg", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/FileFluss-v1.7.0.dmg" },
-              { "name": "FileFluss-1.7.0.zip", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/FileFluss-1.7.0.zip" },
-              { "name": "appcast.xml", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/appcast.xml" },
-              { "name": "FileFluss-1.7.0-x64-portable.zip", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/FileFluss-1.7.0-x64-portable.zip" },
-              { "name": "FileFluss-Setup-1.7.0-x64.exe", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/FileFluss-Setup-1.7.0-x64.exe" },
-              { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/SHA256SUMS.txt" }
+              { "name": "FileFluss-v1.7.0.dmg", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0/FileFluss-v1.7.0.dmg" },
+              { "name": "FileFluss-1.7.0.zip", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0/FileFluss-1.7.0.zip" },
+              { "name": "appcast.xml", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0/appcast.xml" },
+              { "name": "FileFluss-1.7.0-x64-portable.zip", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0/FileFluss-1.7.0-x64-portable.zip" },
+              { "name": "FileFluss-Setup-1.7.0-x64.exe", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0/FileFluss-Setup-1.7.0-x64.exe" },
+              { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0/SHA256SUMS.txt" }
             ] },
-          { "tag_name": "v1.7.0-beta.1", "draft": false, "prerelease": true, "body": "Joint beta", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/v1.7.0-beta.1",
+          { "tag_name": "v1.7.0-beta.1", "draft": false, "prerelease": true, "body": "Joint beta", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/v1.7.0-beta.1",
             "assets": [
-              { "name": "FileFluss-v1.7.0-beta.1.dmg", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0-beta.1/FileFluss-v1.7.0-beta.1.dmg" },
-              { "name": "FileFluss-Setup-1.7.0-beta.1-x64.exe", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0-beta.1/FileFluss-Setup-1.7.0-beta.1-x64.exe" },
-              { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0-beta.1/SHA256SUMS.txt" }
+              { "name": "FileFluss-v1.7.0-beta.1.dmg", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0-beta.1/FileFluss-v1.7.0-beta.1.dmg" },
+              { "name": "FileFluss-Setup-1.7.0-beta.1-x64.exe", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0-beta.1/FileFluss-Setup-1.7.0-beta.1-x64.exe" },
+              { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.7.0-beta.1/SHA256SUMS.txt" }
             ] },
-          { "tag_name": "win-v1.6.0-beta.2", "draft": false, "prerelease": true, "body": "Windows beta", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v1.6.0-beta.2", "assets": [] },
-          { "tag_name": "v1.6", "draft": false, "prerelease": false, "body": "Mac only", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/v1.6",
+          { "tag_name": "win-v1.6.0-beta.2", "draft": false, "prerelease": true, "body": "Windows beta", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v1.6.0-beta.2", "assets": [] },
+          { "tag_name": "v1.6", "draft": false, "prerelease": false, "body": "Mac only", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/v1.6",
             "assets": [
-              { "name": "FileFluss-v1.6.dmg", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.6/FileFluss-v1.6.dmg" },
-              { "name": "FileFluss-1.6.zip", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.6/FileFluss-1.6.zip" },
-              { "name": "appcast.xml", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.6/appcast.xml" }
+              { "name": "FileFluss-v1.6.dmg", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.6/FileFluss-v1.6.dmg" },
+              { "name": "FileFluss-1.6.zip", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.6/FileFluss-1.6.zip" },
+              { "name": "appcast.xml", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.6/appcast.xml" }
             ] }
         ]
         """;
@@ -199,17 +199,17 @@ public class UpdateLookupTests
 
         Assert.Equal("1.7.0", update.Version);
         Assert.Equal("Both", update.ReleaseNotes);
-        Assert.Equal("https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/FileFluss-Setup-1.7.0-x64.exe", update.Installer!.ToString());
-        Assert.Equal("https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/FileFluss-1.7.0-x64-portable.zip", update.Portable!.ToString());
-        Assert.Equal("https://github.com/rana-gmbh/FileFluss/releases/download/v1.7.0/SHA256SUMS.txt", update.Checksums!.ToString());
+        Assert.Equal("https://github.com/genrudko/FileFluss/releases/download/v1.7.0/FileFluss-Setup-1.7.0-x64.exe", update.Installer!.ToString());
+        Assert.Equal("https://github.com/genrudko/FileFluss/releases/download/v1.7.0/FileFluss-1.7.0-x64-portable.zip", update.Portable!.ToString());
+        Assert.Equal("https://github.com/genrudko/FileFluss/releases/download/v1.7.0/SHA256SUMS.txt", update.Checksums!.ToString());
     }
 
     [Fact]
     public void AMacOnlyRelease_IsNotOffered_EvenWhereItsNumberIsNewer()
     {
         const string macOnly = """
-            [{ "tag_name": "v1.6", "draft": false, "prerelease": false, "body": "Mac only", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/v1.6",
-               "assets": [{ "name": "FileFluss-v1.6.dmg", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/v1.6/FileFluss-v1.6.dmg" }] }]
+            [{ "tag_name": "v1.6", "draft": false, "prerelease": false, "body": "Mac only", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/v1.6",
+               "assets": [{ "name": "FileFluss-v1.6.dmg", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/v1.6/FileFluss-v1.6.dmg" }] }]
             """;
 
         Assert.True(UpdateLookup.IsNewer("1.6", "1.6.0-beta.2"));
@@ -234,10 +234,10 @@ public class UpdateLookupTests
     public void TagsThatMerelyStartWithV_AreIgnored()
     {
         const string json = """
-            [{ "tag_name": "vintage", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/vintage", "assets": [
-                { "name": "FileFluss-Setup-intage-x64.exe", "browser_download_url": "https://github.com/rana-gmbh/FileFluss/releases/download/vintage/FileFluss-Setup-intage-x64.exe" }
+            [{ "tag_name": "vintage", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/vintage", "assets": [
+                { "name": "FileFluss-Setup-intage-x64.exe", "browser_download_url": "https://github.com/genrudko/FileFluss/releases/download/vintage/FileFluss-Setup-intage-x64.exe" }
             ] },
-             { "tag_name": "v", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/v", "assets": [] }]
+             { "tag_name": "v", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/v", "assets": [] }]
             """;
         Assert.Null(UpdateLookup.Newest(json, "1.0.0", "x64"));
     }
@@ -270,7 +270,7 @@ public class UpdateLookupTests
     [Fact]
     public async Task FetchAsync_AsksGitHubForTheReleaseList()
     {
-        var http = new FakeHttpHandler().OnJson(HttpMethod.Get, "api.github.com/repos/rana-gmbh/FileFluss/releases", Releases);
+        var http = new FakeHttpHandler().OnJson(HttpMethod.Get, "api.github.com/repos/genrudko/FileFluss/releases", Releases);
 
         var update = await UpdateLookup.FetchAsync("1.0.0", http, "x64");
 
@@ -327,17 +327,18 @@ public class UpdateLookupTests
     }
 
     [Theory]
-    [InlineData("https://evil.example/rana-gmbh/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
+    [InlineData("https://evil.example/genrudko/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
     [InlineData("https://github.com/someone-else/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
-    [InlineData("https://github.com/rana-gmbh/FileFluss/releases/download/win-v1.0.0/FileFluss-Setup-9.0.0-x64.exe")]
-    [InlineData("https://github.com/rana-gmbh/FileFluss/releases/download/win-v9.0.0/../../../../evil/FileFluss-Setup-9.0.0-x64.exe")]
-    [InlineData("https://github.com:8443/rana-gmbh/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
-    [InlineData("https://user@github.com/rana-gmbh/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
-    [InlineData("https://github.com.evil.example/rana-gmbh/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
+    [InlineData("https://github.com/rana-gmbh/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
+    [InlineData("https://github.com/genrudko/FileFluss/releases/download/win-v1.0.0/FileFluss-Setup-9.0.0-x64.exe")]
+    [InlineData("https://github.com/genrudko/FileFluss/releases/download/win-v9.0.0/../../../../evil/FileFluss-Setup-9.0.0-x64.exe")]
+    [InlineData("https://github.com:8443/genrudko/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
+    [InlineData("https://user@github.com/genrudko/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
+    [InlineData("https://github.com.evil.example/genrudko/FileFluss/releases/download/win-v9.0.0/FileFluss-Setup-9.0.0-x64.exe")]
     public void AssetsOutsideThisReleaseOfThisRepository_AreIgnored(string url)
     {
         var json = $$"""
-            [{ "tag_name": "win-v9.0.0", "html_url": "https://github.com/rana-gmbh/FileFluss/releases/tag/win-v9.0.0", "assets": [
+            [{ "tag_name": "win-v9.0.0", "html_url": "https://github.com/genrudko/FileFluss/releases/tag/win-v9.0.0", "assets": [
                 { "name": "FileFluss-Setup-9.0.0-x64.exe", "browser_download_url": "{{url}}" },
                 { "name": "SHA256SUMS.txt", "browser_download_url": "{{url.Replace("FileFluss-Setup-9.0.0-x64.exe", "SHA256SUMS.txt", StringComparison.Ordinal)}}" }
             ] }]

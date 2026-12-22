@@ -62,6 +62,12 @@ public partial class App : Application
 
             // Logos and the shell's first icons are decoded on other threads while the window is built.
             IconCache.Prewarm(services.Accounts.Accounts.Select(a => a.ProviderType.LogoAssetName()));
+            var systemUiCulture=System.Globalization.CultureInfo.CurrentUICulture;
+            void ApplyFrameworkCulture()
+            {
+                System.Globalization.CultureInfo.CurrentUICulture=Localization.CultureFor(Localization.Current)??systemUiCulture;
+            }
+            Localization.LanguageChanged+=(_,_)=>ApplyFrameworkCulture();
             Localization.Use(services.Settings.Language);
             ThemeBrushes.Install(this);
 

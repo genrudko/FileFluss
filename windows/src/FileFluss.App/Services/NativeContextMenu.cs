@@ -12,18 +12,37 @@ namespace FileFluss.App.Services;
 public static class NativeContextMenu
 {
     private static readonly Guid SfUiObject=new("3981e225-f559-11d3-8e3a-00c04f6837d5");
-    public static bool InvokeNamed(Window owner,IReadOnlyList<string> paths,string label)
-        => WithMenu(owner,paths,(menu,ctx,hwnd)=>{
-            var count=GetMenuItemCount(menu);
-            for(uint i=0;i<count;i++){
-                var title=new StringBuilder(512);GetMenuString(menu,i,title,title.Capacity,0x400);
-                var id=GetMenuItemID(menu,(int)i);
-                if(id is >0 and <0x8000 && title.ToString().Replace("&","").Contains(label,StringComparison.OrdinalIgnoreCase)){
-                    Invoke(ctx,hwnd,id);return true;
+    // Only the intended share command, not unrelated verbs that merely contain a brand name.
+    internal static bool IsQuickShareVerb(string text)
+    {
+        var title=text.Split('\t')[0].Replace("&","").Trim().TrimEnd('…').Trim();
+        return new[]{"Quick Share","Send with Quick Share","Send using Quick Share",
+            "Nearby Share","Send with Nearby Share",
+            "Отправить с помощью Quick Share","Отправить через Quick Share",
+            "Отправить с Quick Share","Mit Quick Share senden","Mit Quick Share teilen",
+            "Enviar con Quick Share","Partager avec Quick Share","Envoyer avec Quick Share",
+            "使用 Quick Share 发送","透過 Quick Share 傳送"}.Contains(title,StringComparer.OrdinalIgnoreCase);
+    }
+    public static bool InvokeQuickShare(Window owner,IReadOnlyList<string> paths)
+    {
+        bool invoking=false;
+        try{
+            return WithMenu(owner,paths,(menu,ctx,hwnd)=>{
+                var count=GetMenuItemCount(menu);
+                for(uint i=0;i<count;i++){
+                    var title=new StringBuilder(512);GetMenuString(menu,i,title,title.Capacity,0x400);
+                    var id=GetMenuItemID(menu,(int)i);
+                    if(id is >0 and <0x8000 && IsQuickShareVerb(title.ToString())){
+                        invoking=true;Invoke(ctx,hwnd,id);return true;
+                    }
                 }
-            }
-            return false;
-        });
+                return false;
+            });
+        }
+        // A modern packaged extension may have no classic IContextMenu binding.
+        // Do not retry a command whose invocation has already begun.
+        catch(COMException)when(!invoking){return false;}
+    }
     public static bool Show(Window owner,IReadOnlyList<string> paths)
         => WithMenu(owner,paths,(menu,ctx,hwnd)=>{
             var source=HwndSource.FromHwnd(hwnd);

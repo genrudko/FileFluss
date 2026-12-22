@@ -68,7 +68,7 @@ public sealed class AboutWindow : Window
     /// The Mac and Windows apps release together, under one <c>v*</c> tag each time; older
     /// Windows-only releases are tagged <c>win-v*</c>. The list shows them all, newest first.
     /// </summary>
-    public const string ReleasesUrl = "https://github.com/rana-gmbh/FileFluss/releases";
+    public const string ReleasesUrl = "https://github.com/genrudko/FileFluss/releases";
 
     /// <summary>macOS <c>updateSection</c>: "Check for Updates" and when the last check ran.</summary>
     private StackPanel UpdateSection()

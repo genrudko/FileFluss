@@ -970,3 +970,18 @@
 "Replacement could not be completed. Check recovery paths: %@; %@." = "Replacement could not be completed. Check recovery paths: %@; %@.";
 "Previous version retained at %@." = "Previous version retained at %@.";
 "Undo and redo can only rename files within the same volume." = "Undo and redo can only rename files within the same volume.";
+
+"Menu" = "Menu";
+"Expanded ribbon" = "Expanded ribbon";
+"Collapsed ribbon" = "Collapsed ribbon";
+"Command panel mode" = "Command panel mode";
+"Storage capacity" = "Storage capacity";
+"Network" = "Network";
+"Add to Favorites" = "Add to Favorites";
+"Select a date" = "Select a date";
+"Open Quick Share" = "Open Quick Share";
+"Drag the files below into Quick Share." = "Drag the files below into Quick Share.";
+"Choose the receiving device in Quick Share." = "Choose the receiving device in Quick Share.";
+"Open the installed Quick Share app manually, then drag the files into its window." = "Open the installed Quick Share app manually, then drag the files into its window.";
+"Copy paths" = "Copy paths";
+"Paths copied." = "Paths copied.";

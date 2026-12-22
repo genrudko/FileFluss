@@ -42,7 +42,7 @@ public sealed class ModernizationTests : IDisposable
     [Fact]
     public void WorkspaceRoundTripUsesFreshIdentityAndClampedLayout()
     {
-        var p=new WorkspaceProfile{Name="  Production  ",PreviewWidth=9999,LeftSidebarWidth=0,LeftPaneRatio=.72,ShowPreview=true,SinglePane=true};
+        var p=new WorkspaceProfile{Name="  Production  ",PreviewWidth=9999,LeftSidebarWidth=0,LeftPaneRatio=.72,ShowPreview=true,SinglePane=true,ShowTree=true,ShowTreeCapacity=true};
         var json=WorkspaceProfile.Export(p);
         var copy=WorkspaceProfile.Import(json);
         Assert.NotEqual(p.Id,copy.Id);
@@ -51,6 +51,8 @@ public sealed class ModernizationTests : IDisposable
         Assert.Equal(44,copy.LeftSidebarWidth);
         Assert.Equal(.72,copy.LeftPaneRatio);
         Assert.True(copy.ShowPreview);
+        Assert.True(copy.ShowTree);
+        Assert.True(copy.ShowTreeCapacity);
         Assert.True(copy.SinglePane);
         Assert.NotEmpty(copy.Left.Tabs);
         Assert.Throws<InvalidDataException>(()=>WorkspaceProfile.Import(json.Replace("\"Version\": 1","\"Version\": 9")));
@@ -58,11 +60,14 @@ public sealed class ModernizationTests : IDisposable
     [Fact]
     public void PreferencesIgnoreUnlistedSecretsAndValidateValues()
     {
-        var p=PortablePreferences.Import("""{"Version":1,"ShowFolderTree":true,"PreviewPaneWidth":9000,"Credentials":{"token":"SENSITIVE_TEST_SENTINEL"},"CustomTags":[]}""");
+        var p=PortablePreferences.Import("""{"Version":1,"ShowFolderTree":true,"ShowTreeCapacity":true,"PreviewPaneWidth":9000,"Credentials":{"token":"SENSITIVE_TEST_SENTINEL"},"CustomTags":[]}""");
         Assert.DoesNotContain("SENSITIVE_TEST_SENTINEL",p.Export());
         var s=new AppSettings();
         p.Apply(s);
         Assert.True(s.ShowFolderTree);
+        Assert.True(s.ShowTreeCapacity);
+        Assert.True(new AppSettings().ShowFolderTree);
+        Assert.False(new AppSettings().ShowTreeCapacity);
         Assert.Equal(800,s.PreviewPaneWidth);
         Assert.Throws<FormatException>(()=>PortablePreferences.Import("""{"Version":99}"""));
     }

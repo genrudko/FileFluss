@@ -20,8 +20,7 @@ internal sealed class TransferPreparationWindow : Window
     private readonly IReadOnlyList<CloudFileItem> _items;
     private readonly ComboBox _target=new(){DisplayMemberPath="Name",MinWidth=220};
     private readonly TextBox _path=new(),_include=new(),_exclude=new(),_min=new(),_max=new(),_rate=new(){Text="0"};
-    private readonly DatePicker _after=new(){Language=System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag),SelectedDateFormat=DatePickerFormat.Short},
-        _before=new(){Language=System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag),SelectedDateFormat=DatePickerFormat.Short};
+    private readonly LocalizedDatePicker _after=new(),_before=new();
     private readonly CheckBox _move=new(){Content=L("Move files")},_preserve=new(){Content=L("Preserve modification dates"),IsChecked=true},
         _verify=new(){Content=L("Verify SHA-256 after copying")};
     private readonly ComboBox _policy=new(),_parallel=new(){ItemsSource=Enumerable.Range(1,8),SelectedIndex=3};
@@ -95,7 +94,7 @@ internal sealed class TransferPreparationWindow : Window
         if(t.Id is null){if(!Path.IsPathFullyQualified(path))throw new ArgumentException(L("Enter an absolute path."));path=Path.GetFullPath(path);}
         else{if(!path.StartsWith('/')||CloudPath.IsTraversalName(path)||path.Any(char.IsControl))throw new ArgumentException(L("Enter an absolute path."));path=CloudPath.Normalize(path);}
         long? Num(TextBox b){if(string.IsNullOrWhiteSpace(b.Text))return null;if(!long.TryParse(b.Text,out long n)||n<0)throw new ArgumentException(L("Invalid number."));return n;}
-        var filter=new TransferFilter(_include.Text,_exclude.Text,Num(_min),Num(_max),_after.SelectedDate is {} a?new DateTimeOffset(a):null,_before.SelectedDate is {} z?new DateTimeOffset(z.AddDays(1).AddTicks(-1)):null);
+        var filter=new TransferFilter(_include.Text,_exclude.Text,Num(_min),Num(_max),_after.SelectedDate is {} a?new DateTimeOffset(a):null,_before.SelectedDate is {} z?new DateTimeOffset(z.Date.AddTicks(TimeSpan.TicksPerDay-1)):null);
         _=filter.Compile();
         var move=_move.IsChecked==true;
         if(move&&filter.IsActive)throw new InvalidOperationException(L("Filtered jobs are copy-only; sources are retained."));

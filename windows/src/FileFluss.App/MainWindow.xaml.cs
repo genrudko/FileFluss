@@ -56,7 +56,7 @@ public partial class MainWindow : Window, IShell
         services.Transfers.PropertyChanged += (_, _) => UpdateTransfersButton();
         services.SettingsStore.Changed += (_, name) =>
         {
-            if (name is null or nameof(AppSettings.CustomBindings) or nameof(AppSettings.KeyboardPreset))
+            if (name is null or nameof(AppSettings.CustomBindings) or nameof(AppSettings.KeyboardPreset) or nameof(AppSettings.UseRibbon))
             {
                 BuildMenu();
             }
@@ -96,8 +96,8 @@ public partial class MainWindow : Window, IShell
             foreach (var sidebar in new[] { vm.LeftSidebar, vm.RightSidebar })
             {
                 if (sidebar.IsCompact) continue;
-                if (sidebar.IsSectionExpanded("drives")) _ = sidebar.RefreshDriveCapacitiesAsync();
-                if (sidebar.IsSectionExpanded("cloud")) sidebar.RefreshQuotas();
+                if (sidebar.IsSectionExpanded("drives") || sidebar.IsSectionExpanded("network")) _ = sidebar.RefreshDriveCapacitiesAsync();
+                if (sidebar.IsSectionExpanded("cloud") || sidebar.IsSectionExpanded("network")) sidebar.RefreshQuotas();
             }
         };
         Loaded += (_, _) => storageTimer.Start();
@@ -323,7 +323,7 @@ public partial class MainWindow : Window, IShell
         }
 
         var file = new MenuItem { Header = "_" + L("File") };
-        file.Items.Add(ContextMenus.Item(L("Toggle ribbon"), null, null, () => _services.Settings.UseRibbon = !_services.Settings.UseRibbon));
+
         file.Items.Add(Cmd(KeyboardCommand.NewFolder));
         file.Items.Add(new Separator());
         file.Items.Add(Cmd(KeyboardCommand.Rename));
@@ -431,6 +431,7 @@ public partial class MainWindow : Window, IShell
         tools.Items.Add(ContextMenus.Item(L("Preview pane"),null,"Alt+P",TogglePreview));
         tools.Items.Add(ContextMenus.Item(L("Details pane"),null,null,ToggleDetails));
         tools.Items.Add(ContextMenus.Item(L("Folder tree"),null,null,()=>_services.Settings.ShowFolderTree=!_services.Settings.ShowFolderTree));
+        tools.Items.Add(ContextMenus.Item(L("Storage capacity"),null,null,()=>_services.Settings.ShowTreeCapacity=!_services.Settings.ShowTreeCapacity));
         MainMenu.Items.Add(tools);
 
         var help = new MenuItem { Header = "_" + L("Help") };
@@ -438,7 +439,7 @@ public partial class MainWindow : Window, IShell
         help.Items.Add(ContextMenus.Item(L("FileFluss Homepage"), null, null, () => Core.Net.BrowserLauncher.Open("https://www.filefluss.de")));
         help.Items.Add(new Separator());
         help.Items.Add(ContextMenus.Item(L("Check for Updates…"), null, null, () => RequestUpdateCheck(null)));
-        help.Items.Add(ContextMenus.Item(L("GitHub Repository"), null, null, () => Core.Net.BrowserLauncher.Open("https://github.com/rana-gmbh/FileFluss")));
+        help.Items.Add(ContextMenus.Item(L("GitHub Repository"), null, null, () => Core.Net.BrowserLauncher.Open("https://github.com/genrudko/FileFluss")));
 
         // macOS 1.5.2: the repository copy, because that one exists at every moment the app ships.
         help.Items.Add(ContextMenus.Item(L("Privacy Policy"), null, null, () => Core.Net.BrowserLauncher.Open(PrivacyPolicyUrl)));
@@ -461,6 +462,18 @@ public partial class MainWindow : Window, IShell
         foreach (var top in MainMenu.Items.OfType<MenuItem>())
         {
             top.SubmenuOpened += (_, _) => UpdateMenuState(top);
+        }
+        // Keep every traditional command available without a second full menu bar.
+        if (_services.Settings.UseRibbon)
+        {
+            var root = new MenuItem { Header = L("Menu") };
+            while (MainMenu.Items.Count > 0)
+            {
+                var item = MainMenu.Items[0];
+                MainMenu.Items.RemoveAt(0);
+                root.Items.Add(item);
+            }
+            MainMenu.Items.Add(root);
         }
     }
 

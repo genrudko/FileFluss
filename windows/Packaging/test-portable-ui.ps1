@@ -90,6 +90,34 @@ function Wait-Until([scriptblock]$condition,[string]$failure,[int]$seconds=12) {
     } while ((Get-Date) -lt $deadline)
     throw $failure
 }
+function Set-CommandMode($root,[string]$name) {
+    $selector=Find-Id $root 'CommandModeSelector'
+    if (-not $selector -or $selector.Current.IsOffscreen) {throw 'Command mode selector not visible.'}
+    $selection=$selector.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern)
+    if (@($selection.Current.GetSelection() | ForEach-Object {$_.Current.Name}) -contains $name) {return}
+    $selector.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Wait-Until {
+        $current=Find-Id $root 'CommandModeSelector'
+        $choice=Find-Named $current $name
+        if (-not $choice) {
+            $condition=[System.Windows.Automation.AndCondition]::new(
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$name),
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$root.Current.ProcessId),
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::ListItem))
+            $choice=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+        }
+        if ($choice -and -not $choice.Current.IsOffscreen) {$script:modeChoice=$choice;return $true}
+        return $false
+    } "Command mode option missing: $name" 10
+    $script:modeChoice.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Wait-Until {
+        $current=Find-Id $root 'CommandModeSelector'
+        $current -and -not $current.Current.IsOffscreen -and
+            (@($current.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection() | ForEach-Object {$_.Current.Name}) -contains $name)
+    } "Command mode did not switch: $name" 10
+    $current=Find-Id $root 'CommandModeSelector'
+    $current.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+}
 function Tab-Buttons($panel) {
     $condition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NavigationTabSelect')
     # The tab strip is non-virtualized. Offscreen tabs still belong to its
@@ -201,6 +229,7 @@ try {
         'sidebarFavorites.left'=@(@{id=[Guid]::NewGuid().ToString();displayName='ff-pin-target';icon='folder';location=@{kind='local';path=(Join-Path $fixture 'ff-pin-target')}})
     }
     $settings.UseRibbon = $false
+    $settings.ShowFolderTree = $false
     $settings | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $data 'settings.json')
     $process = Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
     $deadline = (Get-Date).AddSeconds(40)
@@ -465,6 +494,8 @@ try {
     $persisted.SinglePaneMode=$true
     $persisted.UseRibbon=$true
     $persisted.RibbonCollapsed=$false
+    $persisted.ShowFolderTree=$false
+    $persisted.ShowTreeCapacity=$false
     $persisted | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $data 'settings.json')
     $process=Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
     $main=$null
@@ -485,11 +516,17 @@ try {
     $viewTab.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'View ribbon commands missing.'
     Save-Window $main 'ribbon-view-ru.png'
-    $collapse=Find-Id $main 'RibbonCollapse'
-    $collapse.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Set-CommandMode $main 'Свёрнутая лента'
     Wait-Until { $null -eq (Find-Id $main 'RibbonChooseColumns') } 'Ribbon did not collapse.'
-    (Find-Id $main 'RibbonCollapse').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Save-Window $main 'ribbon-collapsed-ru.png'
+    Set-CommandMode $main 'Развёрнутая лента'
     Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'Ribbon did not expand.'
+    Set-CommandMode $main 'Компактная панель'
+    Wait-Until { $null -eq (Find-Id $main 'RibbonTabView') } 'Compact mode did not hide ribbon.'
+    Save-Window $main 'ribbon-compact-ru.png'
+    Set-CommandMode $main 'Развёрнутая лента'
+    Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'Could not restore ribbon from compact mode.'
+    Write-Host 'PASS: all three command modes can be selected and reversed using the same visible control.'
     (Find-Id $main 'RibbonChooseColumns').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $dialogHwnd=[IntPtr]::Zero
     Wait-Until {
@@ -550,7 +587,30 @@ try {
     Invoke-Modern $main 'RibbonPreviewPane'
     Invoke-Modern $main 'RibbonFolderTree'
     Wait-Until { $tree=Find-Id $main 'SidebarFolderTree';$tree -and -not $tree.Current.IsOffscreen } 'Folder tree did not appear.'
+    foreach($id in @('SidebarDriveList','SidebarAccountList')){
+        $old=Find-Id $main $id
+        if($old -and -not $old.Current.IsOffscreen){throw "Duplicate flat navigation visible: $id"}
+    }
+    $tree=Find-Id $main 'SidebarFolderTree'
+    $group=Find-Id $tree 'SidebarGroupdrives'
+    if(-not $group){throw 'Unified local drive group missing.'}
+    $group.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    $rootCondition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'SidebarResourceRoot')
+    Wait-Until { $tree.FindAll([System.Windows.Automation.TreeScope]::Descendants,$rootCondition).Count -gt 0 } 'No local roots appeared.' 20
+    $roots=@($tree.FindAll([System.Windows.Automation.TreeScope]::Descendants,$rootCondition))
+    if(@($roots | ForEach-Object {$_.Current.Name} | Select-Object -Unique).Count -ne $roots.Count){throw 'Duplicated root names in unified tree.'}
+    $driveLetter=[IO.Path]::GetPathRoot($fixture).TrimEnd('\')
+    $drive=@($roots | Where-Object {$_.Current.Name.Contains($driveLetter)}) | Select-Object -First 1
+    if(-not $drive){throw "Fixture drive root not found: $driveLetter"}
+    $drive.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    $firstFolder=$fixture.Substring(3).Split('\')[0]
+    Wait-Until {Find-Named $drive $firstFolder} 'Lazy drive expansion did not list the actual directory.' 25
+    $drive.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+    Invoke-Modern $main 'RibbonStorageCapacity'
+    Wait-Until { $bar=Find-Id $tree 'SidebarTreeCapacityBar';$bar -and -not $bar.Current.IsOffscreen } 'Optional capacity not visible in unified tree.' 15
+    Invoke-Modern $main 'RibbonStorageCapacity'
     Save-Window $main 'folder-tree-ru.png'
+    Write-Host 'PASS: single root per resource, lazy drive expansion and optional capacity.'
     Invoke-Modern $main 'RibbonFolderTree'
     Invoke-Modern $main 'RibbonTabTools'
     Invoke-Modern $main 'RibbonAdvancedSearch'
@@ -563,6 +623,16 @@ try {
     } 'Advanced search did not return fixture.' 30
     Save-Window $search 'advanced-search-ru.png'
     Close-ModernDialog $search
+    $row=Find-Named (Find-Id $left 'NavigationFileList') 'ff-modern-file.txt'
+    $row.SetFocus()
+    $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Invoke-Modern $main 'RibbonTabShare'
+    Invoke-Modern $main 'RibbonQuickShare'
+    $handoff=Open-ModernDialog 'Quick Share' 'QuickShareDragSelection'
+    if(-not (Find-Named (Find-Id $handoff 'QuickShareDragSelection') 'ff-modern-file.txt')){throw 'Quick Share handoff omitted selected file.'}
+    Save-Window $handoff 'quick-share-handoff-ru.png'
+    Close-ModernDialog $handoff
+    Write-Host 'PASS: Quick Share fallback exposes the actual selection without an installed shell extension.'
     Invoke-Modern $main 'RibbonTabHome'
     if ((Find-Id $main 'RibbonTabHome').Current.Name -ne 'Главная') {throw 'Ribbon Home translation is incorrect.'}
     Save-Window $main 'ribbon-home-ru.png'
@@ -627,7 +697,7 @@ try {
     Close-ModernDialog $details
     Write-Host 'PASS: real rate-limited 8 MiB transfer, live measured speed and verified arrival.'
     Write-Host 'PASS: embedded preview, folder tree, advanced search, rename preview and verified prepared copy.'
-    (Find-Id $main 'RibbonCompact').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Set-CommandMode $main 'Компактная панель'
     Wait-Until { $null -eq (Find-Id $main 'RibbonTabView') } 'Compact mode did not hide ribbon.'
     if (-not [SmokeWindow]::PostMessage($mainHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero) -or
         -not $process.WaitForExit(30000) -or $process.ExitCode -ne 0) {throw 'Ribbon app did not exit cleanly.'}
@@ -636,9 +706,7 @@ try {
     Write-Host 'PASS: actual ribbon, collapse/expand, column chooser and persisted compact switch.'
     # Reopen the same portable in the dark theme and verify the actual command surface.
     Set-ItemProperty -Path $themeKey -Name AppsUseLightTheme -Value 0
-    $persisted.UseRibbon=$true
-    $persisted.RibbonCollapsed=$false
-    $persisted | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $data 'settings.json')
+    # Do not edit the persisted mode. Recovery must work after a real restart.
     $process=Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
     $main=$null
     Wait-Until {
@@ -646,7 +714,7 @@ try {
         if ($process.HasExited) { throw "Dark ribbon app exited: $($process.ExitCode)" }
         if ($process.MainWindowHandle -ne 0) {
             $script:darkMain=[System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
-            return $null -ne (Find-Id $script:darkMain 'RibbonTabView')
+            return $null -ne (Find-Id $script:darkMain 'CommandModeSelector')
         }
         return $false
     } 'Dark ribbon controls not found.' 40
@@ -654,6 +722,9 @@ try {
     $mainHwnd=[IntPtr]$main.Current.NativeWindowHandle
     [void][SmokeWindow]::ShowWindow($mainHwnd,3)
     [void][SmokeWindow]::SetForegroundWindow($mainHwnd)
+    if(Find-Id $main 'RibbonTabView'){throw 'Compact mode did not survive restart.'}
+    Set-CommandMode $main 'Развёрнутая лента'
+    Wait-Until {Find-Id $main 'RibbonTabHome'} 'Could not recover ribbon after restart.'
     Save-Window $main 'ribbon-home-dark-ru.png'
     Invoke-Modern $main 'RibbonTabView'
     Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'Dark View commands missing.'
@@ -663,7 +734,7 @@ try {
     Write-Host 'PASS: new ribbon renders in both Windows color themes.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;unifiedTree=$true;quickShareHandoff=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }

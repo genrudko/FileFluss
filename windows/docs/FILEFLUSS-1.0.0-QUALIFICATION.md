@@ -1,18 +1,18 @@
-# FileFluss 1.0.0-rc.2 — qualification scope
+# FileFluss 1.0.0-rc.3 — qualification scope
 
 This is a Windows x64 portable release candidate, not an accepted production release.
 The owner-approved baseline is the complete R1–R14 plan in FILEFLUSS-1.0.0-PLAN.md.
-The previous qualified 0.2.0-beta.1 package remains the rollback artifact.
+The previous qualified RC2 package and 0.2.0-beta.1 remain rollback artifacts.
 
 | Requirement | Implementation / test evidence |
 |---|---|
 | R1 | Expanded column model, Windows Shell metadata and provider metadata; per-tab column layouts, width and order. |
 | R2 | Detailed and gallery layouts, group/sort settings, view and New/context menus; shell integration is conditional on registered handlers. |
-| R3 | Collapsible ribbon with vector command icons, compact mode and quick access, command availability; both Windows themes in portable UI smoke. |
-| R4 | Share links, clipboard path, Windows sharing, email and installed Google Quick Share handoff. Remote staging is explicit and bounded. |
+| R3 | Responsive grouped ribbon, larger vector commands, one persistent expanded/collapsed/compact selector and quick access; portable smoke covers mode round trip and restart in both Windows themes. |
+| R4 | Share links, clipboard path, Windows sharing, email and installed Google Quick Share handoff. Remote staging is explicit and bounded. If the classic Quick Share verb is unavailable, the registered client can be opened via Windows AppsFolder and the selected files dragged into the official client. No private CLI or automatic delivery is assumed. |
 | R5 | Resizable preview/details pane with safe built-in previews, available registered handlers, cancellation and bounded preview cache. |
 | R6 | Name/mask/regex, type, size, date field, metadata/tags and supported text search; provider/native/index/offline/live source scopes, presets and result operations. |
-| R7 | Lazy bounded directory tree and synchronized selection. Existing favorites, capacity bars and cloud accounts preserved. |
+| R7 | Unified lazy bounded resource tree replaces flat drives/accounts when enabled, preserves branches on ordinary refresh, and synchronizes selection. Favorites, vaults, optional capacity bars, flat and icon-only modes remain available. |
 | R8 | Named workspaces, pane ratio and sidebar/preview geometry, both tab sets, view profiles and credential-free interchange. |
 | R9 | Prepared copy/move with filter/estimate/rate/conflict/verification options; real speed/progress graph, per-file status and errors, queue/pause/cancel, retry/history/reports. |
 | R10 | Batch rename preview, regex bounds, templates, numbering, collisions, swaps and per-item outcomes. |
@@ -41,6 +41,8 @@ The previous qualified 0.2.0-beta.1 package remains the rollback artifact.
 - Remote content/preview/checksum retrieval is explicit or bounded by its selected operation.
   Unknown metadata, unavailable providers, partial search/scan results and unsupported handlers
   remain visible as such. Advanced cached results are snapshots, not proof of current existence.
+- Advanced search results use the selected date field; incomplete content reads are identified. Temporary remote text is stored in a private bounded staging directory.
+- Update lookup and release URLs are scoped to genrudko/FileFluss, not upstream release assets. Existing verification requirements remain unchanged.
 - Final acceptance, installation on the owner's PC, merge to main and stable release are separate.
 
 Exact final CI, protocol fixture results, archive SHA-256/CRC, screenshots and acceptance state

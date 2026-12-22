@@ -5700,4 +5700,43 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
     <value>Rückgängig und Wiederholen können Dateien nur innerhalb desselben Volumes umbenennen.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menü</value>
+  </data>
+  <data name="Expanded ribbon" xml:space="preserve">
+    <value>Erweitertes Menüband</value>
+  </data>
+  <data name="Collapsed ribbon" xml:space="preserve">
+    <value>Reduziertes Menüband</value>
+  </data>
+  <data name="Command panel mode" xml:space="preserve">
+    <value>Befehlsleistenmodus</value>
+  </data>
+  <data name="Storage capacity" xml:space="preserve">
+    <value>Speicherkapazität</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Netzwerk</value>
+  </data>
+  <data name="Select a date" xml:space="preserve">
+    <value>Datum auswählen</value>
+  </data>
+  <data name="Open Quick Share" xml:space="preserve">
+    <value>Quick Share öffnen</value>
+  </data>
+  <data name="Drag the files below into Quick Share." xml:space="preserve">
+    <value>Ziehen Sie die Dateien unten in Quick Share.</value>
+  </data>
+  <data name="Choose the receiving device in Quick Share." xml:space="preserve">
+    <value>Wählen Sie das Empfangsgerät in Quick Share.</value>
+  </data>
+  <data name="Open the installed Quick Share app manually, then drag the files into its window." xml:space="preserve">
+    <value>Öffnen Sie Quick Share manuell und ziehen Sie die Dateien in das Fenster.</value>
+  </data>
+  <data name="Copy paths" xml:space="preserve">
+    <value>Pfade kopieren</value>
+  </data>
+  <data name="Paths copied." xml:space="preserve">
+    <value>Pfade kopiert.</value>
+  </data>
 </root>

@@ -22,8 +22,7 @@ public sealed class AdvancedSearchWindow:Window
     private readonly MainViewModel _main;
     private readonly TextBox _name=new(),_extensions=new(),_min=new(),_max=new(),_propertyText=new(),_tag=new(),_content=new(),_exclude=new();
     private readonly ComboBox _mode=new(),_type=new(),_property=new(),_saved=new(),_dateField=new();
-    private readonly DatePicker _after=new(){Language=System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag),SelectedDateFormat=DatePickerFormat.Short},
-        _before=new(){Language=System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag),SelectedDateFormat=DatePickerFormat.Short};
+    private readonly LocalizedDatePicker _after=new(),_before=new();
     private readonly CheckBox _recursive=new(){Content=L("Include subfolders"),IsChecked=true},
         _live=new(){Content=L("Live traversal of remote sources")},_remoteContent=new(){Content=L("Read small remote text files")};
     private readonly ListBox _sources=new(){SelectionMode=SelectionMode.Multiple,MaxHeight=145};
@@ -36,6 +35,8 @@ public sealed class AdvancedSearchWindow:Window
     private CancellationTokenSource? _work;
     private bool _closed;
     private long _remoteBudget;
+    private bool _contentIncomplete;
+    private readonly DataGridTextColumn _resultDate=new();
     private const int HitLimit=10000;
     private sealed record SourceChoice(AdvancedSearchSource Source,string Caption)
     {public override string ToString()=>Caption;}
@@ -47,6 +48,8 @@ public sealed class AdvancedSearchWindow:Window
     {
         _main=main;Owner=main.Shell.Window;
         System.Windows.Automation.AutomationProperties.SetAutomationId(_name,"AdvancedSearchName");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_after,"AdvancedSearchDateFrom");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_before,"AdvancedSearchDateTo");
         System.Windows.Automation.AutomationProperties.SetAutomationId(_start,"AdvancedSearchStart");
         System.Windows.Automation.AutomationProperties.SetAutomationId(_results,"AdvancedSearchResults");
         System.Windows.Automation.AutomationProperties.SetAutomationId(_status,"AdvancedSearchStatus");Title=L("Advanced search");Width=1060;Height=740;MinWidth=780;MinHeight=560;
@@ -92,15 +95,18 @@ public sealed class AdvancedSearchWindow:Window
         top.Children.Add(open);top.Children.Add(copy);DockPanel.SetDock(top,Dock.Top);right.Children.Add(top);
         DockPanel.SetDock(_status,Dock.Bottom);right.Children.Add(_status);
         foreach(var (label,property,width) in new[]{("Name","Name",170),("Source","Source",120),("Full path","Path",230),("Size","Bytes",100),("Date Modified","Date",140),("Property","Property",130),("Tags","Tags",120),("Origin","Origin",110)})
-            _results.Columns.Add(new DataGridTextColumn{Header=L(label),
-                Binding=new Binding(property=="Bytes"?"SizeText":property),
-                SortMemberPath=property=="Date"?"DateValue":property,Width=width});
+        {
+            var column=property=="Date"?_resultDate:new DataGridTextColumn();
+            column.Header=L(label);column.Binding=new Binding(property=="Bytes"?"SizeText":property);
+            column.SortMemberPath=property=="Date"?"DateValue":property;column.Width=width;
+            _results.Columns.Add(column);
+        }
         _results.ItemsSource=_hits;_results.MouseDoubleClick+=async (_,_)=>await OpenAsync();
         var group=new Button{Content=L("Group by"),Margin=new Thickness(4)};top.Children.Add(group);
         group.Click+=(_,_)=>{
             var view=CollectionViewSource.GetDefaultView(_hits);var menu=new ContextMenu{PlacementTarget=group};
             foreach(var (label,prop) in new[]{("None",""),("Source","Source"),("Tags","Tags"),("Date Modified","Date")})
-                menu.Items.Add(ContextMenus.Item(L(label),null,null,()=>{view.GroupDescriptions.Clear();if(prop.Length>0)view.GroupDescriptions.Add(new PropertyGroupDescription(prop));}));
+                menu.Items.Add(ContextMenus.Item(prop=="Date"?_resultDate.Header.ToString()!:L(label),null,null,()=>{view.GroupDescriptions.Clear();if(prop.Length>0)view.GroupDescriptions.Add(new PropertyGroupDescription(prop));}));
             group.ContextMenu=menu;menu.IsOpen=true;
         };
         var previewButton=new Button{Content=L("Preview pane"),Margin=new Thickness(4)};top.Children.Add(previewButton);
@@ -159,7 +165,7 @@ public sealed class AdvancedSearchWindow:Window
             Extensions=_extensions.Text,MinBytes=Number(_min),MaxBytes=Number(_max),
             DateField=((Option<FileListColumn>)_dateField.SelectedItem).Value,
             ModifiedAfter=_after.SelectedDate is {} a?new DateTimeOffset(a):null,
-            ModifiedBefore=_before.SelectedDate is {} b?new DateTimeOffset(b.AddDays(1).AddTicks(-1)):null,
+            ModifiedBefore=_before.SelectedDate is {} b?new DateTimeOffset(b.Date.AddTicks(TimeSpan.TicksPerDay-1)):null,
             Property=((Option<FileListColumn?>)_property.SelectedItem).Value,PropertyText=_propertyText.Text,Tag=_tag.Text,Content=_content.Text,
             Exclusions=_exclude.Text,Recursive=_recursive.IsChecked==true,Live=_live.IsChecked==true,RemoteContent=_remoteContent.IsChecked==true};
     }
@@ -175,7 +181,8 @@ public sealed class AdvancedSearchWindow:Window
             L("Live search lists remote folders. The search is limited and can be canceled."),L("Search")))return;
         if(criteria.RemoteContent&&!string.IsNullOrWhiteSpace(criteria.Content)&&!MessageDialog.Confirm(this,L("Advanced search"),
             L("Read small remote text files? Total downloaded content is limited to 16 MB."),L("Search")))return;
-        using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(5));_work=cts;_start.IsEnabled=false;_cancel.IsEnabled=true;_hits.Clear();_remoteBudget=16L*1024*1024;
+        using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(5));_work=cts;_start.IsEnabled=false;_cancel.IsEnabled=true;_hits.Clear();_remoteBudget=16L*1024*1024;_contentIncomplete=false;
+        _resultDate.Header=FileListColumns.Title(criteria.DateField);
         var history=(_main.Services.Settings.SearchHistory??[]).Where(h=>h.Criteria!=criteria).Prepend(new AdvancedSearchPreset(criteria.Name,criteria,sources)).Take(20).ToList();
         _main.Services.Settings.SearchHistory=history;
         long examined=0;int errors=0;bool limited=false;
@@ -201,7 +208,7 @@ public sealed class AdvancedSearchWindow:Window
                         cts.Token.ThrowIfCancellationRequested();
                         if(!matcher.MatchesBasic(item))return;
                         if(!criteria.Recursive&&!(provider?.NameComparer??StringComparer.Ordinal).Equals(provider?.GetParentPath(item.Path)??Core.IO.CloudPath.Parent(item.Path),location.Path))return;
-                        var key=location.Kind+":"+location.AccountId+":"+location.DriveId+":"+item.Path;
+                        var key=location.Kind+":"+location.AccountId+":"+location.DriveId+":"+(local||provider?.IsCaseSensitive==false?item.Path.ToUpperInvariant():item.Path);
                         if(seen.Contains(key))return;
                         FilePropertyValue property=criteria.Property is {} column?FileProperties.FromItem(item,column):FilePropertyValue.Missing;
                         if(criteria.Property is {} field&&!property.IsKnown&&local&&!cached&&!string.IsNullOrWhiteSpace(criteria.PropertyText))
@@ -218,8 +225,9 @@ public sealed class AdvancedSearchWindow:Window
                             ?SearchResultItem.Offline(item,OfflineSourceKind.Drive,location.DriveId!,source.Name)
                             :offline?SearchResultItem.Offline(item,OfflineSourceKind.Cloud,SearchIndex.SourceIdFor(location.AccountId!.Value),source.Name)
                             :SearchResultItem.Cloud(item,location.AccountId!.Value,source.Name,account?.ProviderType);
+                        var date=FileProperties.FromItem(item,criteria.DateField).Date;
                         batch.Add(new(result,source.Name,item.Name,item.Path,item.IsDirectory?null:item.Size,
-                            item.HasKnownModificationDate?item.ModificationDate.ToString("g",Culture):"--",property.Text??"",string.Join(", ",tags.Select(t=>t.Name)),L(cached?"Cached":"Live"),item.HasKnownModificationDate?item.ModificationDate:null));
+                            date?.ToString("g",Culture)??"--",property.Text??"",string.Join(", ",tags.Select(t=>t.Name)),L(cached?"Cached":"Live"),date));
                         if(batch.Count>=64)await Flush();
                     }
                     async Task Flush()
@@ -290,7 +298,7 @@ public sealed class AdvancedSearchWindow:Window
                     if(examined>=criteria.EntryLimit||seen.Count>=HitLimit){limited=true;break;}
                 }
             },cts.Token);
-            if(!_closed)_status.Text=$"{_hits.Count:N0} {L("Results")} · {examined:N0} {L("Items examined")}"+(limited||errors>0?" · "+L("Incomplete result"):"")+(errors>0?$" ({errors})":"");
+            if(!_closed)_status.Text=$"{_hits.Count:N0} {L("Results")} · {examined:N0} {L("Items examined")}"+(limited||_contentIncomplete||errors>0?" · "+L("Incomplete result"):"")+(errors>0?$" ({errors})":"");
         }
         catch(OperationCanceledException){if(!_closed)_status.Text=L("Canceled");}
         catch(Exception e){if(!_closed)_status.Text=e.Message;}
@@ -299,29 +307,43 @@ public sealed class AdvancedSearchWindow:Window
 
     private async Task<bool> ContentMatchesAsync(FileProvider? provider,CloudFileItem item,AdvancedSearchCriteria criteria,bool offline,CancellationToken ct)
     {
-        if(provider is null||offline||item.IsDirectory||item.Size<0||item.Size>1024*1024)return false;
-        if(!new[]{"txt","log","md","csv","json","xml","yaml","yml","ini","cfg","cs","py","js","ts","html","htm","fb2"}.Contains(item.Extension))return false;
+        if(item.IsDirectory||item.IsSymlink||item.Role!=CloudItemRole.Normal||!new[]{"txt","log","md","csv","json","xml","yaml","yml","ini","cfg","cs","py","js","ts","html","htm","fb2"}.Contains(item.Extension,StringComparer.OrdinalIgnoreCase))return false;
+        if(provider is null||offline||item.Size<0||item.Size>1024*1024){_contentIncomplete=true;return false;}
         string? staged=null,directory=null;
         try
         {
             string path=item.Path;
             if(!provider.IsLocal)
             {
-                if(!criteria.RemoteContent||item.Size>512*1024||item.Size>_remoteBudget)return false;
-                _remoteBudget-=item.Size;
-                directory=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ff-search-"+Guid.NewGuid().ToString("N"));
-                path=staged=await FileInspection.DownloadBoundedAsync(provider,item,directory,512*1024,null,ct);
+                if(!criteria.RemoteContent||item.Size>512*1024||item.Size>_remoteBudget){_contentIncomplete=true;return false;}
+                var limit=Math.Min(512*1024,_remoteBudget);
+                var root=Path.Combine(_main.Services.DataDirectory,"search-staging");
+                Directory.CreateDirectory(root);
+                if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0||!PrivateFolder.Apply(root))
+                    throw new IOException(L("Cannot create a private temporary folder."));
+                directory=Path.Combine(root,Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                path=staged=await FileInspection.DownloadBoundedAsync(provider,item,directory,limit,delta=>_remoteBudget=Math.Max(0,_remoteBudget-Math.Max(0,delta)),ct);
             }
-            else if(item.DownloadStatus!=CloudDownloadStatus.Local||item.NativeAttributes?.HasFlag(FileAttributes.Offline)==true)return false;
-            using var stream=File.OpenRead(path);
-            if(stream.Length>1024*1024)return false;
-            using var reader=new StreamReader(stream);
-            string text=await reader.ReadToEndAsync(ct);
-            return text.Contains(criteria.Content,StringComparison.OrdinalIgnoreCase);
+            else if(item.DownloadStatus!=CloudDownloadStatus.Local||item.NativeAttributes?.HasFlag(FileAttributes.Offline)==true){_contentIncomplete=true;return false;}
+            using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
+            if(stream.Length>1024*1024){_contentIncomplete=true;return false;}
+            // Bound reads even if a file changes after the size check.
+            var bytes=new byte[1024*1024+1];int count=0;
+            while(count<bytes.Length){
+                int n=await stream.ReadAsync(bytes.AsMemory(count),ct);
+                if(n==0)break;count+=n;
+            }
+            if(count>1024*1024){_contentIncomplete=true;return false;}
+            using var reader=new StreamReader(new MemoryStream(bytes,0,count,false));
+            return (await reader.ReadToEndAsync(ct)).Contains(criteria.Content,StringComparison.OrdinalIgnoreCase);
         }
         catch(OperationCanceledException){throw;}
-        catch(Exception){return false;}
-        finally{if(directory is not null)try{Directory.Delete(directory,true);}catch(IOException){}}
+        catch(Exception){_contentIncomplete=true;return false;}
+        finally{
+            if(staged is not null)try{File.Delete(staged);}catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
+            if(directory is not null)try{Directory.Delete(directory,false);}catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
+        }
     }
     private async Task OpenAsync()
     {

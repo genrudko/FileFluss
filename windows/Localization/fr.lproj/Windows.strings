@@ -970,3 +970,18 @@
 "Replacement could not be completed. Check recovery paths: %@; %@." = "Le remplacement a échoué. Vérifiez les chemins de récupération : %@ ; %@.";
 "Previous version retained at %@." = "Version précédente conservée dans %@.";
 "Undo and redo can only rename files within the same volume." = "Annuler et rétablir ne peuvent renommer les fichiers que sur le même volume.";
+
+"Menu" = "Menu";
+"Expanded ribbon" = "Ruban développé";
+"Collapsed ribbon" = "Ruban réduit";
+"Command panel mode" = "Mode du panneau de commandes";
+"Storage capacity" = "Capacité de stockage";
+"Network" = "Réseau";
+"Add to Favorites" = "Ajouter aux favoris";
+"Select a date" = "Sélectionner une date";
+"Open Quick Share" = "Ouvrir Quick Share";
+"Drag the files below into Quick Share." = "Faites glisser les fichiers ci-dessous dans Quick Share.";
+"Choose the receiving device in Quick Share." = "Choisissez l’appareil destinataire dans Quick Share.";
+"Open the installed Quick Share app manually, then drag the files into its window." = "Ouvrez Quick Share manuellement, puis glissez les fichiers dans sa fenêtre.";
+"Copy paths" = "Copier les chemins";
+"Paths copied." = "Chemins copiés.";

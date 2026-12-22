@@ -94,6 +94,69 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- One tree row is the resource itself, not a second copy of a sidebar list. -->
+        <DataTemplate x:Key="TreeEntryTemplate" DataType="{x:Type vm:SidebarEntry}">
+            <Border x:Name="TreeRowChrome" Background="Transparent" Padding="1,2" CornerRadius="3">
+                <Grid ToolTip="{Binding ToolTip}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="18"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TreeGlyph" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="14"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                    <Image x:Name="TreePicture" Source="{Binding Image}" Width="16" Height="16" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" Margin="4,0,3,0"
+                               FontSize="13" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Trailing}" FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               VerticalAlignment="Center" Margin="1,0"/>
+                    <Ellipse x:Name="TreeDot" Grid.Column="3" Width="6" Height="6" Margin="3,0,1,0" VerticalAlignment="Center"
+                             Visibility="Collapsed" Fill="{DynamicResource DisconnectedBrush}"/>
+                    <StackPanel x:Name="TreeCapacity" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="4,2,1,0">
+                        <ProgressBar x:Name="TreeCapacityBar" Height="4" Maximum="1" Value="{Binding CapacityUsedFraction,Mode=OneWay}"
+                                     Visibility="Collapsed" Foreground="{DynamicResource StorageCapacityFillBrush}"
+                                     Background="{DynamicResource StorageCapacityTrackBrush}"
+                                     AutomationProperties.AutomationId="SidebarTreeCapacityBar" AutomationProperties.Name="{Binding CapacityText}"/>
+                        <TextBlock Text="{Binding CapacityText}" FontSize="10.5" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
+                    <Setter TargetName="TreePicture" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                    <Setter TargetName="TreeDot" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="TreeDot" Property="Fill" Value="{DynamicResource ConnectedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsConnected}" Value="False">
+                    <Setter TargetName="TreeDot" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasCapacityLimit}" Value="True">
+                    <Setter TargetName="TreeCapacityBar" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCapacityLow}" Value="True">
+                    <Setter TargetName="TreeCapacityBar" Property="Foreground" Value="{DynamicResource StorageCapacityLowBrush}"/>
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding HasCapacity}" Value="True"/>
+                        <Condition Binding="{Binding DataContext.ShowTreeCapacity,RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="TreeCapacity" Property="Visibility" Value="Visible"/>
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                    <Setter TargetName="TreeRowChrome" Property="Background" Value="{DynamicResource RowSelectedBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
         <Style x:Key="SidebarList" TargetType="ListBox">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -212,18 +275,24 @@
                 <ListBox x:Name="FavoritesList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Favorites}" Tag="favorites" MinHeight="12"
                          AutomationProperties.AutomationId="SidebarFavoritesList" AutomationProperties.Name="{u:Loc Favorites}" />
 
+                <StackPanel x:Name="FolderTreeSection" Visibility="Collapsed">
+                    <TreeView x:Name="FolderTree" AutomationProperties.AutomationId="SidebarFolderTree"
+                              BorderThickness="0" Background="Transparent" AllowDrop="True"
+                              ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                </StackPanel>
+
                 <!-- Drives -->
                 <ToggleButton x:Name="DrivesHeader" Style="{StaticResource SectionToggle}" Tag="drives" AutomationProperties.Name="{u:Loc Drives}" Click="OnSectionToggled">
                     <TextBlock Text="{u:Loc Drives}" Style="{StaticResource HideWhenCompact}" />
                 </ToggleButton>
-                <ListBox x:Name="DrivesList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Drives}" Tag="drives" AutomationProperties.Name="{u:Loc Drives}" />
+                <ListBox x:Name="DrivesList" AutomationProperties.AutomationId="SidebarDriveList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Drives}" Tag="drives" AutomationProperties.Name="{u:Loc Drives}" />
 
                 <!-- Cloud accounts -->
                 <ToggleButton x:Name="CloudHeader" Style="{StaticResource SectionToggle}" Tag="cloud" AutomationProperties.Name="{u:Loc 'Cloud Accounts'}" Click="OnSectionToggled">
                     <TextBlock Text="{u:Loc 'Cloud Accounts'}" Style="{StaticResource HideWhenCompact}" />
                 </ToggleButton>
                 <StackPanel x:Name="CloudSection">
-                    <ListBox x:Name="AccountsList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Accounts}" Tag="cloud"
+                    <ListBox x:Name="AccountsList" AutomationProperties.AutomationId="SidebarAccountList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Accounts}" Tag="cloud"
                              AutomationProperties.Name="{u:Loc 'Cloud Accounts'}" />
                     <Button x:Name="AddAccountButton" Style="{StaticResource SidebarAddButton}" Click="OnAddAccount" AutomationProperties.Name="{u:Loc 'Add Cloud Account…'}"
                             ToolTip="{u:Loc 'Add Cloud Account…'}" Visibility="{Binding ShowAddAccount, Converter={StaticResource Visible}}">
@@ -241,12 +310,6 @@
                         <TextBlock Text="{u:Loc Vaults}" Style="{StaticResource HideWhenCompact}" />
                     </ToggleButton>
                     <ListBox x:Name="VaultsList" Style="{StaticResource SidebarList}" ItemsSource="{Binding Vaults}" Tag="vaults" AutomationProperties.Name="{u:Loc Vaults}" />
-                </StackPanel>
-
-                <StackPanel x:Name="FolderTreeSection" Visibility="Collapsed">
-                    <TextBlock Style="{StaticResource SectionHeader}" Text="{u:Loc 'Folder tree'}" />
-                    <TreeView x:Name="FolderTree" AutomationProperties.AutomationId="SidebarFolderTree" MaxHeight="460"
-                              BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                 </StackPanel>
 
                 <!-- Transfers -->

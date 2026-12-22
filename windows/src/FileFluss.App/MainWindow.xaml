@@ -9,25 +9,32 @@
         <BooleanToVisibilityConverter x:Key="Visible" />
     </Window.Resources>
     <DockPanel>
-        <Menu x:Name="MainMenu" DockPanel.Dock="Top" Padding="4,0" />
-
-        <StackPanel x:Name="RibbonHost" DockPanel.Dock="Top" />
+        <DockPanel DockPanel.Dock="Top" Margin="4,2,4,0" LastChildFill="True">
+            <ComboBox x:Name="CommandModeSelector" DockPanel.Dock="Right" Width="175" Margin="6,1,2,1"
+                      VerticalAlignment="Center" AutomationProperties.AutomationId="CommandModeSelector" />
+            <Menu x:Name="MainMenu" DockPanel.Dock="Left" Padding="4,0" VerticalAlignment="Center" />
+            <ContentControl x:Name="RibbonTabsHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"/>
+        </DockPanel>
+        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                Background="{DynamicResource LayerFillColorDefaultBrush}" x:Name="RibbonBorder">
+            <StackPanel x:Name="RibbonHost" />
+        </Border>
 
         <!-- Toolbar -->
         <Grid DockPanel.Dock="Top" Margin="8,2,8,4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="BackButton" Style="{StaticResource GlyphButton}" Content="&#xE72B;" Click="OnBack" ToolTip="{u:Loc Back}" AutomationProperties.Name="{u:Loc Back}" />
                 <Button x:Name="ForwardButton" Style="{StaticResource GlyphButton}" Content="&#xE72A;" Click="OnForward" ToolTip="{u:Loc Forward}" AutomationProperties.Name="{u:Loc Forward}" />
                 <Button x:Name="UpButton" Style="{StaticResource GlyphButton}" Content="&#xE74A;" Click="OnUp" ToolTip="{u:Loc 'Parent Directory'}" AutomationProperties.Name="{u:Loc 'Parent Directory'}" />
                 <TextBlock x:Name="PanelTitle" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"
-                           TextTrimming="CharacterEllipsis" MaxWidth="360" />
+                           TextTrimming="CharacterEllipsis" MaxWidth="200" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
             </StackPanel>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Right">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Style="{StaticResource ToolbarButton}" Tag="&#xE72C;" Content="{u:Loc Refresh}" Click="OnRefresh" ToolTip="{u:Loc 'Refresh both panels'}" />
                 <Button Style="{StaticResource ToolbarButton}" Tag="&#xE721;" Content="{u:Loc Search}" Click="OnSearch" x:Name="SearchButton" ToolTip="{u:Loc 'Search all sources (⌘F)'}" />
                 <ToggleButton x:Name="TransfersButton" Style="{StaticResource ToolbarButton}" Tag="&#xE8AB;" Content="{u:Loc Transfers}" Checked="OnTransfers" Unchecked="OnTransfers" />
@@ -43,6 +50,7 @@
                 <ToggleButton Style="{StaticResource ToolbarButton}" x:Name="MoveModeButton" Tag="&#xE8DE;" Content="{u:Loc 'Move Mode'}" IsChecked="{Binding IsMoveMode}"
                               ToolTip="{u:Loc 'Force all drag &amp; drop operations to move (skips the Move/Copy prompt)'}" />
             </StackPanel>
+            </ScrollViewer>
         </Grid>
 
         <!-- Panels -->

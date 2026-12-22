@@ -978,3 +978,18 @@
 "Replacement could not be completed. Check recovery paths: %@; %@." = "无法完成替换。请检查恢复路径：%@；%@。";
 "Previous version retained at %@." = "旧版本保留在 %@。";
 "Undo and redo can only rename files within the same volume." = "撤消和重做只能在同一卷内重命名文件。";
+
+"Menu" = "菜单";
+"Expanded ribbon" = "展开功能区";
+"Collapsed ribbon" = "折叠功能区";
+"Command panel mode" = "命令面板模式";
+"Storage capacity" = "存储容量";
+"Network" = "网络";
+"Add to Favorites" = "添加到收藏夹";
+"Select a date" = "选择日期";
+"Open Quick Share" = "打开 Quick Share";
+"Drag the files below into Quick Share." = "将下方文件拖入 Quick Share。";
+"Choose the receiving device in Quick Share." = "在 Quick Share 中选择接收设备。";
+"Open the installed Quick Share app manually, then drag the files into its window." = "手动打开已安装的 Quick Share，再将文件拖入窗口。";
+"Copy paths" = "复制路径";
+"Paths copied." = "已复制路径。";

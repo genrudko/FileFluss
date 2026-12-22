@@ -30,7 +30,7 @@ public sealed class ShareLinkDialog : Window
     private readonly CheckBox _usePassword = new() { Content = L("Protect with password"), Margin = new Thickness(0, 10, 0, 4) };
     private readonly PasswordBox _password = new() { IsEnabled = false };
     private readonly CheckBox _useExpiry = new() { Content = L("Set an expiry date"), Margin = new Thickness(0, 10, 0, 4) };
-    private readonly DatePicker _expiry = new() { IsEnabled = false, SelectedDate = DateTime.Today.AddDays(7) };
+    private readonly LocalizedDatePicker _expiry = new() { IsEnabled = false, SelectedDate = DateTime.Today.AddDays(7) };
     private readonly CheckBox _allowDownload = new() { Content = L("Allow downloading"), IsChecked = true, Margin = new Thickness(0, 10, 0, 0) };
     private readonly ProgressBar _busy = new() { IsIndeterminate = true, Height = 3, Margin = new Thickness(0, 12, 0, 0), Visibility = Visibility.Collapsed };
     private readonly Button _create = new() { Content = L("Create Link"), MinWidth = 110, IsDefault = true, Margin = new Thickness(8, 0, 0, 0) };

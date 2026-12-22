@@ -32,6 +32,7 @@ were left alone and want a human decision.
 | `en` | `Are you sure you want to move "%@" to the Trash?` | windows override | Are you sure you want to move "%@" to the Recycle Bin? |
 | `en` | `Are you sure you want to move %d items to the Trash?` | windows override | Are you sure you want to move %d items to the Recycle Bin? |
 | `en` | `iCloud Drive isn't available. Check that this Mac is signed in to iCloud with iCloud Drive turned on.` | windows override | iCloud Drive isn't available. Check that iCloud for Windows is signed in and has iCloud Drive turned on. |
+| `en` | `Add to Favorites` | windows override | Add to Favorites |
 | `en` | `Could not mount in Finder` | windows override | Could not map as a network drive |
 | `en` | `Reveal in Finder` | windows override | Show in Explorer |
 | `en` | `Open this account as a drive in Finder` | windows override | Map this account as a network drive |
@@ -324,6 +325,7 @@ were left alone and want a human decision.
 | `de` | `Are you sure you want to move "%@" to the Trash?` | windows override | Möchtest du „%@“ wirklich in den Papierkorb verschieben? |
 | `de` | `Are you sure you want to move %d items to the Trash?` | windows override | Möchtest du %d Objekte wirklich in den Papierkorb verschieben? |
 | `de` | `iCloud Drive isn't available. Check that this Mac is signed in to iCloud with iCloud Drive turned on.` | windows override | iCloud Drive ist nicht verfügbar. Prüfe, ob iCloud für Windows angemeldet und iCloud Drive eingeschaltet ist. |
+| `de` | `Add to Favorites` | windows override | Zu Favoriten hinzufügen |
 | `de` | `Could not mount in Finder` | windows override | Konnte nicht als Netzlaufwerk verbunden werden |
 | `de` | `Reveal in Finder` | windows override | Im Explorer anzeigen |
 | `de` | `Open this account as a drive in Finder` | windows override | Dieses Konto als Netzlaufwerk verbinden |
@@ -613,6 +615,7 @@ were left alone and want a human decision.
 | `fr` | `Are you sure you want to move "%@" to the Trash?` | windows override | Voulez-vous vraiment déplacer « %@ » vers la Corbeille ? |
 | `fr` | `Are you sure you want to move %d items to the Trash?` | windows override | Voulez-vous vraiment déplacer %d éléments vers la Corbeille ? |
 | `fr` | `iCloud Drive isn't available. Check that this Mac is signed in to iCloud with iCloud Drive turned on.` | windows override | iCloud Drive n’est pas disponible. Vérifiez qu’iCloud pour Windows est connecté et qu’iCloud Drive y est activé. |
+| `fr` | `Add to Favorites` | windows override | Ajouter aux favoris |
 | `fr` | `Could not mount in Finder` | windows override | Impossible de connecter comme lecteur réseau |
 | `fr` | `Reveal in Finder` | windows override | Afficher dans l’Explorateur de fichiers |
 | `fr` | `Open this account as a drive in Finder` | windows override | Connecter ce compte comme lecteur réseau |
@@ -905,6 +908,7 @@ were left alone and want a human decision.
 | `es` | `Are you sure you want to move "%@" to the Trash?` | windows override | ¿Seguro que quieres mover “%@” a la Papelera de reciclaje? |
 | `es` | `Are you sure you want to move %d items to the Trash?` | windows override | ¿Seguro que quieres mover %d elementos a la Papelera de reciclaje? |
 | `es` | `iCloud Drive isn't available. Check that this Mac is signed in to iCloud with iCloud Drive turned on.` | windows override | iCloud Drive no está disponible. Comprueba que hayas iniciado sesión en iCloud para Windows y que iCloud Drive esté activado. |
+| `es` | `Add to Favorites` | windows override | Añadir a favoritos |
 | `es` | `Could not mount in Finder` | windows override | No se pudo conectar como unidad de red |
 | `es` | `Reveal in Finder` | windows override | Mostrar en el Explorador de archivos |
 | `es` | `Open this account as a drive in Finder` | windows override | Conectar esta cuenta como unidad de red |
@@ -1199,6 +1203,7 @@ were left alone and want a human decision.
 | `zh-Hans` | `Are you sure you want to move "%@" to the Trash?` | windows override | 确定要将“%@”移到回收站吗？ |
 | `zh-Hans` | `Are you sure you want to move %d items to the Trash?` | windows override | 确定要将 %d 个项目移到回收站吗？ |
 | `zh-Hans` | `iCloud Drive isn't available. Check that this Mac is signed in to iCloud with iCloud Drive turned on.` | windows override | iCloud 云盘不可用。请检查 Windows 版 iCloud 是否已登录并已打开 iCloud 云盘。 |
+| `zh-Hans` | `Add to Favorites` | windows override | 添加到收藏夹 |
 | `zh-Hans` | `Could not mount in Finder` | windows override | 无法映射为网络驱动器 |
 | `zh-Hans` | `Reveal in Finder` | windows override | 在文件资源管理器中显示 |
 | `zh-Hans` | `Open this account as a drive in Finder` | windows override | 将此账户映射为网络驱动器 |
@@ -1504,6 +1509,7 @@ were left alone and want a human decision.
 | `zh-Hant` | `Are you sure you want to move "%@" to the Trash?` | windows override | 確定要將「%@」移到資源回收筒嗎？ |
 | `zh-Hant` | `Are you sure you want to move %d items to the Trash?` | windows override | 確定要將 %d 個項目移到資源回收筒嗎？ |
 | `zh-Hant` | `iCloud Drive isn't available. Check that this Mac is signed in to iCloud with iCloud Drive turned on.` | windows override | iCloud 雲碟無法使用。請檢查 Windows 版 iCloud 是否已登入並已開啟 iCloud 雲碟。 |
+| `zh-Hant` | `Add to Favorites` | windows override | 加入最愛 |
 | `zh-Hant` | `Could not mount in Finder` | windows override | 無法連線為網路磁碟機 |
 | `zh-Hant` | `Reveal in Finder` | windows override | 在檔案總管中顯示 |
 | `zh-Hant` | `Open this account as a drive in Finder` | windows override | 將此帳戶連線為網路磁碟機 |

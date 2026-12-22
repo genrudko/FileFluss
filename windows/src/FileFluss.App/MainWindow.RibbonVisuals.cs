@@ -58,12 +58,12 @@ public partial class MainWindow
     private static UIElement RibbonIcon(string key,double size)
     {
         var path=new System.Windows.Shapes.Path{
-            Data=Geometry.Parse(RibbonGeometry(key)),StrokeThickness=1.5,StrokeLineJoin=PenLineJoin.Round,
+            Data=Geometry.Parse(RibbonGeometry(key)),StrokeThickness=1.8,StrokeLineJoin=PenLineJoin.Round,
             StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
             Stretch=Stretch.Uniform,Width=size-4,Height=size-4,HorizontalAlignment=HorizontalAlignment.Center,
             VerticalAlignment=VerticalAlignment.Center,IsHitTestVisible=false
         };
-        path.SetResourceReference(System.Windows.Shapes.Path.StrokeProperty,"AccentTextBrush");
+        path.SetResourceReference(System.Windows.Shapes.Path.StrokeProperty,key=="DeleteToTrash"?"DangerBrush":size>=30?"AccentTextBrush":"TextFillColorPrimaryBrush");
         return new Grid{Width=size,Height=size,Children={path},IsHitTestVisible=false};
     }
     private void DecorateRibbonAction(ButtonBase button,bool large)
@@ -71,17 +71,17 @@ public partial class MainWindow
         if(button.Tag is not RibbonVisual visual)return;
         var panel=new StackPanel{Orientation=large?Orientation.Vertical:Orientation.Horizontal,
             VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=large?HorizontalAlignment.Center:HorizontalAlignment.Left};
-        var icon=RibbonIcon(visual.Key,large?32:19);
+        var icon=RibbonIcon(visual.Key,large?32:20);
         panel.Children.Add(icon);
-        var label=new TextBlock{Text=visual.Label,FontSize=12,TextWrapping=large?TextWrapping.Wrap:TextWrapping.NoWrap,
+        var label=new TextBlock{Text=visual.Label+(large&&visual.Menu?" ▾":""),FontSize=large?12.5:13,TextWrapping=large?TextWrapping.Wrap:TextWrapping.NoWrap,
             TextAlignment=large?TextAlignment.Center:TextAlignment.Left,VerticalAlignment=VerticalAlignment.Center,
-            Margin=large?new Thickness(0,5,0,0):new Thickness(6,0,0,0)};
-        if(large)label.MaxWidth=106;
+            Margin=large?new Thickness(0,2,0,0):new Thickness(6,0,0,0)};
+        if(large)label.MaxWidth=128;
         panel.Children.Add(label);
-        if(visual.Menu)panel.Children.Add(new TextBlock{Text="⌄",FontSize=11,Opacity=.8,
+        if(visual.Menu&&!large)panel.Children.Add(new TextBlock{Text="⌄",FontSize=11,Opacity=.8,
             HorizontalAlignment=HorizontalAlignment.Center,Margin=large?new Thickness(0,-2,0,0):new Thickness(4,0,0,0)});
         button.Content=panel;
-        button.Height=large?84:28;button.MinWidth=large?86:0;button.Padding=large?new Thickness(5,2,5,2):new Thickness(5,1,5,1);
+        button.Height=large?68:32;button.MinWidth=large?104:0;button.Padding=large?new Thickness(5,1,5,1):new Thickness(6,1,6,1);button.Margin=new Thickness(1,0,1,0);
         button.HorizontalContentAlignment=large?HorizontalAlignment.Center:HorizontalAlignment.Left;
         AutomationProperties.SetName(button,visual.Label);
     }

@@ -1911,3 +1911,17 @@
 "Replacement could not be completed. Check recovery paths: %@; %@." = "Не удалось завершить замену. Проверьте пути восстановления: %@; %@.";
 "Previous version retained at %@." = "Предыдущая версия сохранена: %@.";
 "Undo and redo can only rename files within the same volume." = "Отмена и повтор могут переименовывать файлы только в пределах одного тома.";
+
+"Menu" = "Меню";
+"Expanded ribbon" = "Развёрнутая лента";
+"Collapsed ribbon" = "Свёрнутая лента";
+"Command panel mode" = "Режим панели команд";
+"Storage capacity" = "Ёмкость накопителей";
+"Network" = "Сеть";
+"Select a date" = "Выбрать дату";
+"Open Quick Share" = "Открыть Quick Share";
+"Drag the files below into Quick Share." = "Перетащи файлы из списка в окно Quick Share.";
+"Choose the receiving device in Quick Share." = "Выбери принимающее устройство в Quick Share.";
+"Open the installed Quick Share app manually, then drag the files into its window." = "Открой установленное приложение Quick Share вручную и перетащи файлы в его окно.";
+"Copy paths" = "Копировать пути";
+"Paths copied." = "Пути скопированы.";

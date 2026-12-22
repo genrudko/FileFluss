@@ -30,10 +30,10 @@ public static class WindowsShare
         if(_busy||!CanShare(panel)||panel.Provider is not {} provider)return;
         var owner=main.Shell.Window;
         var items=panel.SelectedItems.ToArray();
-        if(!panel.IsLocal&&(!MessageDialog.Confirm(owner,L("Share"),L("Download selected files to a private temporary folder before sharing? The limit is 256 MB; copies expire after 24 hours."),L("Continue"))))return;
         if(!panel.IsLocal&&(items.Any(i=>i.Size<0)||items.Sum(i=>i.Size)>Limit)){
             MessageDialog.Error(owner,L("Share"),L("File exceeds the inspection limit."));return;
         }
+        if(!panel.IsLocal&&(!MessageDialog.Confirm(owner,L("Share"),L("Download selected files to a private temporary folder before sharing? The limit is 256 MB; copies expire after 24 hours."),L("Continue"))))return;
         _busy=true;string? directory=null;bool handed=false;
         try{
             var paths=items.Select(i=>i.Path).ToArray();
@@ -51,10 +51,12 @@ public static class WindowsShare
                 progress.Show();
                 try{
                     var used=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    long remaining=Limit;
                     for(int i=0;i<items.Length;i++){
                         ct.Token.ThrowIfCancellationRequested();
                         status.Text=$"{i+1}/{items.Length}: {items[i].Name}";
-                        var file=await FileInspection.DownloadBoundedAsync(provider,items[i],directory,Limit,null,ct.Token);
+                        var file=await FileInspection.DownloadBoundedAsync(provider,items[i],directory,remaining,null,ct.Token);
+                        remaining-=new FileInfo(file).Length;
                         var name=Core.Transfers.TransferEngine.UniqueName(SafeLocalPath.FileName(items[i].Name),used);
                         used.Add(name);
                         var dest=SafeLocalPath.Destination(name,directory);File.Move(file,dest,false);
@@ -63,10 +65,13 @@ public static class WindowsShare
                 }finally{progress.Close();}
             }
             if(mode=="quick"){
-                // Only an actual installed shell command, never an invented executable/protocol.
-                if(!NativeContextMenu.InvokeNamed(owner,paths,"Quick Share"))
-                    MessageDialog.Error(owner,L("Quick Share"),L("Quick Share is not available in the Windows context menu."));
-                else handed=true;
+                // Classic shell command is a fast path only. The official client also
+                // documents ordinary file drag-and-drop; do not assume a private CLI.
+                if(NativeContextMenu.InvokeQuickShare(owner,paths))handed=true;
+                else{
+                    QuickShareHandoff.Show(owner,paths);
+                    handed=true; // A modeless handoff may read the staged copies later.
+                }
             }else if(mode=="mail"){
                 var result=SimpleMail.Compose(new WindowInteropHelper(owner).Handle,paths);
                 handed=result is 0 or 1;

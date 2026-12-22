@@ -5700,4 +5700,43 @@ Faire confiance à cette clé et se connecter ?</value>
   <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
     <value>Annuler et rétablir ne peuvent renommer les fichiers que sur le même volume.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Expanded ribbon" xml:space="preserve">
+    <value>Ruban développé</value>
+  </data>
+  <data name="Collapsed ribbon" xml:space="preserve">
+    <value>Ruban réduit</value>
+  </data>
+  <data name="Command panel mode" xml:space="preserve">
+    <value>Mode du panneau de commandes</value>
+  </data>
+  <data name="Storage capacity" xml:space="preserve">
+    <value>Capacité de stockage</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Réseau</value>
+  </data>
+  <data name="Select a date" xml:space="preserve">
+    <value>Sélectionner une date</value>
+  </data>
+  <data name="Open Quick Share" xml:space="preserve">
+    <value>Ouvrir Quick Share</value>
+  </data>
+  <data name="Drag the files below into Quick Share." xml:space="preserve">
+    <value>Faites glisser les fichiers ci-dessous dans Quick Share.</value>
+  </data>
+  <data name="Choose the receiving device in Quick Share." xml:space="preserve">
+    <value>Choisissez l’appareil destinataire dans Quick Share.</value>
+  </data>
+  <data name="Open the installed Quick Share app manually, then drag the files into its window." xml:space="preserve">
+    <value>Ouvrez Quick Share manuellement, puis glissez les fichiers dans sa fenêtre.</value>
+  </data>
+  <data name="Copy paths" xml:space="preserve">
+    <value>Copier les chemins</value>
+  </data>
+  <data name="Paths copied." xml:space="preserve">
+    <value>Chemins copiés.</value>
+  </data>
 </root>

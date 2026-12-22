@@ -5700,4 +5700,43 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
     <value>Отмена и повтор могут переименовывать файлы только в пределах одного тома.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Меню</value>
+  </data>
+  <data name="Expanded ribbon" xml:space="preserve">
+    <value>Развёрнутая лента</value>
+  </data>
+  <data name="Collapsed ribbon" xml:space="preserve">
+    <value>Свёрнутая лента</value>
+  </data>
+  <data name="Command panel mode" xml:space="preserve">
+    <value>Режим панели команд</value>
+  </data>
+  <data name="Storage capacity" xml:space="preserve">
+    <value>Ёмкость накопителей</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Сеть</value>
+  </data>
+  <data name="Select a date" xml:space="preserve">
+    <value>Выбрать дату</value>
+  </data>
+  <data name="Open Quick Share" xml:space="preserve">
+    <value>Открыть Quick Share</value>
+  </data>
+  <data name="Drag the files below into Quick Share." xml:space="preserve">
+    <value>Перетащи файлы из списка в окно Quick Share.</value>
+  </data>
+  <data name="Choose the receiving device in Quick Share." xml:space="preserve">
+    <value>Выбери принимающее устройство в Quick Share.</value>
+  </data>
+  <data name="Open the installed Quick Share app manually, then drag the files into its window." xml:space="preserve">
+    <value>Открой установленное приложение Quick Share вручную и перетащи файлы в его окно.</value>
+  </data>
+  <data name="Copy paths" xml:space="preserve">
+    <value>Копировать пути</value>
+  </data>
+  <data name="Paths copied." xml:space="preserve">
+    <value>Пути скопированы.</value>
+  </data>
 </root>

@@ -109,7 +109,7 @@ public static class UpdateLookup
     /// <summary>How often the automatic check runs — once a day, like Sparkle's default.</summary>
     public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(24);
 
-    private static readonly Uri ReleasesApi = new("https://api.github.com/repos/rana-gmbh/FileFluss/releases?per_page=30");
+    private static readonly Uri ReleasesApi = new("https://api.github.com/repos/genrudko/FileFluss/releases?per_page=30");
 
     /// <summary>
     /// Every link taken from the release list must point into this repository on github.com:
@@ -117,7 +117,7 @@ public static class UpdateLookup
     /// <c>releases/download/&lt;tag&gt;/</c>. The checksum list is only as trustworthy as the
     /// place it comes from, so neither it nor the installer may come from anywhere else.
     /// </summary>
-    private const string RepositoryPrefix = "https://github.com/rana-gmbh/FileFluss/";
+    private const string RepositoryPrefix = "https://github.com/genrudko/FileFluss/";
 
     private const int MaxVersionLength = 32;
 

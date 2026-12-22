@@ -179,6 +179,7 @@ public partial class SidebarView : UserControl
             header.IsChecked = expanded;
             content.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
         }
+        ApplyNavigationVisibility();
     }
 
     private void OnSectionToggled(object sender, RoutedEventArgs e)
@@ -290,6 +291,14 @@ public partial class SidebarView : UserControl
             return;
         }
 
+        var menu = BuildEntryMenu(entry, vm);
+        menu.PlacementTarget = list;
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private ContextMenu BuildEntryMenu(SidebarEntry entry, SidebarViewModel vm)
+    {
         var menu = new ContextMenu();
         var other = Main.Panel(vm.Side.Other());
         if (entry.Location is { } location)
@@ -397,9 +406,9 @@ public partial class SidebarView : UserControl
             AddVaultItems(menu, vault);
         }
 
-        menu.PlacementTarget = list;
-        menu.IsOpen = true;
-        e.Handled = true;
+        if (entry.Kind == SidebarEntryKind.Folder && entry.Location is { } folder && CanPin(folder))
+            menu.Items.Add(ContextMenus.Item(L("Add to Favorites"), null, null, () => vm.AddFavorite(folder, entry.Title)));
+        return menu;
     }
 
     /// <summary>macOS vault row menu: Lock, Forget Password, Remove from List.</summary>

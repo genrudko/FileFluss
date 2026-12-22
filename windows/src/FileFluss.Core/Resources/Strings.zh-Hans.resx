@@ -930,7 +930,7 @@
     <value>移动到右面板</value>
   </data>
   <data name="Add to Favorites" xml:space="preserve">
-    <value>添加到收藏</value>
+    <value>添加到收藏夹</value>
   </data>
   <data name="Calculate Folder Size" xml:space="preserve">
     <value>计算文件夹大小</value>
@@ -5699,5 +5699,44 @@ RAR 是 RARLAB 的试用软件：最多可使用 40 天，之后需要在 rarlab
   </data>
   <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
     <value>撤消和重做只能在同一卷内重命名文件。</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>菜单</value>
+  </data>
+  <data name="Expanded ribbon" xml:space="preserve">
+    <value>展开功能区</value>
+  </data>
+  <data name="Collapsed ribbon" xml:space="preserve">
+    <value>折叠功能区</value>
+  </data>
+  <data name="Command panel mode" xml:space="preserve">
+    <value>命令面板模式</value>
+  </data>
+  <data name="Storage capacity" xml:space="preserve">
+    <value>存储容量</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>网络</value>
+  </data>
+  <data name="Select a date" xml:space="preserve">
+    <value>选择日期</value>
+  </data>
+  <data name="Open Quick Share" xml:space="preserve">
+    <value>打开 Quick Share</value>
+  </data>
+  <data name="Drag the files below into Quick Share." xml:space="preserve">
+    <value>将下方文件拖入 Quick Share。</value>
+  </data>
+  <data name="Choose the receiving device in Quick Share." xml:space="preserve">
+    <value>在 Quick Share 中选择接收设备。</value>
+  </data>
+  <data name="Open the installed Quick Share app manually, then drag the files into its window." xml:space="preserve">
+    <value>手动打开已安装的 Quick Share，再将文件拖入窗口。</value>
+  </data>
+  <data name="Copy paths" xml:space="preserve">
+    <value>复制路径</value>
+  </data>
+  <data name="Paths copied." xml:space="preserve">
+    <value>已复制路径。</value>
   </data>
 </root>

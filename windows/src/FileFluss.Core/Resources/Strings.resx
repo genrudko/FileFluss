@@ -5700,4 +5700,43 @@ Trust this key and connect?</value>
   <data name="Undo and redo can only rename files within the same volume." xml:space="preserve">
     <value>Undo and redo can only rename files within the same volume.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Expanded ribbon" xml:space="preserve">
+    <value>Expanded ribbon</value>
+  </data>
+  <data name="Collapsed ribbon" xml:space="preserve">
+    <value>Collapsed ribbon</value>
+  </data>
+  <data name="Command panel mode" xml:space="preserve">
+    <value>Command panel mode</value>
+  </data>
+  <data name="Storage capacity" xml:space="preserve">
+    <value>Storage capacity</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Select a date" xml:space="preserve">
+    <value>Select a date</value>
+  </data>
+  <data name="Open Quick Share" xml:space="preserve">
+    <value>Open Quick Share</value>
+  </data>
+  <data name="Drag the files below into Quick Share." xml:space="preserve">
+    <value>Drag the files below into Quick Share.</value>
+  </data>
+  <data name="Choose the receiving device in Quick Share." xml:space="preserve">
+    <value>Choose the receiving device in Quick Share.</value>
+  </data>
+  <data name="Open the installed Quick Share app manually, then drag the files into its window." xml:space="preserve">
+    <value>Open the installed Quick Share app manually, then drag the files into its window.</value>
+  </data>
+  <data name="Copy paths" xml:space="preserve">
+    <value>Copy paths</value>
+  </data>
+  <data name="Paths copied." xml:space="preserve">
+    <value>Paths copied.</value>
+  </data>
 </root>
