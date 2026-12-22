@@ -130,37 +130,39 @@ public sealed class OwnerReviewRegressionTests
     [QuickShareVendorFact]
     public void RegisteredGoogleVendorCommandAcceptsDisposableSelection()
     {
+        var diagnostics=new HashSet<string>();
         var deadline=DateTime.UtcNow.AddSeconds(25);
         QuickShareIntegration.Installation? install=null;
         do
         {
             install=QuickShareIntegration.Discover();
             if(install?.RegisteredCommand==true)break;
-            Console.WriteLine($"Discovery: {(install is null?"none":"classic only")}");
+            diagnostics.Add($"Discovery: {(install is null?"none":"classic only")}");
             try
             {
                 var manager=new Windows.Management.Deployment.PackageManager();
-                foreach(var package in manager.FindPackagesForUser("",QuickShareIntegration.PackageName,QuickShareIntegration.GooglePublisher))
+                var filtered=manager.FindPackagesForUser("",QuickShareIntegration.PackageName,QuickShareIntegration.GooglePublisher).ToList();
+                diagnostics.Add($"Exact identity query count: {filtered.Count}");
+                foreach(var package in manager.FindPackagesForUser("").Where(p=>p.Id.Name==QuickShareIntegration.PackageName))
                 {
                     var directory=package.EffectiveExternalPath;
-                    Console.WriteLine($"Package {package.Id.FullName}; status={package.Status.VerifyIsOK()}; signature={package.SignatureKind}; path={directory}");
+                    diagnostics.Add($"Package {package.Id.FullName}; publisher={package.Id.Publisher}; exact={QuickShareIntegration.IsGooglePackage(package.Id.Name,package.Id.Publisher)}; status={package.Status.VerifyIsOK()}; signature={package.SignatureKind}; path={directory}");
                     foreach(var name in new[]{"nearby_share.exe","nearby_share_context_menu.dll"})
                     {
                         var file=Path.Combine(directory,name);
-                        if(!File.Exists(file)){Console.WriteLine(name+": absent");continue;}
+                        if(!File.Exists(file)){diagnostics.Add(name+": absent");continue;}
                         try{
                             using var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read);
                             var failure=FileFluss.Native.AuthenticodeVerifier.Verify(file,stream.SafeFileHandle,out var signer);
-                            using(signer)Console.WriteLine($"{name}: {failure??"valid"}; signer={signer?.GetNameInfo(System.Security.Cryptography.X509Certificates.X509NameType.SimpleName,false)}");
-                        }catch(Exception e){Console.WriteLine(name+": "+e.GetType().Name+" "+e.Message);}
+                            using(signer)diagnostics.Add($"{name}: {failure??"valid"}; signer={signer?.GetNameInfo(System.Security.Cryptography.X509Certificates.X509NameType.SimpleName,false)}");
+                        }catch(Exception e){diagnostics.Add(name+": "+e.GetType().Name+" "+e.Message);}
                     }
                 }
-            }catch(Exception e){Console.WriteLine(e.GetType().Name+": "+e.Message);}
-            foreach(var entry in FileFluss.Core.Diagnostics.SupportLogger.Shared.Snapshot(DateTimeOffset.UtcNow.AddSeconds(-3)))Console.WriteLine(entry.Category+": "+entry.Message);
+            }catch(Exception e){diagnostics.Add(e.GetType().Name+": "+e.Message);}
+            foreach(var entry in FileFluss.Core.Diagnostics.SupportLogger.Shared.Snapshot(DateTimeOffset.UtcNow.AddSeconds(-3)))diagnostics.Add(entry.Category+": "+entry.Message);
             Thread.Sleep(1500);
         }while(DateTime.UtcNow<deadline);
-        Assert.NotNull(install);
-        Assert.True(install.RegisteredCommand,"The actual signed Google COM package is not registered.");
+        Assert.True(install?.RegisteredCommand==true,"Registered vendor discovery failed: "+string.Join("; ",diagnostics));
         var dir=Directory.CreateTempSubdirectory("ff-quickshare-vendor-");
         var path=Path.Combine(dir.FullName,"filefluss-qualification.txt");
         File.WriteAllText(path,"Synthetic FileFluss qualification fixture. No personal data.");
