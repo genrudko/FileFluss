@@ -154,9 +154,24 @@ public partial class MainWindow : Window, IShell
             return;
         }
 
-        if (Keyboard.FocusedElement is DependencyObject focused && FindParent<MenuBase>(focused) is not null)
+        if (Keyboard.FocusedElement is DependencyObject focused)
         {
-            return;
+            if (FindParent<MenuBase>(focused) is not null) return;
+            // The navigation tree and sidebar lists own their local keyboard input.
+            // A plain Enter/Delete/F2 while focus is here must not operate on a file
+            // that happened to remain selected in the other, content control.
+            var mods=Keyboard.Modifiers;
+            if (FindParent<SidebarView>(focused) is not null &&
+                (FindParent<TreeView>(focused) is not null || FindParent<ListBox>(focused) is not null) &&
+                (mods & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) == 0)
+                return;
+            // A mode selector must be keyboard-operable even with file-list shortcuts.
+            if (FindParent<ComboBox>(focused) is { } combo &&
+                (combo.IsDropDownOpen || mods == ModifierKeys.None &&
+                 e.Key is Key.Enter or Key.Space or Key.Up or Key.Down or Key.Left or Key.Right
+                     or Key.Home or Key.End or Key.PageUp or Key.PageDown or Key.Escape or Key.F4 ||
+                 mods == ModifierKeys.Alt && (e.Key == Key.System ? e.SystemKey : e.Key) is Key.Down or Key.Up))
+                return;
         }
 
         // Esc closes an open preview from the file list too, as on the Mac, before it does

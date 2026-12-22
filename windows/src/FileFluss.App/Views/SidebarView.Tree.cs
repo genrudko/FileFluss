@@ -77,7 +77,7 @@ public partial class SidebarView
         };
         FolderTree.PreviewKeyDown+=async (_,e)=>{
             if(e.Key==Key.Enter && FolderTree.SelectedItem is TreeViewItem{Tag:TreeEntry entry})
-            {e.Handled=true;await NavigateTreeAsync(entry);}
+            {e.Handled=true;if(!e.IsRepeat)await NavigateTreeAsync(entry);}
         };
         FolderTree.MouseRightButtonUp+=(_,e)=>{
             if(Vm is not {} model||TreeItemAt(e.OriginalSource as DependencyObject) is not {Tag:TreeEntry entry} item)return;
