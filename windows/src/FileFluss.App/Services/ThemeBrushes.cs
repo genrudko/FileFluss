@@ -32,9 +32,16 @@ public static class ThemeBrushes
         IsDark = ReadIsDark();
         var accent = SystemColors.AccentColor;
         var resources = application.Resources;
-        resources["RowSelectedBrush"] = Frozen(Color.FromArgb(IsDark ? (byte)0x55 : (byte)0x40, accent.R, accent.G, accent.B));
-        resources["RowSelectedInactiveBrush"] = Frozen(IsDark ? Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x1A, 0x00, 0x00, 0x00));
-        resources["RowFocusBrush"] = Frozen(Color.FromArgb(0x70, accent.R, accent.G, accent.B));
+        var selection=SelectionColors(IsDark);
+        bool highContrast=SystemParameters.HighContrast;
+        resources["RowSelectedBrush"]=Frozen(highContrast?SystemColors.HighlightColor:selection.Active);
+        resources["RowSelectedInactiveBrush"]=Frozen(highContrast?SystemColors.HighlightColor:selection.Inactive);
+        resources["RowSelectedBorderBrush"]=Frozen(highContrast?SystemColors.HighlightTextColor:selection.ActiveBorder);
+        resources["RowSelectedInactiveBorderBrush"]=Frozen(highContrast?SystemColors.HighlightTextColor:selection.InactiveBorder);
+        resources["RowSelectedTextBrush"]=Frozen(highContrast?SystemColors.HighlightTextColor:selection.Text);
+        resources["SelectedTabBrush"]=Frozen(highContrast?SystemColors.HighlightColor:selection.Active);
+        resources["SelectedInactiveTabBrush"]=Frozen(highContrast?SystemColors.HighlightColor:selection.Inactive);
+        resources["RowFocusBrush"]=Frozen(highContrast?SystemColors.HighlightTextColor:selection.ActiveBorder);
         resources["AccentTextBrush"] = Frozen(IsDark ? SystemColors.AccentColorLight2 : SystemColors.AccentColorDark1);
         // The pane remains distinguishable even with Windows' grey accent.
         var focus=SystemParameters.HighContrast?SystemColors.HighlightColor:StorageCapacityColors(IsDark).Fill;
@@ -57,6 +64,15 @@ public static class ThemeBrushes
         => dark
             ? (Color.FromRgb(0x36,0xB3,0xEC), Color.FromRgb(0x49,0x48,0x50), Color.FromRgb(0xFF,0x78,0x85))
             : (Color.FromRgb(0x00,0x6C,0xA8), Color.FromRgb(0xDC,0xDF,0xE4), Color.FromRgb(0xB8,0x20,0x30));
+
+    // A readable selection is independent of the Windows accent and of
+    // transient keyboard focus (menus, address field, toolbar).
+    internal static (Color Active,Color Inactive,Color ActiveBorder,Color InactiveBorder,Color Text) SelectionColors(bool dark)
+        =>dark
+            ?(Color.FromRgb(0x20,0x52,0x75),Color.FromRgb(0x36,0x45,0x55),
+                Color.FromRgb(0x36,0xB3,0xEC),Color.FromRgb(0x7B,0x97,0xB2),Colors.White)
+            :(Color.FromRgb(0xBF,0xE2,0xF9),Color.FromRgb(0xDF,0xE8,0xF0),
+                Color.FromRgb(0x00,0x6C,0xA8),Color.FromRgb(0x77,0x8B,0xA0),Color.FromRgb(0x10,0x20,0x30));
 
     private static SolidColorBrush Frozen(Color color)
     {

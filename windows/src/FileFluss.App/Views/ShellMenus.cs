@@ -45,8 +45,8 @@ internal static partial class ShellMenus
     }
     public static MenuItem Share(MainViewModel main,PanelViewModel panel){
         var menu=new MenuItem{Header=L("Share"),IsEnabled=WindowsShare.CanShare(panel)};
-        menu.Items.Add(ContextMenus.Item(L("Windows sharing"),null,null,()=>_=WindowsShare.SendAsync(main,panel,"windows")));
-        menu.Items.Add(ContextMenus.Item(L("Quick Share"),null,null,()=>_=WindowsShare.SendAsync(main,panel,"quick")));
+        menu.Items.Add(ContextMenus.Item(L("Windows sharing"),null,null,()=>_=WindowsShare.SendAsync(main,panel,"windows"),ShellOperation.Share));
+        menu.Items.Add(ContextMenus.Item(L("Quick Share"),null,null,()=>_=WindowsShare.SendAsync(main,panel,"quick"),ShellOperation.QuickShare));
         var email=ContextMenus.Item(L("Email"),null,null,()=>_=WindowsShare.SendAsync(main,panel,"mail"));
         email.IsEnabled=panel.Selection.All(r=>!r.IsDirectory);menu.Items.Add(email);return menu;
     }

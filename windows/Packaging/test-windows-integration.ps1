@@ -109,6 +109,39 @@ try{
           $picker.SetFocus()
           Start-Sleep -Milliseconds 350
           Take-Window $picker (Join-Path $Evidence 'native-open.png')
+          $tabCondition=[System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::AutomationIdProperty,'PickerTabSelect')
+          $tabs=@($picker.FindAll([System.Windows.Automation.TreeScope]::Descendants,$tabCondition))
+          if($tabs.Count -ne 1 -or $tabs[0].Current.ItemStatus -ne 'Selected tab'){throw 'Initial picker tab state missing.'}
+          Invoke-Control $picker 'PickerNewTab'
+          Wait-Until {
+            $script:pickerTabs=@($picker.FindAll([System.Windows.Automation.TreeScope]::Descendants,$tabCondition))
+            $script:pickerTabs.Count -eq 2 -and $script:pickerTabs[1].Current.ItemStatus -eq 'Selected tab'
+          } 'New picker tab not visibly selected.'
+          $pickerTabs[0].GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+          Wait-Until {
+            $script:pickerTabs=@($picker.FindAll([System.Windows.Automation.TreeScope]::Descendants,$tabCondition))
+            $script:pickerTabs.Count -eq 2 -and $script:pickerTabs[0].Current.ItemStatus -eq 'Selected tab' -and $script:pickerTabs[1].Current.ItemStatus -ne 'Selected tab'
+          } 'Picker selected tab did not follow navigation.'
+          $fileCondition=[System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::NameProperty,'first.txt')
+          Wait-Until {
+            $script:chosenRow=(Find-Id $picker 'PickerFiles').FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fileCondition)
+            $script:chosenRow -and $script:chosenRow.Current.IsEnabled
+          } 'Picker file row missing.'
+          $chosenRow.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+          $valuePattern=[System.Windows.Automation.ValuePattern]::Pattern
+          Wait-Until { $accept.Current.IsEnabled -and $name.GetCurrentPattern($valuePattern).Current.Value -match 'first\.txt' } 'Picker selected row did not set the name.'
+          $hidden=Find-Id $picker 'PickerHiddenToggle'
+          $hidden.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+          Wait-Until {
+            $script:chosenRow=(Find-Id $picker 'PickerFiles').FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fileCondition)
+            $script:chosenRow -and $script:chosenRow.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
+          } 'Rebuilding the file list lost its visible selection.'
+          Take-Window $picker (Join-Path $Evidence 'native-selected.png')
+          $chosenRow.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).RemoveFromSelection()
+          Wait-Until { -not $accept.Current.IsEnabled -and [string]::IsNullOrEmpty($name.GetCurrentPattern($valuePattern).Current.Value) } 'Deselected file remains an invisible accepted choice.'
+          Write-Host 'PASS: picker selected tab, visible file selection across refresh, and explicit deselection.'
         }
         switch($mode){
           'recover' {

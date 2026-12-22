@@ -18,7 +18,7 @@ public static partial class NativeContextMenu
 
     private static readonly HashSet<string> OwnVerbs=new(StringComparer.OrdinalIgnoreCase)
     {
-        "open","openas","openwith","cut","copy","paste","delete","rename","properties","link","copypath"
+        "open","openas","openwith","cut","copy","paste","delete","rename","properties","copypath"
     };
 
     internal static bool IsOwnVerb(string? verb)=>verb is not null&&OwnVerbs.Contains(verb);
@@ -117,7 +117,6 @@ public static partial class NativeContextMenu
                 bool leaf=info.Submenu==0;
                 if(leaf&&(info.Id==0||info.Id>_maxId)){HasUnprojectedItems=true;continue;}
                 string? verb=leaf?CanonicalVerb(info.Id):null;
-                if(root&&leaf&&IsOwnVerb(verb))continue;
                 bool enabled=(info.State&3)==0;
                 var icon=CopyIcon(info.Bitmap);
                 if((info.Type&0x100)!=0||info.Bitmap==(nint)(-1))HasUnprojectedItems=true;
@@ -135,9 +134,15 @@ public static partial class NativeContextMenu
             try
             {
                 Marshal.Copy(new byte[chars*2],0,buffer,chars*2);
-                if(_context!.GetCommandString((UIntPtr)(id-1),4,0,buffer,chars)!=0)return null;
-                string value=Marshal.PtrToStringUni(buffer,chars)!.Split('\0')[0];
-                return value.Length==0?null:value;
+                if(_context!.GetCommandString((UIntPtr)(id-1),4,0,buffer,chars)==0)
+                {
+                    string value=Marshal.PtrToStringUni(buffer,chars)!.Split('\0')[0];
+                    if(value.Length>0)return value;
+                }
+                Marshal.Copy(new byte[chars*2],0,buffer,chars*2);
+                if(_context.GetCommandString((UIntPtr)(id-1),0,0,buffer,chars)!=0)return null;
+                var ansi=Marshal.PtrToStringAnsi(buffer,chars)!.Split('\0')[0];
+                return ansi.Length==0?null:ansi;
             }
             catch(COMException){return null;}
             finally{Marshal.FreeCoTaskMem(buffer);}

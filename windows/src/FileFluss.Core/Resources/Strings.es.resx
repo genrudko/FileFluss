@@ -5958,4 +5958,16 @@ Ahora: {2}
   <data name="Integration settings changed. Reload this page before applying." xml:space="preserve">
     <value>La configuración de integración ha cambiado. Recargar esta página antes de aplicar.</value>
   </data>
+  <data name="Full Windows context menu" xml:space="preserve">
+    <value>Menú contextual completo de Windows</value>
+  </data>
+  <data name="More application commands" xml:space="preserve">
+    <value>Más comandos de aplicaciones</value>
+  </data>
+  <data name="Registered variant {0}" xml:space="preserve">
+    <value>Variante registrada {0}</value>
+  </data>
+  <data name="Selected tab" xml:space="preserve">
+    <value>Pestaña seleccionada</value>
+  </data>
 </root>

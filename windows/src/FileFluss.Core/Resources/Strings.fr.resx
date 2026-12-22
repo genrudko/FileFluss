@@ -5958,4 +5958,16 @@ Faire confiance à cette clé et se connecter ?</value>
   <data name="Integration settings changed. Reload this page before applying." xml:space="preserve">
     <value>Les paramètres d’intégration ont changé. Recharger cette page avant de les appliquer.</value>
   </data>
+  <data name="Full Windows context menu" xml:space="preserve">
+    <value>Menu contextuel Windows complet</value>
+  </data>
+  <data name="More application commands" xml:space="preserve">
+    <value>Autres commandes d’applications</value>
+  </data>
+  <data name="Registered variant {0}" xml:space="preserve">
+    <value>Variante enregistrée {0}</value>
+  </data>
+  <data name="Selected tab" xml:space="preserve">
+    <value>Onglet sélectionné</value>
+  </data>
 </root>

@@ -5958,4 +5958,16 @@ Trust this key and connect?</value>
   <data name="Inactive panel" xml:space="preserve">
     <value>Inactive panel</value>
   </data>
+  <data name="Full Windows context menu" xml:space="preserve">
+    <value>Full Windows context menu</value>
+  </data>
+  <data name="More application commands" xml:space="preserve">
+    <value>More application commands</value>
+  </data>
+  <data name="Registered variant {0}" xml:space="preserve">
+    <value>Registered variant {0}</value>
+  </data>
+  <data name="Selected tab" xml:space="preserve">
+    <value>Selected tab</value>
+  </data>
 </root>

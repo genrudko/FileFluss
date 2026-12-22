@@ -5958,4 +5958,16 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="Integration settings changed. Reload this page before applying." xml:space="preserve">
     <value>Integrationseinstellungen wurden geändert. Vor dem Übernehmen diese Seite neu laden.</value>
   </data>
+  <data name="Full Windows context menu" xml:space="preserve">
+    <value>Vollständiges Windows-Kontextmenü</value>
+  </data>
+  <data name="More application commands" xml:space="preserve">
+    <value>Weitere Anwendungsbefehle</value>
+  </data>
+  <data name="Registered variant {0}" xml:space="preserve">
+    <value>Registrierte Variante {0}</value>
+  </data>
+  <data name="Selected tab" xml:space="preserve">
+    <value>Ausgewählter Tab</value>
+  </data>
 </root>

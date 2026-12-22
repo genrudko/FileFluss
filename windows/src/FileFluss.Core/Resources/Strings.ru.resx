@@ -5958,4 +5958,16 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="Inactive panel" xml:space="preserve">
     <value>Неактивная панель</value>
   </data>
+  <data name="Full Windows context menu" xml:space="preserve">
+    <value>Полное контекстное меню Windows</value>
+  </data>
+  <data name="More application commands" xml:space="preserve">
+    <value>Другие команды приложений</value>
+  </data>
+  <data name="Registered variant {0}" xml:space="preserve">
+    <value>Вариант команды {0}</value>
+  </data>
+  <data name="Selected tab" xml:space="preserve">
+    <value>Выбранная вкладка</value>
+  </data>
 </root>

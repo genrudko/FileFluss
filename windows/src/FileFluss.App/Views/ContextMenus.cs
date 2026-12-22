@@ -38,7 +38,7 @@ public static class ContextMenus
 
             if (!panel.IsReadOnly && !(panel.IsLocal && panel.CurrentPath.Length == 0))
             {
-                items.Add(Item(L("Paste"), Glyphs.Paste, Shortcut(KeyboardCommand.PasteFiles), () => _ = main.PasteAsync(panel)));
+                items.Add(Item(L("Paste"), Glyphs.Paste, Shortcut(KeyboardCommand.PasteFiles), () => _ = main.PasteAsync(panel),ShellOperation.Paste));
             }
 
             items.Add(new Separator());
@@ -68,13 +68,13 @@ public static class ContextMenus
 
         if (single is not null)
         {
-            items.Add(Bold(Item(single.IsDirectory ? L("Open") : L("Open"), Glyphs.OpenInNew, single.IsDirectory ? Shortcut(KeyboardCommand.OpenDirectory) : null, () => _ = main.OpenAsync(panel, single))));
+            items.Add(Bold(Item(single.IsDirectory ? L("Open") : L("Open"), Glyphs.OpenInNew, single.IsDirectory ? Shortcut(KeyboardCommand.OpenDirectory) : null, () => _ = main.OpenAsync(panel, single),ShellOperation.Open)));
         }
 
         // Open With: for one file or several, local or cloud (filled when the submenu opens).
         if (OpenWithMenu.Offers(panel, selection))
         {
-            items.Add(OpenWithMenu.Create(main, panel));
+            items.Add(ShellMenuPolicy.Mark(OpenWithMenu.Create(main, panel),ShellOperation.OpenWith));
         }
 
         if (single is not null)
@@ -113,13 +113,13 @@ public static class ContextMenus
         items.Add(new Separator());
         if (modifiable)
         {
-            items.Add(Item(L("Cut"), Glyphs.Cut, Shortcut(KeyboardCommand.CutFiles), () => main.CaptureClipboard(panel, isCut: true)));
+            items.Add(Item(L("Cut"), Glyphs.Cut, Shortcut(KeyboardCommand.CutFiles), () => main.CaptureClipboard(panel, isCut: true),ShellOperation.Cut));
         }
 
-        items.Add(Item(L("Copy"), Glyphs.Copy, Shortcut(KeyboardCommand.CopyFiles), () => main.CaptureClipboard(panel, isCut: false)));
+        items.Add(Item(L("Copy"), Glyphs.Copy, Shortcut(KeyboardCommand.CopyFiles), () => main.CaptureClipboard(panel, isCut: false),ShellOperation.Copy));
         if (!panel.IsReadOnly)
         {
-            items.Add(Item(L("Paste"), Glyphs.Paste, Shortcut(KeyboardCommand.PasteFiles), () => _ = main.PasteAsync(panel)));
+            items.Add(Item(L("Paste"), Glyphs.Paste, Shortcut(KeyboardCommand.PasteFiles), () => _ = main.PasteAsync(panel),single?.IsDirectory==true?ShellOperation.None:ShellOperation.Paste));
         }
 
         if (!main.SinglePaneMode)
@@ -132,48 +132,58 @@ public static class ContextMenus
             }
         }
 
-        items.AddRange(CompressAndExtractItems(main, panel, selection));
-        items.Add(new Separator());
+        var archiveCommands=TrimSeparators(CompressAndExtractItems(main,panel,selection));
+        if(archiveCommands.Count>0)
+        {
+            var archiveMenu=new MenuItem{Header=L("Archive")};
+            AutomationProperties.SetAutomationId(archiveMenu,"FileFlussArchiveCommands");
+            foreach(var entry in archiveCommands)archiveMenu.Items.Add(entry);
+            items.Add(archiveMenu);
+        }
+        var organize=new MenuItem{Header=L("Organize")};
+        var secondary=new List<object>();
 
         // Tags are FileFluss's own record of an item, so they need nothing from the account
         // — only a real item to belong to.
         if (panel.TagScope is not null && selection.All(r => r.Item.IsModifiable))
         {
-            items.Add(TagsMenu(main, panel, selection));
+            secondary.Add(TagsMenu(main, panel, selection));
         }
 
         // Synthetic containers ("Shared drives") never take part in a sync.
         if (selection.All(r => r.Item.Role == CloudItemRole.Normal))
         {
-            items.Add(SyncExclusionItem(main, selection.Select(r => r.Name).ToList()));
+            secondary.Add(SyncExclusionItem(main, selection.Select(r => r.Name).ToList()));
         }
 
-        items.Add(new Separator());
-
+        secondary.Add(new Separator());
         if(modifiable && panel.Provider?.CanRenameWithoutOverwrite==true)
-            items.Add(Item(L("Batch rename"),null,null,()=>new BatchRenameWindow(main,panel).ShowDialog()));
+            secondary.Add(Item(L("Batch rename"),null,null,()=>new BatchRenameWindow(main,panel).ShowDialog()));
         if (single is not null && modifiable)
         {
-            items.Add(Item(L("Rename"), Glyphs.Rename, Shortcut(KeyboardCommand.Rename), view.BeginRename));
+            items.Add(Item(L("Rename"), Glyphs.Rename, Shortcut(KeyboardCommand.Rename), view.BeginRename,ShellOperation.Rename));
         }
 
         if (panel.CanCreateFolders)
         {
-            items.Add(Item(L("New Folder"), Glyphs.NewFolder, Shortcut(KeyboardCommand.NewFolder), () => _ = main.NewFolderAsync(panel)));
+            secondary.Add(Item(L("New Folder"), Glyphs.NewFolder, Shortcut(KeyboardCommand.NewFolder), () => _ = main.NewFolderAsync(panel),ShellOperation.NewFolder));
         }
 
         if (modifiable && panel.Provider is not null && !panel.IsReadOnly)
         {
-            items.Add(Item(L("Duplicate"), null, Shortcut(KeyboardCommand.Duplicate), () => _ = main.ExecuteAsync(KeyboardCommand.Duplicate)));
+            secondary.Add(Item(L("Duplicate"), null, Shortcut(KeyboardCommand.Duplicate), () => _ = main.ExecuteAsync(KeyboardCommand.Duplicate)));
         }
 
         if (single is { IsDirectory: true })
         {
-            items.Add(new Separator());
-            items.Add(Item(L("Add to Favorites"), Glyphs.Star, null, () => main.Sidebar(panel.Side).AddFavorite(panel.Location with { Path = single.Path }, single.Name)));
-            items.Add(Item(L("Calculate Folder Size"), Glyphs.Calculator, null, () => CalculateFolderSize(main, panel, single)));
-            items.Add(Item(L("Storage Analysis"), Glyphs.Pie, null, () => main.Shell.ShowStorageAnalysis(panel.Location with { Path = single.Path })));
+            secondary.Add(new Separator());
+            secondary.Add(Item(L("Add to Favorites"), Glyphs.Star, null, () => main.Sidebar(panel.Side).AddFavorite(panel.Location with { Path = single.Path }, single.Name)));
+            secondary.Add(Item(L("Calculate Folder Size"), Glyphs.Calculator, null, () => CalculateFolderSize(main, panel, single)));
+            secondary.Add(Item(L("Storage Analysis"), Glyphs.Pie, null, () => main.Shell.ShowStorageAnalysis(panel.Location with { Path = single.Path })));
         }
+
+        foreach(var entry in TrimSeparators(secondary))organize.Items.Add(entry);
+        if(organize.Items.Count>0)items.Add(organize);
 
         // Share links are per-file: folders, multi-selections and synthetic rows have no single
         // shareable path.
@@ -191,19 +201,27 @@ public static class ContextMenus
             items.Add(native);
         }
         items.Add(new Separator());
-        items.Add(Item(L("Copy Path"), Glyphs.Link, Shortcut(KeyboardCommand.CopyPath), () => main.CopyPaths(panel)));
+        items.Add(Item(L("Copy Path"), Glyphs.Link, Shortcut(KeyboardCommand.CopyPath), () => main.CopyPaths(panel),ShellOperation.CopyPath));
         if (single is not null)
         {
-            items.Add(Item(L("Properties"), Glyphs.Info, Shortcut(KeyboardCommand.GetInfo), () => main.Shell.ShowProperties(panel, single.Item)));
+            var inspect=Item(L("Properties"),Glyphs.Info,Shortcut(KeyboardCommand.GetInfo),()=>main.Shell.ShowProperties(panel,single.Item));
             if(panel.IsLocal)
-                items.Add(Item(L("Windows properties"),null,null,()=>ShellFileOperations.ShowProperties(single.Path,new System.Windows.Interop.WindowInteropHelper(main.Shell.Window).Handle)));
+            {
+                var icon=inspect.Icon;inspect.Icon=null;
+                var properties=new MenuItem{Header=L("Properties"),Icon=icon};
+                inspect.Header="FileFluss";
+                properties.Items.Add(inspect);
+                properties.Items.Add(Item(L("Windows properties"),null,null,()=>ShellFileOperations.ShowProperties(single.Path,new System.Windows.Interop.WindowInteropHelper(main.Shell.Window).Handle),ShellOperation.WindowsProperties));
+                items.Add(properties);
+            }
+            else items.Add(inspect);
         }
 
         if (modifiable)
         {
             items.Add(new Separator());
             var deleteTitle = panel.IsLocal ? L("Move to Recycle Bin") : L("Delete");
-            var delete = Item(deleteTitle, Glyphs.Delete, Shortcut(KeyboardCommand.DeleteToTrash), () => _ = main.DeleteSelectionAsync(panel));
+            var delete = Item(deleteTitle, Glyphs.Delete, Shortcut(KeyboardCommand.DeleteToTrash), () => _ = main.DeleteSelectionAsync(panel),ShellOperation.Delete);
             delete.SetResourceReference(Control.ForegroundProperty, "DangerBrush");
             items.Add(delete);
         }
@@ -533,9 +551,9 @@ public static class ContextMenus
         });
     }
 
-    public static MenuItem Item(string header, string? glyph, string? shortcut, Action action)
+    public static MenuItem Item(string header, string? glyph, string? shortcut, Action action, ShellOperation operation = ShellOperation.None)
     {
-        var item = new MenuItem { Header = header, InputGestureText = shortcut ?? string.Empty };
+        var item = ShellMenuPolicy.Mark(new MenuItem { Header = header, InputGestureText = shortcut ?? string.Empty },operation);
         if (glyph is not null)
         {
             item.Icon = new TextBlock { Text = glyph, FontFamily = new FontFamily(Glyphs.FontFamily), FontSize = 14 };

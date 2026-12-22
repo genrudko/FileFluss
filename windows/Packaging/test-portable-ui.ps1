@@ -207,6 +207,25 @@ function Check-Color([int]$x,[int]$y,[int[]]$expected,[string]$label) {
         Write-Host "PASS: $label actual RGB $($color.R),$($color.G),$($color.B)"
     } finally { $graphics.Dispose(); $bitmap.Dispose() }
 }
+function Check-ColorPatch($element,[int[]]$expected,[string]$label) {
+    $rect=$element.Current.BoundingRectangle
+    $width=[int]$rect.Width; $height=[int]$rect.Height
+    if($width -lt 12 -or $height -lt 8){throw "$label has empty bounds."}
+    $bitmap=[System.Drawing.Bitmap]::new($width,$height)
+    $graphics=[System.Drawing.Graphics]::FromImage($bitmap)
+    try{
+        $graphics.CopyFromScreen([int]$rect.X,[int]$rect.Y,0,0,$bitmap.Size)
+        $matches=0;$samples=0
+        for($y=3;$y -lt ($height-3);$y+=3){
+            for($x=3;$x -lt ($width-3);$x+=3){
+                $c=$bitmap.GetPixel($x,$y);$samples++
+                if([Math]::Abs($c.R-$expected[0]) -le 12 -and [Math]::Abs($c.G-$expected[1]) -le 12 -and [Math]::Abs($c.B-$expected[2]) -le 12){$matches++}
+            }
+        }
+        if($samples -eq 0 -or $matches/$samples -lt .12){throw "$label lacks the selected surface RGB $($expected -join ','): $matches/$samples samples."}
+        Write-Host "PASS: $label selected surface RGB $($expected -join ','); $matches/$samples samples."
+    }finally{$graphics.Dispose();$bitmap.Dispose()}
+}
 function Save-Window($element, [string]$name) {
     $rect = $element.Current.BoundingRectangle
     $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -394,11 +413,23 @@ try {
     Wait-Until { $right.Current.ItemStatus -eq 'Активная панель' -and $left.Current.ItemStatus -eq 'Неактивная панель' } 'Right pane active state missing.'
     $r=$right.Current.BoundingRectangle
     Check-Color ([int]($r.X+$r.Width/2)) ([int]($r.Y+1)) @(54,179,236) 'right pane actual active line'
+    $selectedTab=@(Tab-Buttons $right)[1]
+    Wait-Until { $selectedTab.Current.ItemStatus -eq 'Выбранная вкладка' } 'Selected right tab state missing.'
+    $otherTab=@(Tab-Buttons $left)[0]
+    Wait-Until { $otherTab.Current.ItemStatus -eq 'Выбранная вкладка' } 'Inactive pane selected tab state missing.'
+    Check-ColorPatch $selectedTab @(32,82,117) 'dark active selected tab'
+    Check-ColorPatch $otherTab @(54,69,85) 'dark inactive selected tab'
+    $selectedRow=Find-Named (Find-Id $right 'NavigationFileList') 'marker.txt'
+    $selectedRow.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Start-Sleep -Milliseconds 250
+    Check-ColorPatch $selectedRow @(32,82,117) 'dark active selected file'
     Save-Window $main 'tabs-dual.png'
     Select-Tab $left 0
     Wait-Until { $left.Current.ItemStatus -eq 'Активная панель' -and $right.Current.ItemStatus -eq 'Неактивная панель' } 'Left pane active state missing.'
     $r=$left.Current.BoundingRectangle
     Check-Color ([int]($r.X+$r.Width/2)) ([int]($r.Y+1)) @(54,179,236) 'left pane actual active line'
+    Check-ColorPatch $selectedRow @(54,69,85) 'dark inactive selected file'
+    Check-ColorPatch (@(Tab-Buttons $left)[0]) @(32,82,117) 'dark switched selected tab'
     Save-Window $main 'active-left-dark-ru.png'
     Wait-Row $left 'marker.txt' 'NavigationFileGallery'
     Toggle-Panes $main
@@ -417,18 +448,23 @@ try {
         # one-entry ExtendedSubCommandsKey was exposed by this Shell as a leaf.
         $verb1='FileFluss.Smoke.'+$suffix+'.One'
         $verb2='FileFluss.Smoke.'+$suffix+'.Two'
+        $verb3='FileFluss.Smoke.'+$suffix+'.Three'
         $store='HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\CommandStore\shell\'
-        $command1=$store+$verb1; $command2=$store+$verb2
-        $shellTestKeys=@($extKey,$classKey,$command1,$command2)
+        $command1=$store+$verb1; $command2=$store+$verb2; $command3=$store+$verb3
+        $shellTestKeys=@($extKey,$classKey,$command1,$command2,$command3)
         New-Item $extKey -Force | Out-Null
         Set-Item $extKey $progid
         $cascade=$classKey+'\shell\FFSmokeCascade'
         New-Item $cascade -Force | Out-Null
         New-ItemProperty $cascade -Name MUIVerb -Value 'FileFluss shell test tools' -PropertyType String -Force | Out-Null
         New-ItemProperty $cascade -Name SubCommands -Value ($verb1+';'+$verb2) -PropertyType String -Force | Out-Null
-        foreach($command in @($command1,$command2)){
+        $duplicate=$classKey+'\shell\FFSmokeCascadeDuplicate'
+        New-Item $duplicate -Force | Out-Null
+        New-ItemProperty $duplicate -Name MUIVerb -Value 'FileFluss shell test tools' -PropertyType String -Force | Out-Null
+        New-ItemProperty $duplicate -Name SubCommands -Value ($verb1+';'+$verb3) -PropertyType String -Force | Out-Null
+        foreach($command in @($command1,$command2,$command3)){
             New-Item ($command+'\command') -Force | Out-Null
-            $label=if($command -eq $command1){'FileFluss shell test selection'}else{'FileFluss shell test alternate'}
+            $label=if($command -eq $command1){'FileFluss shell test selection'}elseif($command -eq $command2){'FileFluss shell test alternate'}else{'FileFluss shell test unique'}
             Set-Item $command $label
             Set-Item ($command+'\command') ('"'+$ShellFixture+'" --shell-probe "%1"')
         }
@@ -447,8 +483,9 @@ try {
             [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id),
             [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem))
         Wait-Until {
-            $script:shellCascade=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$shellCondition)
-            $script:shellCascade -and -not $script:shellCascade.Current.IsOffscreen
+            $visibleCascades=@([System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants,$shellCondition) | Where-Object {-not $_.Current.IsOffscreen})
+            if($visibleCascades.Count -ne 1){return $false}
+            $script:shellCascade=$visibleCascades[0];return $true
         } 'Registered Shell cascade is not visible directly in FileFluss.' 20
         $shellCascade.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
         $shellCondition=[System.Windows.Automation.AndCondition]::new(
@@ -459,6 +496,13 @@ try {
             $script:shellLeaf=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$shellCondition)
             $script:shellLeaf -and -not $script:shellLeaf.Current.IsOffscreen
         } 'Registered Shell submenu did not populate.' 20
+        foreach($label in @('FileFluss shell test alternate','FileFluss shell test unique')){
+            $leafCondition=[System.Windows.Automation.AndCondition]::new(
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$label),
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id),
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem))
+            Wait-Until { @([System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants,$leafCondition) | Where-Object {-not $_.Current.IsOffscreen}).Count -eq 1 } "Unique Shell action missing: $label"
+        }
         $shellLeaf.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         $receipt=$file+'.shell-receipt.json'
         Wait-Until {Test-Path -LiteralPath $receipt} 'Actual Shell command did not receive selection.' 20
@@ -468,7 +512,7 @@ try {
         $shellTestKeys=@()
         [SmokeWindow]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)
         Select-Tab $left 0
-        Write-Host 'PASS: genuine registered Shell cascade shown inline and invoked with exact selected file.'
+        Write-Host 'PASS: merged genuine registered Shell cascades preserve unique commands and invoke exact selected file.'
     }
     $add = Find-Named $main 'Добавить облачный аккаунт…'
     if (-not $add) { throw 'Add account button missing.' }
@@ -665,6 +709,14 @@ try {
     $left=Find-Id $main 'LeftNavigationPanel'
     Select-Tab $left 1
     Wait-Row $left 'ff-modern-file.txt'
+    $selectedTab=@(Tab-Buttons $left)[1]
+    Wait-Until { $selectedTab.Current.ItemStatus -eq 'Выбранная вкладка' } 'Light selected tab state missing.'
+    Check-ColorPatch $selectedTab @(191,226,249) 'light selected tab'
+    $selectedRow=Find-Named (Find-Id $left 'NavigationFileList') 'ff-modern-file.txt'
+    $selectedRow.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Start-Sleep -Milliseconds 250
+    Check-ColorPatch $selectedRow @(191,226,249) 'light selected file'
+    Save-Window $main 'selection-light-ru.png'
     # RC5: explicit recursive folder search and editable address, not global fan-out.
     $nested=Join-Path $fixture 'ff-inline-nested'
     New-Item -ItemType Directory -Force $nested | Out-Null
@@ -904,7 +956,7 @@ try {
     Write-Host 'PASS: new ribbon renders in both Windows color themes.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;sideMouseHistory=$true;activePane=$true;registeredShellCascade=[bool]$ShellFixture;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;sideMouseHistory=$true;activePane=$true;selectionContrast=$true;mergedShellCascades=[bool]$ShellFixture;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }

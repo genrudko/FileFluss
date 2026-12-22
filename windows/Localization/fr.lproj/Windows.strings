@@ -1063,3 +1063,8 @@
 "Windows integration is enabled" = "L’intégration Windows est activée";
 "Open settings" = "Ouvrir les paramètres";
 "Integration settings changed. Reload this page before applying." = "Les paramètres d’intégration ont changé. Recharger cette page avant de les appliquer.";
+
+"Full Windows context menu" = "Menu contextuel Windows complet";
+"More application commands" = "Autres commandes d’applications";
+"Registered variant %@" = "Variante enregistrée %@";
+"Selected tab" = "Onglet sélectionné";

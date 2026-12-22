@@ -67,7 +67,7 @@
             <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{DynamicResource DividerStrokeColorDefaultBrush}"/>
             <DockPanel Grid.Column="2">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,3">
-                    <CheckBox x:Name="HiddenToggle" DockPanel.Dock="Right" Content="{u:Loc 'Show hidden files'}" Margin="8,0,4,0" VerticalAlignment="Center"/>
+                    <CheckBox x:Name="HiddenToggle" AutomationProperties.AutomationId="PickerHiddenToggle" DockPanel.Dock="Right" Content="{u:Loc 'Show hidden files'}" Margin="8,0,4,0" VerticalAlignment="Center"/>
                     <ComboBox x:Name="ViewMode" DockPanel.Dock="Right" Width="120" Margin="4,0" AutomationProperties.AutomationId="PickerViewMode"/>
                     <Button x:Name="NewFolderButton" DockPanel.Dock="Left" Content="{u:Loc 'New Folder'}" Margin="0,0,5,0"/>
                     <TextBlock x:Name="ScopeLabel" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
@@ -89,7 +89,7 @@
                         </GridView>
                     </ListView.View>
                     <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource PickerRowStyle}">
                             <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
                             <Setter Property="ToolTip" Value="{Binding Path}"/>
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>

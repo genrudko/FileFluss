@@ -83,14 +83,14 @@ public partial class IntegrationPickerWindow:Window
         TypeBox.SelectionChanged+=(_,_)=>{if(!_sync&&!_accepting&&TypeBox.SelectedIndex>=0)_session.SelectedFilterIndex=TypeBox.SelectedIndex;};
         session.PropertyChanged+=(_,e)=>{
             if(e.PropertyName==nameof(FileDialogSession.FileNameText)&&NameBox.Text!=session.FileNameText){
-                _sync=true;NameBox.Text=session.FileNameText;_sync=false;
+                bool wasSync=_sync;_sync=true;NameBox.Text=session.FileNameText;_sync=wasSync;
             }
             UpdateAccept();
         };
         session.FilterChanged+=()=>{if(!_loading)ShowRows();};
         Files.SelectionChanged+=(_,_)=>{
             if(_sync||_loading||_accepting)return;
-            session.ReportSelection(Files.SelectedItems.OfType<FileRowViewModel>().Select(row=>new SelectionItem(row.Path,row.IsDirectory,row.Item.Size)));
+            ReportVisibleSelection();
             UpdateAccept();
         };
         Files.MouseDoubleClick+=async (_,e)=>{
@@ -132,7 +132,16 @@ public partial class IntegrationPickerWindow:Window
         {
             int index=i;
             var tab=_tabs[i];var button=new Button{Content=Caption(tab.Path),ToolTip=tab.Path,MaxWidth=220,Padding=new Thickness(9,4,9,4),Margin=new Thickness(0,0,3,0)};
-            if(i==_activeTab)button.SetResourceReference(BackgroundProperty,"RowSelectedBrush");
+            AutomationProperties.SetAutomationId(button,"PickerTabSelect");
+            if(i==_activeTab)
+            {
+                button.SetResourceReference(BackgroundProperty,"SelectedTabBrush");
+                button.SetResourceReference(BorderBrushProperty,"RowSelectedBorderBrush");
+                button.SetResourceReference(ForegroundProperty,"RowSelectedTextBrush");
+                button.BorderThickness=new Thickness(1);
+                button.FontWeight=FontWeights.SemiBold;
+                AutomationProperties.SetItemStatus(button,L("Selected tab"));
+            }
             button.Click+=async (_,_)=>await SwitchTabAsync(index);
             TabsHost.Children.Add(button);
         }
@@ -253,16 +262,37 @@ public partial class IntegrationPickerWindow:Window
         var label=new FrameworkElementFactory(typeof(TextBlock));label.SetBinding(TextBlock.TextProperty,new Binding("DisplayName"));label.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);panel.AppendChild(label);
         Files.ItemTemplate=new DataTemplate{VisualTree=panel};
     }
+    private void ReportVisibleSelection()
+    {
+        var selected=Files.SelectedItems.OfType<FileRowViewModel>()
+            .Select(row=>new SelectionItem(row.Path,row.IsDirectory,row.Item.Size)).ToArray();
+        if(_session.HasPendingSelection&&!selected.Any(row=>row.IsDirectory==_session.PicksFolders))
+        {
+            // An unhighlighted previous selection must not be submitted as
+            // an exact path. A Save name remains editable, as in Explorer.
+            var name=_session.FileNameText;
+            _session.ClearChoice();
+            if(_session.Request.IsSave)_session.FileNameText=name;
+        }
+        _session.ReportSelection(selected);
+    }
+
     private void ShowRows()
     {
         if(_closed)return;
         _sync=true;
         try{
+            var selected=Files.SelectedItems.OfType<FileRowViewModel>().Select(r=>r.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var pending=_session.PendingSelection.ToArray();
             Files.ItemsSource=_items.Where(i=>(HiddenToggle.IsChecked==true||!i.IsHidden)
                 &&(i.IsDirectory||(!_session.PicksFolders&&_session.CurrentFilter.Matches(i.Name))))
                 .OrderByDescending(i=>i.IsDirectory).ThenBy(i=>i.Name,StringComparer.CurrentCultureIgnoreCase)
                 .Select(i=>new FileRowViewModel(i,true,_settings.HideFileExtensions)).ToArray();
-            if(_session.HasPendingSelection&&!_session.PendingSelection.All(path=>Files.Items.OfType<FileRowViewModel>().Any(row=>string.Equals(row.Path,path,StringComparison.OrdinalIgnoreCase))))_session.ClearChoice();
+            var visible=Files.Items.OfType<FileRowViewModel>().ToArray();
+            var retained=visible.Where(r=>selected.Contains(r.Path)).ToArray();
+            if(Files.SelectionMode==SelectionMode.Single)Files.SelectedItem=retained.FirstOrDefault();
+            else foreach(var row in retained)Files.SelectedItems.Add(row);
+            if(pending.Length>0)ReportVisibleSelection();
             StatusLine.Text=$"{Files.Items.Count:N0} {L("Items")}";
             ScopeLabel.Text=_searching?L("Search results"):_session.CurrentFolder;
         }finally{_sync=false;}

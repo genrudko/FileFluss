@@ -5958,4 +5958,16 @@ RAR 是 RARLAB 的試用軟體：最多可使用 40 天，之後需要在 rarlab
   <data name="Integration settings changed. Reload this page before applying." xml:space="preserve">
     <value>整合設定已變更。套用前請重新載入此頁面。</value>
   </data>
+  <data name="Full Windows context menu" xml:space="preserve">
+    <value>完整 Windows 快顯功能表</value>
+  </data>
+  <data name="More application commands" xml:space="preserve">
+    <value>更多應用程式命令</value>
+  </data>
+  <data name="Registered variant {0}" xml:space="preserve">
+    <value>已註冊的變體 {0}</value>
+  </data>
+  <data name="Selected tab" xml:space="preserve">
+    <value>已選取分頁</value>
+  </data>
 </root>

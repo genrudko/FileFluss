@@ -1072,3 +1072,8 @@
 "Windows integration is enabled" = "Windows 整合已啟用";
 "Open settings" = "開啟設定";
 "Integration settings changed. Reload this page before applying." = "整合設定已變更。套用前請重新載入此頁面。";
+
+"Full Windows context menu" = "完整 Windows 快顯功能表";
+"More application commands" = "更多應用程式命令";
+"Registered variant %@" = "已註冊的變體 %@";
+"Selected tab" = "已選取分頁";

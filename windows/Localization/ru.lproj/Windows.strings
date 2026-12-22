@@ -2003,3 +2003,8 @@
 "Active panel" = "Активная панель";
 
 "Inactive panel" = "Неактивная панель";
+
+"Full Windows context menu" = "Полное контекстное меню Windows";
+"More application commands" = "Другие команды приложений";
+"Registered variant %@" = "Вариант команды %@";
+"Selected tab" = "Выбранная вкладка";

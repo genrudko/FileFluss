@@ -1071,3 +1071,8 @@
 "Windows integration is enabled" = "Windows 集成已启用";
 "Open settings" = "打开设置";
 "Integration settings changed. Reload this page before applying." = "集成设置已更改。应用前请重新加载此页面。";
+
+"Full Windows context menu" = "完整 Windows 上下文菜单";
+"More application commands" = "更多应用命令";
+"Registered variant %@" = "已注册的变体 %@";
+"Selected tab" = "已选标签页";

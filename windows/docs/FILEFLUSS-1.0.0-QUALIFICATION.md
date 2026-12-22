@@ -142,3 +142,33 @@ commit do not change shipping application sources. All checks here concern
 Windows Server 2022 disposable hosted CI, not every Windows 11 Shell handler
 or the owner's desktop. Actual Win+E ownership and Google Quick Share client
 activation remain field checks. No global installation has been performed.
+
+## RC7 owner feedback: menu reconciliation and selection
+
+The file context menu now reconciles the operations actually offered for the
+current selection, rather than filtering only a fixed set of canonical verbs.
+Canonical verbs (Unicode and ANSI) and bounded multilingual semantic aliases
+identify overlaps, including the Russian Quick Share display label and
+PowerRename. Same-caption cascades are merged lazily; each retained command
+keeps its original Shell session, command ID and parent menu. Equal captions
+alone are not proof that unknown leaf commands are equivalent: ambiguous
+variants remain separately selectable and the full native menu is available.
+Known WinRAR/7-Zip duplicate archive actions are reconciled without dropping
+distinct extraction destinations. Secondary Windows commands, archive actions,
+organizing actions and the two distinct properties inspectors are grouped.
+Only seven third-party commands appear directly before the overflow submenu.
+Local, remote, read-only and selection-specific applicability remains distinct.
+
+File rows, gallery tiles and selected tabs use explicit opaque active/inactive
+palettes with contrast and selected-state automation metadata. The native
+picker has matching row and tab styling in all its views. Refresh preserves
+visible selection; explicitly clearing a previous choice removes its hidden
+exact-path provenance while preserving an editable Save filename. The RC6
+native-dialog admission, lease, handoff and recovery implementation is
+unchanged: optimization of the initial native-window flash is not included
+in this candidate. The existing optional prepared worker remains available;
+zero visible native frames are not promised by the asynchronous architecture.
+
+Qualification must exercise the actual merged registered cascades, selected
+row/tab surfaces in light/dark modes, picker selection/tab changes and the
+existing native dialog acceptance/recovery scenarios on disposable Windows.
