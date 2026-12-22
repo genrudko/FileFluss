@@ -5970,4 +5970,43 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="Selected tab" xml:space="preserve">
     <value>Ausgewählter Tab</value>
   </data>
+  <data name="Prepare for update" xml:space="preserve">
+    <value>Update vorbereiten</value>
+  </data>
+  <data name="FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." xml:space="preserve">
+    <value>FileFluss stellt die Windows-Integration zurück und beendet alle Hintergrundkomponenten. Die Integrationseinstellungen werden beim nächsten Start aus diesem Ordner wiederhergestellt.</value>
+  </data>
+  <data name="Finish transfers before updating FileFluss." xml:space="preserve">
+    <value>Vor dem Update von FileFluss laufende Übertragungen abschließen.</value>
+  </data>
+  <data name="Close the open file dialogs before updating FileFluss." xml:space="preserve">
+    <value>Vor dem Update von FileFluss offene Dateidialoge schließen.</value>
+  </data>
+  <data name="A saved Windows integration profile is awaiting restoration." xml:space="preserve">
+    <value>Ein gespeichertes Windows-Integrationsprofil wartet auf die Wiederherstellung.</value>
+  </data>
+  <data name="FileFluss background components are still running. No files were replaced." xml:space="preserve">
+    <value>FileFluss-Hintergrundkomponenten laufen noch. Es wurden keine Dateien ersetzt.</value>
+  </data>
+  <data name="Download size: {0} MiB" xml:space="preserve">
+    <value>Downloadgröße: {0} MiB</value>
+  </data>
+  <data name="The update could not be installed: {0}" xml:space="preserve">
+    <value>Das Update konnte nicht installiert werden: {0}</value>
+  </data>
+  <data name="Update channel" xml:space="preserve">
+    <value>Update-Kanal</value>
+  </data>
+  <data name="Portable updates are checked on the FileFluss server and require a verified signature." xml:space="preserve">
+    <value>Portable Updates werden auf dem FileFluss-Server geprüft und benötigen eine gültige Signatur.</value>
+  </data>
+  <data name="Stable" xml:space="preserve">
+    <value>Stabil</value>
+  </data>
+  <data name="Beta / RC" xml:space="preserve">
+    <value>Beta / RC</value>
+  </data>
+  <data name="FileFluss is being updated. Start it again when the update finishes." xml:space="preserve">
+    <value>FileFluss wird aktualisiert. Nach Abschluss erneut starten.</value>
+  </data>
 </root>

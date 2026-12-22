@@ -181,13 +181,17 @@ public partial class MainWindow
             return menu;
         });
         DecorateRibbonAction(customize,false);
+        customize.Height=28;
+        customize.MinHeight=0;
+        customize.Padding=new Thickness(5,0,5,0);
+        AutomationProperties.SetAutomationId(customize,"RibbonQuickAccessHeader");
         DockPanel.SetDock(customize,Dock.Right);bar.Children.Add(customize);
         var headers=new StackPanel{Orientation=Orientation.Horizontal};
         foreach(var page in RibbonPages)
         {
             var title=page=="Home"?L("Ribbon home"):L(page);
             var tab=new Button{Content=title,FontSize=13.5,FontWeight=page==_ribbonPage?FontWeights.SemiBold:FontWeights.Normal,
-                Margin=new Thickness(0),Padding=new Thickness(7,5,7,5),Style=(Style)FindResource("RibbonTabButton")};
+                Margin=new Thickness(0),Height=28,Padding=new Thickness(7,1,7,1),Style=(Style)FindResource("RibbonTabButton")};
             AutomationProperties.SetName(tab,title);
             if(page==_ribbonPage){
                 tab.BorderThickness=new Thickness(0,0,0,2);
@@ -204,6 +208,7 @@ public partial class MainWindow
             };
             headers.Children.Add(tab);
         }
+        AutomationProperties.SetAutomationId(headers,"RibbonTabStrip");
         bar.Children.Add(new ScrollViewer{Content=headers,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility=ScrollBarVisibility.Disabled});
         RibbonTabsHost.Content=bar;

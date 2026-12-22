@@ -50,7 +50,7 @@ $project = Join-Path $windows 'src\FileFluss.App\FileFluss.App.csproj'
 
 # FileFluss's own code in a publish: what gets signed. The rest (the .NET runtime, WPF,
 # SQLite, SSH.NET, …) comes already signed by its publishers.
-$ownBinaries = @('FileFluss.exe', 'FileFluss.dll', 'FileFluss.Core.dll', 'FileFluss.Native.dll', 'filefluss_nfs.dll')
+$ownBinaries = @('FileFluss.exe', 'FileFluss.dll', 'FileFluss.Core.dll', 'FileFluss.Native.dll', 'filefluss_nfs.dll', 'FileFluss.Updater.exe')
 
 function Invoke-Checked([string] $File, [string[]] $Arguments) {
     & $File @Arguments
@@ -88,6 +88,7 @@ function Assert-Publish([string] $Folder, [string] $Arch) {
     $required = @(
         'FileFluss.exe',
         'FileFluss.Core.dll',
+        'FileFluss.Updater.exe',
         'SMBLibrary.dll',
         'libnfs.dll',
         'filefluss_nfs.dll',
@@ -152,6 +153,16 @@ function Publish {
         Invoke-Checked dotnet @('publish', $project, '-o', $publish, '-c', 'Release', '-r', $rid, '--self-contained', 'true',
             "-p:Version=$Version", '-p:DebugType=none', '-nologo')
 
+        $updaterFolder=Join-Path $artifacts "updater\$arch"
+        if(Test-Path $updaterFolder){Remove-Item $updaterFolder -Recurse -Force}
+        Invoke-Checked dotnet @('publish',(Join-Path $windows 'src\FileFluss.Updater\FileFluss.Updater.csproj'),
+            '-o',$updaterFolder,'-c','Release','-r',$rid,'--self-contained','true',
+            "-p:Version=$Version",'-p:DebugType=none','-nologo')
+        $updaterFiles=@(Get-ChildItem $updaterFolder -File -Recurse)
+        if($updaterFiles.Count -ne 1 -or $updaterFiles[0].Name -ne 'FileFluss.Updater.exe'){
+            throw 'The portable updater must be a self-contained standalone executable.'
+        }
+        Copy-Item $updaterFiles[0].FullName $publish
         & (Join-Path $PSScriptRoot 'build-network-libraries.ps1') -Arch $arch -Destination $publish
         Assert-Publish $publish $arch
         $own = $ownBinaries | ForEach-Object { Join-Path $publish $_ }
@@ -190,7 +201,10 @@ function Package {
         }
 
         Assert-Publish $publish $arch
-        New-Zip $publish (Join-Path $release "FileFluss-$Version-$arch-portable.zip")
+        $marker=Join-Path $publish 'FileFluss.portable.json'
+        & (Join-Path $PSScriptRoot 'write-portable-inventory.ps1') -Folder $publish -Version $Version -Architecture $arch
+        try { New-Zip $publish (Join-Path $release "FileFluss-$Version-$arch-portable.zip") }
+        finally { Remove-Item -LiteralPath $marker -Force }
 
         if (-not $buildInstaller) { continue }
         # Windows' file-version field is numbers only; a beta's suffix stays in AppVersion.

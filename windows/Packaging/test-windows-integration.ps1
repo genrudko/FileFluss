@@ -67,9 +67,13 @@ function Start-Fixture([string]$dir,[string]$mode,[string]$case,[string]$title){
  return $identity
 }
 $results=@()
+$timings=@()
 try{
- foreach($mode in @('open','multi','save','folder','cancel','native','recover','disabled')){
-    $case=New-Item -ItemType Directory (Join-Path $root $mode)
+ foreach($scenario in @('open','multi','save','folder','cancel','native','recover','disabled','open-warm','save-warm')){
+    $mode=$scenario -replace '-warm$',''
+    $prewarm=$scenario -eq 'multi' -or $scenario.EndsWith('-warm')
+    $warmPid=0;$warmBytes=0;$visibleMs=$null;$passiveCount=0
+    $case=New-Item -ItemType Directory (Join-Path $root $scenario)
     $state=New-Item -ItemType Directory (Join-Path $case.FullName 'integration-state')
     $dir=New-Item -ItemType Directory (Join-Path $case.FullName 'files')
     $file=Join-Path $dir.FullName 'first.txt';$other=Join-Path $dir.FullName 'second.txt'
@@ -84,10 +88,17 @@ try{
       $identity=Start-Fixture $dir.FullName $fixtureMode $case.FullName $title
       $env:FILEFLUSS_INTEGRATION_DIALOG_TEST_ONLY_PROCESS=[string]$identity.Pid
       $env:FILEFLUSS_INTEGRATION_FIXTURE_STARTED=[string]$identity.Started
-      [IO.File]::WriteAllText((Join-Path $state.FullName 'dialog-integration.json'),(@{Enabled=$true;OpenDialogs=($mode -ne 'disabled');SaveDialogs=$true;FolderDialogs=$true;Prewarm=($mode -eq 'multi')} | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+      [IO.File]::WriteAllText((Join-Path $state.FullName 'dialog-integration.json'),(@{Enabled=$true;OpenDialogs=($mode -ne 'disabled');SaveDialogs=$true;FolderDialogs=$true;Prewarm=$prewarm} | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
       $agent=Start-Process -FilePath $exe -ArgumentList '--dialog-agent' -PassThru
+      $integrationLog=Join-Path $state.FullName 'dialog-integration\integration.log'
+      if($prewarm){
+        Wait-Until { (Test-Path $integrationLog) -and ((Get-Content $integrationLog -Raw) -match 'Prepared dialog worker is ready; pid=(\d+)') } 'Prepared dialog worker did not report readiness.' 30
+        $warmPid=[int]([regex]::Match((Get-Content $integrationLog -Raw),'Prepared dialog worker is ready; pid=(\d+)').Groups[1].Value)
+        $warmBytes=(Get-Process -Id $warmPid).WorkingSet64
+      }
       New-Item -ItemType File (Join-Path $case.FullName 'show') | Out-Null
       Wait-Until {$script:native=[IntegrationSmoke]::FindWindow('#32770',$title);$script:native -ne [IntPtr]::Zero} "Native dialog did not appear: $mode"
+      $visibleClock=[Diagnostics.Stopwatch]::StartNew()
       [uint32]$owner=0;[void][IntegrationSmoke]::GetWindowThreadProcessId($native,[ref]$owner)
       if($owner -ne $identity.Pid){throw 'Native dialog is not the owned fixture.'}
       if($mode -eq 'disabled'){
@@ -99,13 +110,18 @@ try{
           $script:picker=Find-Id ([System.Windows.Automation.AutomationElement]::RootElement) 'FileFlussNativeDialogProxy' $true
           $script:picker -and [IntegrationSmoke]::Hidden($native)
         } "Native dialog was not replaced: $mode" 45
+        $visibleMs=$visibleClock.ElapsedMilliseconds
         $leaseFile=Get-ChildItem (Join-Path $state.FullName 'dialog-integration\sessions') -Filter '*.json' | Select-Object -First 1
         $lease=Read-Json $leaseFile.FullName
         if($lease.NativeWindow -ne $native.ToInt64() -or $lease.NativeProcess -ne $identity.Pid -or $picker.Current.ProcessId -ne $lease.WorkerProcess){throw 'Recovery lease does not identify the exact fixture and picker.'}
+        if($prewarm -and $lease.WorkerProcess -ne $warmPid){throw 'Ready prepared worker was not used.'}
+        $workingSet=(Get-Process -Id $lease.WorkerProcess).WorkingSet64
+        $timings+=@{scenario=$scenario;prewarm=$prewarm;observedNativeToPickerMs=$visibleMs;pollIntervalMs=150;preparedWorkerBytes=$warmBytes;activeWorkerBytes=$workingSet}
+        $timings | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $Evidence 'timings.json')
         $accept=Find-Id $picker 'PickerAccept'
         $name=Find-Id $picker 'PickerNameBox'
         if(-not $name){throw 'Picker filename control missing.'}
-        if($mode -eq 'open'){
+        if($scenario -eq 'open'){
           $picker.SetFocus()
           Start-Sleep -Milliseconds 350
           Take-Window $picker (Join-Path $Evidence 'native-open.png')
@@ -168,6 +184,20 @@ try{
             $text=switch($mode){'multi' {'"'+$file+'" "'+$other+'"'} 'save' {Join-Path $dir.FullName 'new-result.txt'} 'folder' {$child} default {$file}}
             $name.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text)
             Wait-Until {$accept.Current.IsEnabled} 'Picker did not accept the requested path.'
+            if($mode -eq 'save'){
+              $types=Find-Id $picker 'PickerFileTypes'
+              if(-not $types){throw 'File type control missing.'}
+              $name.SetFocus()
+              $clock=[Diagnostics.Stopwatch]::StartNew()
+              $samples=0
+              while($clock.ElapsedMilliseconds -lt 6500){
+                if(-not $types.Current.IsEnabled -or -not $accept.Current.IsEnabled){throw 'Passive refresh disabled Save or its file type selector.'}
+                $samples++
+                Start-Sleep -Milliseconds 40
+              }
+              Write-Host "PASS stable Save controls: $samples samples over $($clock.ElapsedMilliseconds) ms"
+              Take-Window $picker (Join-Path $Evidence ("save-stable-"+$scenario+".png"))
+            }
             $accept.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
           }
         }
@@ -183,17 +213,22 @@ try{
         if(((@($actual.Paths) | Sort-Object) -join '|') -ne ((@($expected) | Sort-Object) -join '|')){throw "Incorrect result for $mode : $($actual.Paths -join '|')"}
         if($mode -eq 'save' -and (Test-Path (Join-Path $dir.FullName 'new-result.txt'))){throw 'Picker created the save target.'}
       }
-      $results+=@{Mode=$mode;Pass=$true;Accepted=$actual.Accepted}
+      if($mode -eq 'save'){
+        Wait-Until { (Test-Path $integrationLog) -and ((Get-Content $integrationLog -Raw) -match 'Passive option refreshes: (\d+)') } 'Passive option refresh count missing.' 10
+        $passiveCount=[int]([regex]::Match((Get-Content $integrationLog -Raw),'Passive option refreshes: (\d+)').Groups[1].Value)
+        if($passiveCount -lt 2){throw 'Flicker test did not cover two passive option refreshes.'}
+      }
+      $results+=@{Mode=$scenario;Pass=$true;Accepted=$actual.Accepted;PassiveRefreshes=$passiveCount}
       $results | ConvertTo-Json | Set-Content (Join-Path $Evidence 'results.json')
-      Write-Host "PASS native $mode"
+      Write-Host "PASS native $scenario"
     }finally{
       if($native -ne [IntPtr]::Zero -and [IntegrationSmoke]::IsWindow($native)){[void][IntegrationSmoke]::PostMessage($native,0x10,[IntPtr]::Zero,[IntPtr]::Zero)}
       $recovery=Start-Process -FilePath $exe -ArgumentList '--dialog-recover' -PassThru
       if(-not $recovery.WaitForExit(15000)){Stop-Process -Id $recovery.Id -Force}
       if($agent -and -not $agent.WaitForExit(5000)){Stop-Process -Id $agent.Id -Force}
       if($fixtureProc -and -not $fixtureProc.WaitForExit(5000)){Stop-Process -Id $fixtureProc.Id -Force}
-      Copy-Item $state.FullName (Join-Path $Evidence $mode) -Recurse -Force
-      if(Test-Path (Join-Path $case.FullName 'error.txt')){Copy-Item (Join-Path $case.FullName 'error.txt') (Join-Path $Evidence ($mode+'-error.txt'))}
+      Copy-Item $state.FullName (Join-Path $Evidence $scenario) -Recurse -Force
+      if(Test-Path (Join-Path $case.FullName 'error.txt')){Copy-Item (Join-Path $case.FullName 'error.txt') (Join-Path $Evidence ($scenario+'-error.txt'))}
     }
  }
 }finally{

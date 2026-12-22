@@ -461,6 +461,9 @@ public partial class MainWindow : Window, IShell
         help.Items.Add(ContextMenus.Item(L("FileFluss Homepage"), null, null, () => Core.Net.BrowserLauncher.Open("https://www.filefluss.de")));
         help.Items.Add(new Separator());
         help.Items.Add(ContextMenus.Item(L("Check for Updates…"), null, null, () => RequestUpdateCheck(null)));
+        var prepare=ContextMenus.Item(L("Prepare for update"),null,null,()=>_ = PortableUpdateCoordinator.PrepareAndExitAsync(this,_services));
+        System.Windows.Automation.AutomationProperties.SetAutomationId(prepare,"PrepareForUpdate");
+        help.Items.Add(prepare);
         help.Items.Add(ContextMenus.Item(L("GitHub Repository"), null, null, () => Core.Net.BrowserLauncher.Open("https://github.com/genrudko/FileFluss")));
 
         // macOS 1.5.2: the repository copy, because that one exists at every moment the app ships.
@@ -488,7 +491,8 @@ public partial class MainWindow : Window, IShell
         // Keep every traditional command available without a second full menu bar.
         if (_services.Settings.UseRibbon)
         {
-            var root = new MenuItem { Header = L("Menu"), Padding=new Thickness(7,5,7,5) };
+            var root = new MenuItem { Header = L("Menu"), Height=28, MinHeight=0, FontSize=13.5, Padding=new Thickness(7,1,7,1) };
+            System.Windows.Automation.AutomationProperties.SetAutomationId(root,"RibbonMainMenu");
             while (MainMenu.Items.Count > 0)
             {
                 var item = MainMenu.Items[0];

@@ -120,7 +120,10 @@ internal sealed class DialogAgent:IDisposable
         if(_seen.Values.Count(p=>!p.HasExited)>=8)return;
         try{
             var at=Stopwatch.GetTimestamp();
-            _seen[window]=_warm?.TryDispatch(window,at)??DialogSelfProcess.Start("--dialog-proxy",window.ToInt64().ToString(System.Globalization.CultureInfo.InvariantCulture));
+            var warm=_warm?.TryDispatch(window,at);
+            var worker=warm??DialogSelfProcess.Start("--dialog-proxy",window.ToInt64().ToString(System.Globalization.CultureInfo.InvariantCulture));
+            _seen[window]=worker;
+            DialogIntegrationStore.Log("Picker dispatch: "+(warm is null?"cold":"warm")+"; worker="+worker.Id);
         }catch(Exception e){DialogIntegrationStore.Log("Picker could not be started; Windows dialog stays available.",e);}
     }
     private void Forget(nint window){if(_seen.Remove(window,out var process))process.Dispose();}

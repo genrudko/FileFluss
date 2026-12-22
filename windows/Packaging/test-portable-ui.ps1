@@ -23,6 +23,7 @@ using System.Runtime.InteropServices;
 public static class SmokeWindow {
     [DllImport("user32.dll", SetLastError=true)] public static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wparam, IntPtr lparam);
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr hwnd);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(IntPtr className, string title);
     public delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr param);
@@ -655,6 +656,19 @@ try {
     $mainHwnd=[IntPtr]$main.Current.NativeWindowHandle
     [void][SmokeWindow]::ShowWindow($mainHwnd,3)
     [void][SmokeWindow]::SetForegroundWindow($mainHwnd)
+    $dpi=[SmokeWindow]::GetDpiForWindow($mainHwnd)
+    if($dpi -lt 96){throw 'Invalid window DPI.'}
+    $heights=@{}
+    foreach($id in @('RibbonTabHome','RibbonTabView','RibbonMainMenu','RibbonQuickAccessHeader','CommandModeSelector')){
+        $control=Find-Id $main $id
+        if(-not $control -or $control.Current.IsOffscreen){throw "Compact header control missing: $id"}
+        $dip=$control.Current.BoundingRectangle.Height*96/$dpi
+        if($dip -lt 22 -or $dip -gt 30){throw "Unexpected header height: $id = $dip DIP"}
+        $heights[$id]=$dip
+    }
+    @{dpi=$dpi;heightsDip=$heights} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'header-measurements.json')
+    Save-Window $main 'compact-ribbon-header.png'
+    Write-Host 'PASS compact 28 DIP ribbon header controls.'
     $viewTab=Find-Id $main 'RibbonTabView'
     $viewTab.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'View ribbon commands missing.'
@@ -963,9 +977,68 @@ try {
     if (-not [SmokeWindow]::PostMessage($mainHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero) -or
         -not $process.WaitForExit(30000) -or $process.ExitCode -ne 0) {throw 'Dark ribbon app did not exit cleanly.'}
     Write-Host 'PASS: new ribbon renders in both Windows color themes.'
+    # Explicit maintenance from the real manager. Isolated integration state
+    # enables the existing agent/worker, but never changes registry verbs.
+    $maintenance=Join-Path $data 'maintenance-test'
+    New-Item -ItemType Directory $maintenance | Out-Null
+    $env:FILEFLUSS_INTEGRATION_TEST_STATE=$maintenance
+    $integrationSettings=Join-Path $maintenance 'dialog-integration.json'
+    [IO.File]::WriteAllText($integrationSettings,'{"Enabled":true,"OpenDialogs":true,"SaveDialogs":true,"FolderDialogs":true,"Prewarm":true}',[Text.UTF8Encoding]::new($false))
+    $maintenanceLog=Join-Path $maintenance 'dialog-integration\integration.log'
+    function Start-MaintenanceManager {
+        $script:process=Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
+        Wait-Until {
+            $process.Refresh()
+            if($process.HasExited){throw "Maintenance manager exited: $($process.ExitCode)"}
+            if($process.MainWindowHandle -eq 0){return $false}
+            $script:main=[System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+            return $null -ne (Find-Id $main 'CommandModeSelector')
+        } 'Maintenance manager did not start.' 40
+        $script:mainHwnd=[IntPtr]$main.Current.NativeWindowHandle
+    }
+    function Confirm-Prepare {
+        Set-CommandMode $main 'Компактная панель'
+        $help=Find-Named $main 'Справка'
+        if(-not $help){throw 'Help menu unavailable.'}
+        $help.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        $prepare=Find-Id $main 'PrepareForUpdate'
+        if(-not $prepare){throw 'Prepare for update menu action unavailable.'}
+        # UIA invocation is asynchronous; use a separate modal confirmation.
+        $prepare.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Wait-Until {
+            $handle=[SmokeWindow]::FindWindow([IntPtr]::Zero,'Подготовить к обновлению')
+            if($handle -eq [IntPtr]::Zero){return $false}
+            $ownerPid=[uint32]0
+            [void][SmokeWindow]::GetWindowThreadProcessId($handle,[ref]$ownerPid)
+            if($ownerPid -ne [uint32]$process.Id){return $false}
+            $script:confirmWindow=[System.Windows.Automation.AutomationElement]::FromHandle($handle)
+            return $null -ne $confirmWindow
+        } 'Prepare confirmation was not displayed.' 15
+        $condition=[System.Windows.Automation.AndCondition]::new(
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'Подготовить к обновлению'),
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button))
+        $confirm=$confirmWindow.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+        if(-not $confirm){throw 'Prepare confirmation button unavailable.'}
+        $confirm.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        if(-not $process.WaitForExit(45000) -or $process.ExitCode -ne 0){throw 'Manager did not finish update preparation normally.'}
+        Wait-Until { -not @(Get-Process FileFluss -ErrorAction SilentlyContinue|Where-Object {$_.Path -eq $exe}).Count } 'Background FileFluss processes did not exit.' 10
+        $paused=Get-Content $integrationSettings -Raw|ConvertFrom-Json
+        if($paused.Enabled -or -not (Test-Path (Join-Path $maintenance 'portable-update-resume.json'))){throw 'Integration resume intent not retained.'}
+    }
+    Start-MaintenanceManager
+    Wait-Until { (Test-Path $maintenanceLog) -and ((Get-Content -Raw $maintenanceLog) -match 'Prepared dialog worker is ready; pid=') } 'Resident preparation did not start.' 30
+    Confirm-Prepare
+    Start-MaintenanceManager
+    Wait-Until {
+        $restored=Get-Content $integrationSettings -Raw|ConvertFrom-Json
+        $restored.Enabled -and $restored.Prewarm -and -not (Test-Path (Join-Path $maintenance 'portable-update-resume.json'))
+    } 'Integration preferences were not restored after restarting manager.' 20
+    Confirm-Prepare
+    Remove-Item Env:FILEFLUSS_INTEGRATION_TEST_STATE
+    Write-Host 'PASS prepare for update exits resident components and restores integration intent after restart.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;sideMouseHistory=$true;activePane=$true;selectionContrast=$true;mergedShellCascades=[bool]$ShellFixture;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;portableMaintenance=$true;compactHeader=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;sideMouseHistory=$true;activePane=$true;selectionContrast=$true;mergedShellCascades=[bool]$ShellFixture;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }
@@ -973,6 +1046,7 @@ try {
     Write-Host "SMOKE FAILED: $($failure.Exception.Message)"
     throw $failure
 } finally {
+    Remove-Item Env:FILEFLUSS_INTEGRATION_TEST_STATE -ErrorAction SilentlyContinue
     foreach($key in $shellTestKeys){Remove-Item $key -Recurse -Force -ErrorAction SilentlyContinue}
     if($shellTestKeys.Count -gt 0){[SmokeWindow]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)}
     if ($themeChanged) {

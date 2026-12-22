@@ -1077,3 +1077,17 @@
 "More application commands" = "更多應用程式命令";
 "Registered variant %@" = "已註冊的變體 %@";
 "Selected tab" = "已選取分頁";
+
+"Prepare for update" = "準備更新";
+"FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." = "FileFluss 將恢復 Windows 原生整合並關閉所有背景元件。下次從此資料夾啟動時將復原整合設定。";
+"Finish transfers before updating FileFluss." = "更新 FileFluss 前請完成傳輸。";
+"Close the open file dialogs before updating FileFluss." = "更新 FileFluss 前請關閉開啟的檔案對話框。";
+"A saved Windows integration profile is awaiting restoration." = "已儲存的 Windows 整合設定正在等待復原。";
+"FileFluss background components are still running. No files were replaced." = "FileFluss 背景元件仍在執行。未取代任何檔案。";
+"Download size: %@ MiB" = "下載大小：%@ MiB";
+"The update could not be installed: %@" = "無法安裝更新：%@";
+"Update channel" = "更新頻道";
+"Portable updates are checked on the FileFluss server and require a verified signature." = "可攜版更新透過 FileFluss 伺服器檢查，且必須具有有效簽章。";
+"Stable" = "穩定版";
+"Beta / RC" = "Beta / RC";
+"FileFluss is being updated. Start it again when the update finishes." = "FileFluss 正在更新。更新完成後請重新啟動。";

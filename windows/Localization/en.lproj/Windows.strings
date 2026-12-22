@@ -1068,3 +1068,17 @@
 "More application commands" = "More application commands";
 "Registered variant %@" = "Registered variant %@";
 "Selected tab" = "Selected tab";
+
+"Prepare for update" = "Prepare for update";
+"FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." = "FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder.";
+"Finish transfers before updating FileFluss." = "Finish transfers before updating FileFluss.";
+"Close the open file dialogs before updating FileFluss." = "Close the open file dialogs before updating FileFluss.";
+"A saved Windows integration profile is awaiting restoration." = "A saved Windows integration profile is awaiting restoration.";
+"FileFluss background components are still running. No files were replaced." = "FileFluss background components are still running. No files were replaced.";
+"Download size: %@ MiB" = "Download size: %@ MiB";
+"The update could not be installed: %@" = "The update could not be installed: %@";
+"Update channel" = "Update channel";
+"Portable updates are checked on the FileFluss server and require a verified signature." = "Portable updates are checked on the FileFluss server and require a verified signature.";
+"Stable" = "Stable";
+"Beta / RC" = "Beta / RC";
+"FileFluss is being updated. Start it again when the update finishes." = "FileFluss is being updated. Start it again when the update finishes.";

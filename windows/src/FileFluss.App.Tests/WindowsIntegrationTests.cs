@@ -10,6 +10,24 @@ namespace FileFluss.App.Tests;
 public sealed class WindowsIntegrationTests
 {
     [Fact]
+    public void UnchangedNativeOptionsDoNotRepublishPropertiesOrEdits()
+    {
+        var option=new NativeOptionSnapshot("filter",NativeOptionKind.ComboBox,"Format",true,Choices:["One","Two"],SelectedIndex:0);
+        int writes=0,changes=0;
+        var vm=new NativeOptionViewModel(option,_=>writes++);
+        vm.PropertyChanged+=(_,_)=>changes++;
+        vm.Synchronize(option with{Choices=["One","Two"]});
+        Assert.Equal(0,changes);
+        Assert.Equal(0,writes);
+        vm.Synchronize(option with{SelectedIndex=1});
+        Assert.Equal(1,changes);
+        Assert.Equal(1,vm.SelectedIndex);
+        Assert.Equal(0,writes);
+        vm.SelectedIndex=0;
+        Assert.Equal(1,writes);
+    }
+
+    [Fact]
     public void IntegrationIsOptInAndModesAreIndependent()
     {
         var settings=new DialogIntegrationSettings();

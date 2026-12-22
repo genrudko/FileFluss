@@ -152,6 +152,7 @@ internal static class Features
 
     private static async Task OpenArgumentAsync(MainViewModel vm, string[] args)
     {
+        if(args.Length>0&&args[0]=="--portable-update-start")return;
         if(args.SequenceEqual(new[]{"--settings","windows-integration"}))
         {
             if(System.Windows.Application.Current.MainWindow is MainWindow window)window.ShowSettings("windows-integration");

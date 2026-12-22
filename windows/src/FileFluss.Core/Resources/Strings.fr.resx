@@ -5970,4 +5970,43 @@ Faire confiance à cette clé et se connecter ?</value>
   <data name="Selected tab" xml:space="preserve">
     <value>Onglet sélectionné</value>
   </data>
+  <data name="Prepare for update" xml:space="preserve">
+    <value>Préparer la mise à jour</value>
+  </data>
+  <data name="FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." xml:space="preserve">
+    <value>FileFluss rétablira l’intégration Windows et fermera tous ses composants en arrière-plan. Les paramètres seront restaurés au prochain démarrage depuis ce dossier.</value>
+  </data>
+  <data name="Finish transfers before updating FileFluss." xml:space="preserve">
+    <value>Terminez les transferts avant de mettre à jour FileFluss.</value>
+  </data>
+  <data name="Close the open file dialogs before updating FileFluss." xml:space="preserve">
+    <value>Fermez les boîtes de dialogue de fichiers avant de mettre à jour FileFluss.</value>
+  </data>
+  <data name="A saved Windows integration profile is awaiting restoration." xml:space="preserve">
+    <value>Un profil d’intégration Windows enregistré attend sa restauration.</value>
+  </data>
+  <data name="FileFluss background components are still running. No files were replaced." xml:space="preserve">
+    <value>Les composants FileFluss en arrière-plan sont encore actifs. Aucun fichier n’a été remplacé.</value>
+  </data>
+  <data name="Download size: {0} MiB" xml:space="preserve">
+    <value>Taille du téléchargement : {0} Mio</value>
+  </data>
+  <data name="The update could not be installed: {0}" xml:space="preserve">
+    <value>Impossible d’installer la mise à jour : {0}</value>
+  </data>
+  <data name="Update channel" xml:space="preserve">
+    <value>Canal de mise à jour</value>
+  </data>
+  <data name="Portable updates are checked on the FileFluss server and require a verified signature." xml:space="preserve">
+    <value>Les mises à jour portables sont vérifiées sur le serveur FileFluss et nécessitent une signature valide.</value>
+  </data>
+  <data name="Stable" xml:space="preserve">
+    <value>Stable</value>
+  </data>
+  <data name="Beta / RC" xml:space="preserve">
+    <value>Bêta / RC</value>
+  </data>
+  <data name="FileFluss is being updated. Start it again when the update finishes." xml:space="preserve">
+    <value>FileFluss est en cours de mise à jour. Relancez-le après la fin.</value>
+  </data>
 </root>

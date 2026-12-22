@@ -47,12 +47,22 @@ internal sealed class NativeOptionViewModel : ObservableObject
     private void Notify() { if (!_quiet) _changed(_snapshot); }
     public void Synchronize(NativeOptionSnapshot snapshot)
     {
-        _quiet = true;
-        var items = snapshot.Choices ?? [];
-        if (!Choices.SequenceEqual(items)) { Choices.Clear(); foreach (var item in items) Choices.Add(item); }
-        _snapshot = snapshot;
-        foreach (var name in new[] { nameof(Label), nameof(IsEnabled), nameof(IsThreeState), nameof(Checked), nameof(Text), nameof(SelectedIndex) }) OnPropertyChanged(name);
-        ((RelayCommand)ActionCommand).RaiseCanExecuteChanged();
-        _quiet = false;
+        var old=_snapshot;
+        var items=snapshot.Choices??[];
+        bool choicesChanged=!Choices.SequenceEqual(items);
+        _quiet=true;
+        try
+        {
+            _snapshot=snapshot;
+            if(choicesChanged){Choices.Clear();foreach(var item in items)Choices.Add(item);}
+            _snapshot=snapshot;
+            if(old.Label!=snapshot.Label)OnPropertyChanged(nameof(Label));
+            if(old.Enabled!=snapshot.Enabled){OnPropertyChanged(nameof(IsEnabled));((RelayCommand)ActionCommand).RaiseCanExecuteChanged();}
+            if((old.Checked is null)!=(snapshot.Checked is null))OnPropertyChanged(nameof(IsThreeState));
+            if(old.Checked!=snapshot.Checked)OnPropertyChanged(nameof(Checked));
+            if(old.Text!=snapshot.Text){OnPropertyChanged(nameof(Text));OnPropertyChanged(nameof(RadioGroup));}
+            if(choicesChanged||old.SelectedIndex!=snapshot.SelectedIndex)OnPropertyChanged(nameof(SelectedIndex));
+        }
+        finally{_quiet=false;}
     }
 }

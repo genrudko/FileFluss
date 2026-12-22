@@ -23,6 +23,7 @@ internal sealed class NativeDialogProxy(Application app, nint original, long rec
     private volatile bool _active;
     private bool _hidden, _finishing;
     private int _queued;
+    private int _optionRevision,_passiveReads;
     private Task _pending = Task.CompletedTask;
     private readonly ObservableCollection<NativeOptionViewModel> _options = [];
     private readonly DispatcherTimer _pulse = new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(200)};
@@ -41,29 +42,40 @@ internal sealed class NativeDialogProxy(Application app, nint original, long rec
     public async Task RunAsync()
     {
         app.Dispatcher.VerifyAccess();
+        var clock=Stopwatch.StartNew();
+        var timings=new List<string>();
+        double previous=0;
+        void Stage(string name){double now=clock.Elapsed.TotalMilliseconds;timings.Add(name+"="+(now-previous).ToString("F0",System.Globalization.CultureInfo.InvariantCulture));previous=now;}
         try
         {
             if(!DialogIntegrationStore.ReadSteady().Enabled || !DialogAdmission.IsTarget(original,true))return;
             uint pid=DialogNative.ProcessId(original);
+            Stage("admission");
             _lease=await DialogLease.ArmAsync(original);
+            Stage("lease");
             _active=true;
             _pulse.Tick+=Pulse;
             _pulse.Start();
             if(!Owns()||_lease.Record.NativeProcess!=pid||!Foreground())return;
             _snapshot=await Read(()=>{_automation=new();return _automation.Capture(original,_lease,()=>_active);});
+            Stage("capture");
             if(!Allowed()||!Foreground()||_snapshot.ProcessId!=pid)return;
             var request=NativeDialogRules.RequestFor(_snapshot);
             var session=await Task.Run(()=>new FileDialogSession(request)).WaitAsync(TimeSpan.FromSeconds(6));
             if(!Allowed()||!ViewAllPath.Equals(session.CurrentFolder,_snapshot.Folder))return;
             var prefs=AppPaths.IsTest?new AppSettings():SettingsStore.ReadSnapshot(Path.Combine(SettingsStore.DataDirectory,"settings.json"));
+            Stage("session-and-settings");
             var view=new NativeOptionsView();
             Synchronize(_snapshot.Options);
             view.SetOptions(_snapshot.ApplicationPath,_snapshot.Mode,_options);
             view.UseWindows+=UseWindows;
             _picker=new IntegrationPickerWindow(session,view,prefs);
+            Stage("picker-construction");
             if(!await _picker.InitializeAsync()||!Allowed()||!Foreground())return;
+            Stage("listing-and-layout");
             // Do not replace a chooser which changed while the listing loaded.
             var latest=await Read(()=>_automation!.Capture(original,_lease,()=>_active));
+            Stage("contract-recheck");
             if(!Allowed()||!Foreground()||latest.ProcessId!=pid||
                 latest.FileName!=_snapshot.FileName||!NativeDialogRules.SameContract(request,NativeDialogRules.RequestFor(latest)))return;
             _snapshot=latest;
@@ -91,7 +103,10 @@ internal sealed class NativeDialogProxy(Application app, nint original, long rec
             session.FilterChanged+=()=>QueueOptions(()=>_automation!.SetFilter(session.FileTypeIndex));
             _picker.ContractReady=true;
             _nextOptions=Environment.TickCount64+2000;
-            DialogIntegrationStore.Log("Picker ready: "+_snapshot.Mode+"; elapsed "+(recognised==0?0:Stopwatch.GetElapsedTime(recognised).TotalMilliseconds).ToString("F0")+" ms.");
+            Stage("render-and-activation");
+            var basis=recognised>0?"recognition":"proxy-start";
+            var total=recognised>0?Stopwatch.GetElapsedTime(recognised).TotalMilliseconds:clock.Elapsed.TotalMilliseconds;
+            DialogIntegrationStore.Log("Picker ready: "+_snapshot.Mode+"; elapsed "+total.ToString("F0",System.Globalization.CultureInfo.InvariantCulture)+" ms; basis="+basis+"; "+string.Join(";",timings));
             var result=await _picker.PickerResult;
             _finishing=true;
             _picker.ContractReady=false;
@@ -137,6 +152,7 @@ internal sealed class NativeDialogProxy(Application app, nint original, long rec
         finally
         {
             _finishing=true;_active=false;_pulse.Stop();
+            if(_passiveReads>0)DialogIntegrationStore.Log("Passive option refreshes: "+_passiveReads);
             try{RestoreNative();}finally
             {
                 _picker?.CloseFromCaller();
@@ -207,22 +223,32 @@ internal sealed class NativeDialogProxy(Application app, nint original, long rec
     private void QueueOptions(Func<NativeOptionSnapshot[]> action)
     {
         if(_finishing||!_hidden||!Allowed())return;
+        _optionRevision++;
         _queued++;
         if(_picker is not null)_picker.ExternalBusy=true;
-        _pending=ApplyOptionsAsync(action,_pending);
+        _pending=ApplyOptionsAsync(action,_pending,true,_optionRevision);
     }
-    private async Task ApplyOptionsAsync(Func<NativeOptionSnapshot[]> action,Task previous)
+    private void QueuePassiveRefresh()
+    {
+        if(_finishing||!_hidden||!Allowed()||!_pending.IsCompleted||_queued!=0||
+           _picker is not {IsEditingNativeOptions:false})return;
+        _pending=ApplyOptionsAsync(()=>_automation!.ReadOptions(),_pending,false,_optionRevision);
+    }
+    private async Task ApplyOptionsAsync(Func<NativeOptionSnapshot[]> action,Task previous,bool writes,int revision)
     {
         try
         {
-            if(_picker is not null)_picker.ExternalBusy=true;
             await previous;
             if(!Allowed())return;
             var updated=await Read(action);
-            if(Allowed())Synchronize(updated);
+            if(!writes)_passiveReads++;
+            // A newer user edit supersedes any older read-back. Do not
+            // overwrite a live option editor or an open selector.
+            if(Allowed()&&!_finishing&&revision==_optionRevision&&
+               (writes||_picker is {IsEditingNativeOptions:false}))Synchronize(updated);
         }
         catch(Exception ex){DialogIntegrationStore.Log("Native options changed",ex);Fallback();}
-        finally{if(--_queued==0&&_picker is not null)_picker.ExternalBusy=false;}
+        finally{if(writes&&--_queued==0&&_picker is not null)_picker.ExternalBusy=false;}
     }
     private void Pulse(object? sender,EventArgs args)
     {
@@ -241,7 +267,7 @@ internal sealed class NativeDialogProxy(Application app, nint original, long rec
             }
             if(!_pending.IsCompleted||Environment.TickCount64<_nextOptions)return;
             _nextOptions=Environment.TickCount64+2000;
-            QueueOptions(()=>_automation!.ReadOptions());
+            QueuePassiveRefresh();
         }
         catch(Exception ex){DialogIntegrationStore.Log("Picker watchdog returned the native dialog",ex);Fallback();}
     }

@@ -1068,3 +1068,17 @@
 "More application commands" = "Autres commandes d’applications";
 "Registered variant %@" = "Variante enregistrée %@";
 "Selected tab" = "Onglet sélectionné";
+
+"Prepare for update" = "Préparer la mise à jour";
+"FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." = "FileFluss rétablira l’intégration Windows et fermera tous ses composants en arrière-plan. Les paramètres seront restaurés au prochain démarrage depuis ce dossier.";
+"Finish transfers before updating FileFluss." = "Terminez les transferts avant de mettre à jour FileFluss.";
+"Close the open file dialogs before updating FileFluss." = "Fermez les boîtes de dialogue de fichiers avant de mettre à jour FileFluss.";
+"A saved Windows integration profile is awaiting restoration." = "Un profil d’intégration Windows enregistré attend sa restauration.";
+"FileFluss background components are still running. No files were replaced." = "Les composants FileFluss en arrière-plan sont encore actifs. Aucun fichier n’a été remplacé.";
+"Download size: %@ MiB" = "Taille du téléchargement : %@ Mio";
+"The update could not be installed: %@" = "Impossible d’installer la mise à jour : %@";
+"Update channel" = "Canal de mise à jour";
+"Portable updates are checked on the FileFluss server and require a verified signature." = "Les mises à jour portables sont vérifiées sur le serveur FileFluss et nécessitent une signature valide.";
+"Stable" = "Stable";
+"Beta / RC" = "Bêta / RC";
+"FileFluss is being updated. Start it again when the update finishes." = "FileFluss est en cours de mise à jour. Relancez-le après la fin.";

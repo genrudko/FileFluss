@@ -5970,4 +5970,43 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="Selected tab" xml:space="preserve">
     <value>Выбранная вкладка</value>
   </data>
+  <data name="Prepare for update" xml:space="preserve">
+    <value>Подготовить к обновлению</value>
+  </data>
+  <data name="FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." xml:space="preserve">
+    <value>FileFluss восстановит штатную интеграцию Windows и завершит фоновые компоненты. Настройки интеграции будут восстановлены при следующем запуске из этой папки.</value>
+  </data>
+  <data name="Finish transfers before updating FileFluss." xml:space="preserve">
+    <value>Заверши передачи файлов перед обновлением FileFluss.</value>
+  </data>
+  <data name="Close the open file dialogs before updating FileFluss." xml:space="preserve">
+    <value>Закрой открытые файловые диалоги перед обновлением FileFluss.</value>
+  </data>
+  <data name="A saved Windows integration profile is awaiting restoration." xml:space="preserve">
+    <value>Сохранённый профиль интеграции с Windows ожидает восстановления.</value>
+  </data>
+  <data name="FileFluss background components are still running. No files were replaced." xml:space="preserve">
+    <value>Фоновые компоненты FileFluss ещё работают. Файлы не заменялись.</value>
+  </data>
+  <data name="Download size: {0} MiB" xml:space="preserve">
+    <value>Размер загрузки: {0} МиБ</value>
+  </data>
+  <data name="The update could not be installed: {0}" xml:space="preserve">
+    <value>Не удалось установить обновление: {0}</value>
+  </data>
+  <data name="Update channel" xml:space="preserve">
+    <value>Канал обновлений</value>
+  </data>
+  <data name="Portable updates are checked on the FileFluss server and require a verified signature." xml:space="preserve">
+    <value>Portable-обновления проверяются на сервере FileFluss и требуют действительной подписи.</value>
+  </data>
+  <data name="Stable" xml:space="preserve">
+    <value>Стабильный</value>
+  </data>
+  <data name="Beta / RC" xml:space="preserve">
+    <value>Beta / RC</value>
+  </data>
+  <data name="FileFluss is being updated. Start it again when the update finishes." xml:space="preserve">
+    <value>FileFluss обновляется. Запусти его снова после завершения обновления.</value>
+  </data>
 </root>

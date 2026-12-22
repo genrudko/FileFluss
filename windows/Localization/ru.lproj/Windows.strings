@@ -2008,3 +2008,17 @@
 "More application commands" = "Другие команды приложений";
 "Registered variant %@" = "Вариант команды %@";
 "Selected tab" = "Выбранная вкладка";
+
+"Prepare for update" = "Подготовить к обновлению";
+"FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." = "FileFluss восстановит штатную интеграцию Windows и завершит фоновые компоненты. Настройки интеграции будут восстановлены при следующем запуске из этой папки.";
+"Finish transfers before updating FileFluss." = "Заверши передачи файлов перед обновлением FileFluss.";
+"Close the open file dialogs before updating FileFluss." = "Закрой открытые файловые диалоги перед обновлением FileFluss.";
+"A saved Windows integration profile is awaiting restoration." = "Сохранённый профиль интеграции с Windows ожидает восстановления.";
+"FileFluss background components are still running. No files were replaced." = "Фоновые компоненты FileFluss ещё работают. Файлы не заменялись.";
+"Download size: %@ MiB" = "Размер загрузки: %@ МиБ";
+"The update could not be installed: %@" = "Не удалось установить обновление: %@";
+"Update channel" = "Канал обновлений";
+"Portable updates are checked on the FileFluss server and require a verified signature." = "Portable-обновления проверяются на сервере FileFluss и требуют действительной подписи.";
+"Stable" = "Стабильный";
+"Beta / RC" = "Beta / RC";
+"FileFluss is being updated. Start it again when the update finishes." = "FileFluss обновляется. Запусти его снова после завершения обновления.";

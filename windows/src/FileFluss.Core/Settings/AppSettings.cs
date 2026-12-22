@@ -37,6 +37,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     private NavigationTabLayout? _rightTabs;
     private bool _automaticUpdateChecks = true;
     private DateTimeOffset? _lastUpdateCheck;
+    private string? _portableUpdateChannel;
     private bool _shareLinkPreferDirectDownload = true;
     private bool _checkSpaceBeforeTransfer;
     private bool _hasCompletedWelcome;
@@ -126,6 +127,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     [JsonPropertyName("automaticUpdateChecksEnabled")]
     public bool AutomaticUpdateChecks { get => _automaticUpdateChecks; set => Set(ref _automaticUpdateChecks, value); }
 
+    public string? PortableUpdateChannel {get=>_portableUpdateChannel;set=>Set(ref _portableUpdateChannel,value);}
     public DateTimeOffset? LastUpdateCheck { get => _lastUpdateCheck; set => Set(ref _lastUpdateCheck, value); }
 
     public bool ShareLinkPreferDirectDownload { get => _shareLinkPreferDirectDownload; set => Set(ref _shareLinkPreferDirectDownload, value); }

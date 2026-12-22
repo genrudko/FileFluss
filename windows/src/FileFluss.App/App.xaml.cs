@@ -1,3 +1,4 @@
+using FileFluss.Core.Updates;
 // Copyright (C) 2026 Rana GmbH — GPLv3. See LICENSE at the repository root.
 
 using System.Windows;
@@ -52,6 +53,12 @@ public partial class App : Application
         }
 #endif
         CrashLog.Install(this);
+        var updateStart=PortableUpdateCoordinator.ReadStartup(e.Args);
+        if(PortableUpdateTransaction.IsGateHeld(PortableUpdateCoordinator.Root)&&updateStart is null)
+        {
+            MessageBox.Show(Localization.L("FileFluss is being updated. Start it again when the update finishes."),"FileFluss",MessageBoxButton.OK,MessageBoxImage.Information);
+            Shutdown();return;
+        }
 
         // One FileFluss at a time: a second launch brings the running window forward.
         if (!SingleInstance.TryClaim(BringToFront))
@@ -116,8 +123,17 @@ public partial class App : Application
 #if DEBUG
             window.ContentRendered += (_, _) => StartupTrace.Mark("first window rendered");
 #endif
+            if(updateStart is not null)
+            {
+                EventHandler? rendered=null;
+                rendered=(_,_)=>{
+                    window.ContentRendered-=rendered;
+                    _=Task.Run(()=>PortableUpdateCoordinator.StartIntegrationAsync(updateStart));
+                };
+                window.ContentRendered+=rendered;
+            }
             window.Show();
-            _ = Task.Run(IntegrationRegistration.OnApplicationStarted);
+            if(updateStart is null)_=Task.Run(()=>PortableUpdateCoordinator.StartIntegrationAsync(null));
             StartupTrace.Mark("window shown");
             Core.Archives.ArchiveWriter.WarmCapabilities();
         }

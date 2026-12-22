@@ -454,6 +454,6 @@
     <Style x:Key="RibbonTabButton" TargetType="Button" BasedOn="{StaticResource RibbonActionButton}">
         <Setter Property="BorderThickness" Value="0,0,0,2"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="MinHeight" Value="28"/>
     </Style>
 </ResourceDictionary>

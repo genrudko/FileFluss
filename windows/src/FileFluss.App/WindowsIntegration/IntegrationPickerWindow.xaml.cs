@@ -38,7 +38,8 @@ public partial class IntegrationPickerWindow:Window
     internal FileDialogSession Session=>_session;
     internal Task<FileDialogResult> PickerResult=>_result.Task;
     internal bool ContractReady {get=>_contractReady;set{_contractReady=value;UpdateAccept();}}
-    internal bool ExternalBusy {get=>_externalBusy;set{_externalBusy=value;UpdateAccept();}}
+    internal bool ExternalBusy {get=>_externalBusy;set{if(_externalBusy==value)return;_externalBusy=value;UpdateAccept();}}
+    internal bool IsEditingNativeOptions=>TypeBox.IsDropDownOpen||OptionsHost.IsKeyboardFocusWithin;
     internal bool IsBusy=>_loading||_accepting;
     internal IntegrationPickerWindow(FileDialogSession session,NativeOptionsView options,AppSettings settings)
     {
@@ -225,7 +226,7 @@ public partial class IntegrationPickerWindow:Window
             }
             _session.CurrentFolder=tab.Path=path;
             _items=items;_searching=false;SearchBox.Text="";
-            RebuildCrumbs();RebuildTabs();ShowRows(retainSelection);
+            RebuildCrumbs();if(!preserveName)RebuildTabs();ShowRows(retainSelection);
             return true;
         }catch(Exception e)when(e is not OutOfMemoryException){if(!_closed)StatusLine.Text=L("Folder could not be read");return false;}
         finally{_loading=false;if(ReferenceEquals(_work,cts))_work=null;ReleaseWhenDone(_diskSlot,read);UpdateAccept();}

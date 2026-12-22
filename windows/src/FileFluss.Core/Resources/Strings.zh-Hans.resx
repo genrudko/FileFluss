@@ -5970,4 +5970,43 @@ RAR 是 RARLAB 的试用软件：最多可使用 40 天，之后需要在 rarlab
   <data name="Selected tab" xml:space="preserve">
     <value>已选标签页</value>
   </data>
+  <data name="Prepare for update" xml:space="preserve">
+    <value>准备更新</value>
+  </data>
+  <data name="FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." xml:space="preserve">
+    <value>FileFluss 将恢复 Windows 原生集成并关闭所有后台组件。下次从此文件夹启动时将恢复集成设置。</value>
+  </data>
+  <data name="Finish transfers before updating FileFluss." xml:space="preserve">
+    <value>更新 FileFluss 前请完成传输。</value>
+  </data>
+  <data name="Close the open file dialogs before updating FileFluss." xml:space="preserve">
+    <value>更新 FileFluss 前请关闭打开的文件对话框。</value>
+  </data>
+  <data name="A saved Windows integration profile is awaiting restoration." xml:space="preserve">
+    <value>已保存的 Windows 集成配置正在等待恢复。</value>
+  </data>
+  <data name="FileFluss background components are still running. No files were replaced." xml:space="preserve">
+    <value>FileFluss 后台组件仍在运行。未替换任何文件。</value>
+  </data>
+  <data name="Download size: {0} MiB" xml:space="preserve">
+    <value>下载大小：{0} MiB</value>
+  </data>
+  <data name="The update could not be installed: {0}" xml:space="preserve">
+    <value>无法安装更新：{0}</value>
+  </data>
+  <data name="Update channel" xml:space="preserve">
+    <value>更新频道</value>
+  </data>
+  <data name="Portable updates are checked on the FileFluss server and require a verified signature." xml:space="preserve">
+    <value>便携版更新通过 FileFluss 服务器检查，且必须具有有效签名。</value>
+  </data>
+  <data name="Stable" xml:space="preserve">
+    <value>稳定版</value>
+  </data>
+  <data name="Beta / RC" xml:space="preserve">
+    <value>Beta / RC</value>
+  </data>
+  <data name="FileFluss is being updated. Start it again when the update finishes." xml:space="preserve">
+    <value>FileFluss 正在更新。更新完成后请重新启动。</value>
+  </data>
 </root>

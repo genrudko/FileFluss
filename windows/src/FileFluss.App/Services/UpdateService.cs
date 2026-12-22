@@ -186,7 +186,15 @@ public sealed class UpdateService
 
     private async Task<AvailableUpdate?> FetchAsync()
     {
-        var update = await UpdateLookup.FetchAsync(CurrentVersion);
+        AvailableUpdate? update;
+        if(PortableUpdateCoordinator.IsManaged)
+        {
+            var channel=PortableUpdateManifest.ChannelFor(CurrentVersion,Settings.PortableUpdateChannel);
+            var offer=await PortableUpdateFeed.CheckAsync(channel,PortableUpdateManifest.Architecture,CurrentVersion);
+            update=offer is null?null:new AvailableUpdate(offer.Release.Version,offer.Release.Notes,
+                PortableUpdateManifest.FeedUri(channel,offer.Release.Architecture),null,PortableUpdateManifest.ArchiveUri(offer.Release),null){ServerOffer=offer};
+        }
+        else update=await UpdateLookup.FetchAsync(CurrentVersion);
         Settings.LastUpdateCheck = DateTimeOffset.Now;
         Available = update;
         SupportLogger.Shared.Log(update is null ? $"Update check: {CurrentVersion} is current" : $"Update check: {update.Version} is available", "Updates");
@@ -201,9 +209,12 @@ public sealed class UpdateService
     /// <summary>Sparkle's "A new version is available" — Install / Skip This Version / Later.</summary>
     private async Task OfferAsync(AvailableUpdate update, bool automatic, Window? owner)
     {
-        var installable = update.Installer is not null && update.Checksums is not null && IsInstalledCopy();
+        var portable=update.ServerOffer is not null&&PortableUpdateCoordinator.IsManaged;
+        var installable=portable||(update.Installer is not null&&update.Checksums is not null&&IsInstalledCopy());
 
         var message = L("FileFluss {0} is available — you have {1}.", update.Version, CurrentVersion);
+        if(update.ServerOffer is {} offer)
+            message+="\n"+L("Download size: {0} MiB",Math.Round(offer.Release.Bytes/1048576.0,1));
         var notes = update.ReleaseNotes.Trim();
         if (notes.Length > 0)
         {
@@ -235,9 +246,40 @@ public sealed class UpdateService
                 BrowserLauncher.Open(update.ReleasePage);
                 break;
             case "install":
-                await InstallAsync(update, owner);
+                if(portable)await InstallPortableAsync(update,owner);
+                else await InstallAsync(update, owner);
                 break;
         }
+    }
+
+    private async Task InstallPortableAsync(AvailableUpdate update,Window? owner)
+    {
+        if(_busy||update.ServerOffer is not {} offer)return;
+        var main=OwnerWindow();
+        if(main is null)return;
+        if(PortableUpdateCoordinator.HasPendingOperations(_services))
+        {
+            MessageDialog.Info(main,L("Check for Updates"),L("Finish transfers before updating FileFluss."));
+            return;
+        }
+        _busy=true;
+        var progress=new DownloadProgressWindow(update.Version){Owner=main};
+        try
+        {
+            progress.Show();
+            var transaction=await PortableUpdateCoordinator.StageAsync(offer,new Progress<double>(progress.Report),progress.Cancellation);
+            progress.Cancellation.ThrowIfCancellationRequested();
+            progress.Dismiss();
+            await PortableUpdateCoordinator.ApplyAndExitAsync(transaction,main,_services);
+        }
+        catch(OperationCanceledException)when(progress.Cancellation.IsCancellationRequested){}
+        catch(Exception e)
+        {
+            SupportLogger.Shared.Log("Portable update not applied: "+e.Message,"Updates",LogLevel.Error);
+            if(main.IsLoaded&&main.IsVisible)
+                MessageDialog.Error(main,L("Check for Updates"),L("The update could not be installed: {0}",e.Message));
+        }
+        finally{progress.Dismiss();_busy=false;}
     }
 
     /// <summary>
@@ -348,7 +390,7 @@ public sealed class UpdateService
         => _owner is { IsLoaded: true, IsVisible: true } ? _owner : Application.Current.MainWindow;
 
     private static bool IsCheckFailure(Exception e)
-        => e is HttpRequestException or TaskCanceledException or JsonException;
+        => e is HttpRequestException or TaskCanceledException or JsonException or UpdateVerificationException or IOException or UnauthorizedAccessException or PlatformNotSupportedException;
 
     /// <summary>Setups for versions that are now installed (or older) have done their job.</summary>
     private static void RemoveFinishedDownloads()

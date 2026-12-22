@@ -52,7 +52,7 @@ internal sealed class DialogWarmClient : IDisposable
             if (reply != "READY") throw new IOException("The prepared dialog worker did not become ready.");
             if (_disposed) return;
             _ready = true;
-            DialogIntegrationStore.Log("Prepared dialog worker is ready.");
+            DialogIntegrationStore.Log("Prepared dialog worker is ready; pid="+_process.Id+".");
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or OperationCanceledException
             or System.ComponentModel.Win32Exception or UnauthorizedAccessException or ObjectDisposedException)
@@ -191,17 +191,22 @@ internal static class DialogWarmWorker
 
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern uint GetGuiResources(nint process, uint flags);
 
-    /// <summary>
-    /// Before READY: UI Automation loaded, the names known folders have in
-    /// dialogs, and one picker shown cloaked (its first Show is what makes
-    /// every later one fast: surface, renderer, the GPU of its monitor, JIT).
-    /// READY waits for the names too, within their own deadline: until the
-    /// table is there, the quick read cannot resolve "Address: Downloads" and
-    /// the full read would not follow the user's own folder by name.
-    /// </summary>
+    /// <summary>Prepare reusable resources before READY. No dialog is shown
+    /// speculatively; native window admission and recovery remain unchanged.</summary>
     private static async Task PrepareAsync()
     {
         DialogLease.WarmUp();
+        try
+        {
+            // Warm resource/template lookup without constructing a Window
+            // or touching a caller. The application-specific controls
+            // are still built from the captured contract at normal startup.
+            _=Application.Current.FindResource("PickerRowStyle");
+            _=Application.Current.FindResource("SelectedTabBrush");
+            var options=new NativeOptionsView();
+            options.Measure(new Size(900,160));
+        }
+        catch(Exception ex){DialogIntegrationStore.Log("Picker resource prewarm skipped",ex);}
         using var thread=new AutomationThread();
         try { await thread.Run(()=>{using var automation=new NativeDialogAutomation();}).WaitAsync(TimeSpan.FromSeconds(4)); }
         catch(Exception ex){DialogIntegrationStore.Log("UI Automation prewarm skipped",ex);}

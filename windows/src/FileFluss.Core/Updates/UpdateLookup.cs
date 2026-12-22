@@ -11,10 +11,10 @@ namespace FileFluss.Core.Updates;
 /// <param name="Installer">The setup for this architecture, which the in-app updater runs.</param>
 /// <param name="Portable">The portable zip for this architecture, for copies not installed by the setup.</param>
 /// <param name="Checksums">The release's SHA256SUMS.txt; without it nothing is installed.</param>
-public sealed record AvailableUpdate(string Version, string ReleaseNotes, Uri ReleasePage, Uri? Installer, Uri? Portable, Uri? Checksums);
-
-/// <summary>An update that could not be matched against the release's SHA256SUMS.txt.</summary>
-public sealed class UpdateVerificationException(string message) : Exception(message);
+public sealed record AvailableUpdate(string Version, string ReleaseNotes, Uri ReleasePage, Uri? Installer, Uri? Portable, Uri? Checksums)
+{
+    public PortableOffer? ServerOffer {get;init;}
+}
 
 /// <summary>
 /// A downloaded installer that matched its checksum, held open (others may read and execute

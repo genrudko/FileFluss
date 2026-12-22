@@ -5970,4 +5970,43 @@ Ahora: {2}
   <data name="Selected tab" xml:space="preserve">
     <value>Pestaña seleccionada</value>
   </data>
+  <data name="Prepare for update" xml:space="preserve">
+    <value>Preparar actualización</value>
+  </data>
+  <data name="FileFluss will restore Windows integration and close all its background components. Your integration settings will be restored at the next launch from this folder." xml:space="preserve">
+    <value>FileFluss restaurará la integración de Windows y cerrará sus componentes en segundo plano. Los ajustes se restaurarán al iniciar desde esta carpeta.</value>
+  </data>
+  <data name="Finish transfers before updating FileFluss." xml:space="preserve">
+    <value>Finaliza las transferencias antes de actualizar FileFluss.</value>
+  </data>
+  <data name="Close the open file dialogs before updating FileFluss." xml:space="preserve">
+    <value>Cierra los diálogos de archivos antes de actualizar FileFluss.</value>
+  </data>
+  <data name="A saved Windows integration profile is awaiting restoration." xml:space="preserve">
+    <value>Hay un perfil de integración de Windows pendiente de restauración.</value>
+  </data>
+  <data name="FileFluss background components are still running. No files were replaced." xml:space="preserve">
+    <value>Los componentes de FileFluss siguen activos. No se ha reemplazado ningún archivo.</value>
+  </data>
+  <data name="Download size: {0} MiB" xml:space="preserve">
+    <value>Tamaño de descarga: {0} MiB</value>
+  </data>
+  <data name="The update could not be installed: {0}" xml:space="preserve">
+    <value>No se pudo instalar la actualización: {0}</value>
+  </data>
+  <data name="Update channel" xml:space="preserve">
+    <value>Canal de actualizaciones</value>
+  </data>
+  <data name="Portable updates are checked on the FileFluss server and require a verified signature." xml:space="preserve">
+    <value>Las actualizaciones portátiles se comprueban en el servidor FileFluss y requieren una firma válida.</value>
+  </data>
+  <data name="Stable" xml:space="preserve">
+    <value>Estable</value>
+  </data>
+  <data name="Beta / RC" xml:space="preserve">
+    <value>Beta / RC</value>
+  </data>
+  <data name="FileFluss is being updated. Start it again when the update finishes." xml:space="preserve">
+    <value>FileFluss se está actualizando. Inícialo de nuevo cuando termine.</value>
+  </data>
 </root>
