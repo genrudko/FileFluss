@@ -2,7 +2,7 @@ name: Quick Share vendor probe
 on:
   push:
     branches: ["qualification/filefluss-rc5-quickshare"]
-    paths: [".github/workflows/quick-share-vendor-probe.yml"]
+    paths: [".github/workflows/quick-share-vendor-probe.yml", "windows/src/FileFluss.App.Tests/OwnerReviewRegressionTests.cs"]
 permissions:
   contents: read
 jobs:
