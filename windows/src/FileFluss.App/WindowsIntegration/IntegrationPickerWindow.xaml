@@ -22,7 +22,7 @@
                 <Button x:Name="BackButton" Style="{StaticResource GlyphButton}" Content="&#xE72B;" ToolTip="{u:Loc Back}" AutomationProperties.Name="{u:Loc Back}"/>
                 <Button x:Name="ForwardButton" Style="{StaticResource GlyphButton}" Content="&#xE72A;" ToolTip="{u:Loc Forward}" AutomationProperties.Name="{u:Loc Forward}"/>
                 <Button x:Name="UpButton" Style="{StaticResource GlyphButton}" Content="&#xE74A;" ToolTip="{u:Loc 'Parent Directory'}"/>
-                <Button x:Name="RefreshButton" Style="{StaticResource GlyphButton}" Content="&#xE72C;" ToolTip="{u:Loc Refresh}"/>
+                <Button x:Name="RefreshButton" AutomationProperties.AutomationId="PickerRefresh" Style="{StaticResource GlyphButton}" Content="&#xE72C;" ToolTip="{u:Loc Refresh}"/>
             </StackPanel>
             <Border Grid.Column="1" BorderThickness="1" CornerRadius="5" Margin="0,0,7,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
                 <DockPanel>

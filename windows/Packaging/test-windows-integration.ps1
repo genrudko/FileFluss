@@ -138,6 +138,13 @@ try{
             $script:chosenRow=(Find-Id $picker 'PickerFiles').FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fileCondition)
             $script:chosenRow -and $script:chosenRow.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
           } 'Rebuilding the file list lost its visible selection.'
+          Invoke-Control $picker 'PickerRefresh'
+          Wait-Until {
+            $script:chosenRow=(Find-Id $picker 'PickerFiles').FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fileCondition)
+            $script:chosenRow -and $script:chosenRow.Current.IsEnabled -and
+              $script:chosenRow.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected -and
+              $accept.Current.IsEnabled -and $name.GetCurrentPattern($valuePattern).Current.Value -match 'first\.txt'
+          } 'Explicit refresh lost the visible or logical choice.'
           Take-Window $picker (Join-Path $Evidence 'native-selected.png')
           $chosenRow.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).RemoveFromSelection()
           Wait-Until { -not $accept.Current.IsEnabled -and [string]::IsNullOrEmpty($name.GetCurrentPattern($valuePattern).Current.Value) } 'Deselected file remains an invisible accepted choice.'

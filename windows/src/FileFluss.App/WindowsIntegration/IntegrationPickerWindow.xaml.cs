@@ -61,7 +61,7 @@ public partial class IntegrationPickerWindow:Window
         BackButton.Click+=async (_,_)=>await HistoryAsync(false);
         ForwardButton.Click+=async (_,_)=>await HistoryAsync(true);
         UpButton.Click+=async (_,_)=>await NavigateAsync(LocalFileProvider.Shared.GetParentPath(_session.CurrentFolder));
-        RefreshButton.Click+=async (_,_)=>await NavigateAsync(_session.CurrentFolder,false);
+        RefreshButton.Click+=async (_,_)=>await NavigateAsync(_session.CurrentFolder,false,retainSelection:true);
         EditAddressButton.Click+=(_,_)=>EditAddress();
         CrumbScroll.PreviewMouseWheel+=(_,e)=>{CrumbScroll.ScrollToHorizontalOffset(CrumbScroll.HorizontalOffset-e.Delta);e.Handled=true;};
         AddressBox.LostKeyboardFocus+=(_,_)=>FinishAddress();
@@ -198,7 +198,7 @@ public partial class IntegrationPickerWindow:Window
         if(task is null||task.IsCompleted){_ = task?.Exception;slot.Release();}
         else _=task.ContinueWith(t=>{_=t.Exception;slot.Release();},TaskScheduler.Default);
     }
-    private async Task<bool> NavigateAsync(string path,bool history=true,bool preserveName=false)
+    private async Task<bool> NavigateAsync(string path,bool history=true,bool preserveName=false,bool retainSelection=false)
     {
         if(_closed||_accepting||!await _diskSlot.WaitAsync(0))return false;
         Task<IReadOnlyList<CloudFileItem>>? read=null;
@@ -215,12 +215,17 @@ public partial class IntegrationPickerWindow:Window
             if(_closed)return false;
             var tab=_tabs[_activeTab];
             if(history&&!string.Equals(tab.Path,path,StringComparison.OrdinalIgnoreCase)){tab.Back.Push(tab.Path);tab.Forward.Clear();}
-            var previousName=_session.FileNameText;
-            _session.ClearChoice();
-            if(preserveName||_session.Request.IsSave)_session.FileNameText=previousName;
+            // Refresh preserves the choice in this folder. Navigating (even
+            // to a new tab of the same folder) must not inherit stale rows.
+            if(!retainSelection)
+            {
+                var previousName=_session.FileNameText;
+                _session.ClearChoice();
+                if(preserveName||_session.Request.IsSave)_session.FileNameText=previousName;
+            }
             _session.CurrentFolder=tab.Path=path;
             _items=items;_searching=false;SearchBox.Text="";
-            RebuildCrumbs();RebuildTabs();ShowRows();
+            RebuildCrumbs();RebuildTabs();ShowRows(retainSelection);
             return true;
         }catch(Exception e)when(e is not OutOfMemoryException){if(!_closed)StatusLine.Text=L("Folder could not be read");return false;}
         finally{_loading=false;if(ReferenceEquals(_work,cts))_work=null;ReleaseWhenDone(_diskSlot,read);UpdateAccept();}
@@ -277,12 +282,14 @@ public partial class IntegrationPickerWindow:Window
         _session.ReportSelection(selected);
     }
 
-    private void ShowRows()
+    private void ShowRows(bool retainSelection=true)
     {
         if(_closed)return;
         _sync=true;
         try{
-            var selected=Files.SelectedItems.OfType<FileRowViewModel>().Select(r=>r.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var selected=retainSelection
+                ?Files.SelectedItems.OfType<FileRowViewModel>().Select(r=>r.Path).ToHashSet(StringComparer.OrdinalIgnoreCase)
+                :new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var pending=_session.PendingSelection.ToArray();
             Files.ItemsSource=_items.Where(i=>(HiddenToggle.IsChecked==true||!i.IsHidden)
                 &&(i.IsDirectory||(!_session.PicksFolders&&_session.CurrentFilter.Matches(i.Name))))
@@ -310,7 +317,7 @@ public partial class IntegrationPickerWindow:Window
             read=Task.Run(()=>ScopedFolderSearch.RunAsync(LocalFileProvider.Shared,folder,query,showHidden,cts.Token),cts.Token);
             var result=await read.WaitAsync(cts.Token);
             if(_closed)return;
-            _session.ClearChoice();_items=result.Items;_searching=true;ShowRows();
+            _session.ClearChoice();_items=result.Items;_searching=true;ShowRows(false);
             if(!result.Complete)StatusLine.Text+=" · "+L("Incomplete result");
         }catch(Exception e)when(e is not OutOfMemoryException){if(!_closed)StatusLine.Text=L("Search did not finish");}
         finally{_loading=false;if(ReferenceEquals(_work,cts))_work=null;ReleaseWhenDone(_diskSlot,read);UpdateAccept();}
