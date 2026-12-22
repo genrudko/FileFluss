@@ -21,10 +21,13 @@ public sealed class AccountsService : Observable
     private readonly AccountStore _store;
     private readonly ProviderHub _hub;
     private readonly ICredentialStore _credentials;
+    // Quota callers can overlap across panels and provider completions without a UI context.
+    private readonly object _quotaGate = new();
+    private sealed record QuotaRequest(CloudProvider? Provider, TaskCompletionSource<CloudStorageQuota?> Completion);
     private readonly Dictionary<Guid, CloudStorageQuota> _quotaCache = [];
     private readonly Dictionary<Guid, DateTimeOffset> _quotaAttemptedAt = [];
     private readonly HashSet<Guid> _staleQuotas = [];
-    private readonly Dictionary<Guid, Task<CloudStorageQuota?>> _quotaRequests = [];
+    private readonly Dictionary<Guid, QuotaRequest> _quotaRequests = [];
 
     public AccountsService(AccountStore store, ProviderHub hub, ICredentialStore credentials)
     {
@@ -322,9 +325,14 @@ public sealed class AccountsService : Observable
 
             _hub.Remove(id);
             _needingSignIn.Remove(id);
-            _quotaCache.Remove(id);
-            _quotaAttemptedAt.Remove(id);
-            _staleQuotas.Remove(id);
+            lock (_quotaGate)
+            {
+                _quotaCache.Remove(id);
+                _quotaAttemptedAt.Remove(id);
+                _staleQuotas.Remove(id);
+                // A completion belonging to the removed account must not repopulate its cache.
+                _quotaRequests.Remove(id);
+            }
 
             // Find again: the list may have been replaced entry by entry while disconnecting.
             if (Find(id) is { } current)
@@ -559,7 +567,10 @@ public sealed class AccountsService : Observable
     public event EventHandler<Guid>? QuotaChanged;
 
     /// <summary>The last known quota, however old; null when none was ever fetched.</summary>
-    public CloudStorageQuota? CachedQuota(Guid id) => _quotaCache.GetValueOrDefault(id);
+    public CloudStorageQuota? CachedQuota(Guid id)
+    {
+        lock (_quotaGate) return _quotaCache.GetValueOrDefault(id);
+    }
 
     /// <summary>
     /// Cached for two minutes; on failure the last known figure stays rather than blanking.
@@ -567,62 +578,90 @@ public sealed class AccountsService : Observable
     /// </summary>
     public Task<CloudStorageQuota?> QuotaAsync(Guid id)
     {
-        if (!_staleQuotas.Contains(id) && _quotaAttemptedAt.TryGetValue(id, out var attempted)
-            && DateTimeOffset.Now - attempted < QuotaTtl)
+        QuotaRequest request;
+        lock (_quotaGate)
         {
-            return Task.FromResult<CloudStorageQuota?>(_quotaCache.GetValueOrDefault(id));
-        }
+            if (!_staleQuotas.Contains(id) && _quotaAttemptedAt.TryGetValue(id, out var attempted)
+                && DateTimeOffset.Now - attempted < QuotaTtl)
+                return Task.FromResult<CloudStorageQuota?>(_quotaCache.GetValueOrDefault(id));
 
-        if (_quotaRequests.TryGetValue(id, out var running))
-        {
-            return running;
-        }
+            if (_quotaRequests.TryGetValue(id, out var running)) return running.Completion.Task;
 
-        var request = FetchQuotaAsync(id);
-        if (!request.IsCompleted)
-        {
+            request = new(_hub.Get(id), new(TaskCreationOptions.RunContinuationsAsynchronously));
+            // Publish the shared completion before starting any work, even synchronous failure.
             _quotaRequests[id] = request;
+            _staleQuotas.Remove(id);
         }
-
-        return request;
+        _ = FetchQuotaAsync(id, request);
+        return request.Completion.Task;
     }
 
-    private async Task<CloudStorageQuota?> FetchQuotaAsync(Guid id)
+    private async Task FetchQuotaAsync(Guid id, QuotaRequest request)
     {
-        _staleQuotas.Remove(id);
+        CloudStorageQuota? fresh = null;
         try
         {
-            // Started on the thread pool: a provider's synchronous first steps must not hold up the UI.
-            if (_hub.Get(id) is { } provider && await Task.Run(() => provider.StorageQuotaAsync()) is { } fresh)
-            {
-                if (Find(id) is null) return null;
-                _quotaCache[id] = fresh;
-                _quotaAttemptedAt[id] = DateTimeOffset.Now;
-                QuotaChanged?.Invoke(this, id);
-                return fresh;
-            }
+            if (request.Provider is { } provider)
+                fresh = await Task.Run(() => provider.StorageQuotaAsync());
         }
         catch (Exception)
         {
-            // Best-effort.
-        }
-        finally
-        {
-            _quotaRequests.Remove(id);
-            if (Find(id) is not null) _quotaAttemptedAt[id] = DateTimeOffset.Now;
+            // Best-effort; retain the last reported quota.
         }
 
-        return _quotaCache.GetValueOrDefault(id);
+        CloudStorageQuota? result;
+        bool notify = false;
+        lock (_quotaGate)
+        {
+            if (_quotaRequests.TryGetValue(id, out var current) && ReferenceEquals(current, request))
+            {
+                _quotaRequests.Remove(id);
+                var provider = _hub.Get(id);
+                if (!ReferenceEquals(provider, request.Provider) || _staleQuotas.Contains(id))
+                {
+                    // A reconnect or write invalidated this request while it was in flight.
+                    // Never let an obsolete response become fresh for the new state.
+                    if (provider is not null)
+                    {
+                        _staleQuotas.Add(id);
+                        notify = true;
+                    }
+                }
+                else
+                {
+                    _quotaAttemptedAt[id] = DateTimeOffset.Now;
+                    if (fresh is not null)
+                    {
+                        _quotaCache[id] = fresh;
+                        notify = true;
+                    }
+                }
+            }
+            result = _quotaCache.GetValueOrDefault(id);
+        }
+
+        request.Completion.TrySetResult(result);
+        if (notify) NotifyQuotaChanged(id);
+    }
+
+    private void NotifyQuotaChanged(Guid id)
+    {
+        // Do not call subscribers under the quota lock. WPF bindings are UI-affine.
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+            dispatcher.BeginInvoke(() => QuotaChanged?.Invoke(this, id));
+        else
+            QuotaChanged?.Invoke(this, id);
     }
 
     /// <summary>
-    /// The account's contents changed (a transfer or delete): the next ask fetches afresh. The
-    /// old figure stays as the fallback until then.
+    /// The account's contents changed (a transfer or delete): the next ask fetches afresh.
+    /// The old figure stays as the fallback until then.
     /// </summary>
     public void InvalidateQuota(Guid id)
     {
-        _staleQuotas.Add(id);
-        QuotaChanged?.Invoke(this, id);
+        lock (_quotaGate) _staleQuotas.Add(id);
+        NotifyQuotaChanged(id);
     }
 
     // MARK: - Persistence
