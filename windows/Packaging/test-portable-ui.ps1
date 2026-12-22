@@ -585,6 +585,7 @@ try {
     } 'Embedded preview did not display fixture bytes.' 20
     Save-Window $main 'embedded-preview-ru.png'
     Invoke-Modern $main 'RibbonPreviewPane'
+    $beforeTreeTabs=Tab-Titles $left
     Invoke-Modern $main 'RibbonFolderTree'
     Wait-Until { $tree=Find-Id $main 'SidebarFolderTree';$tree -and -not $tree.Current.IsOffscreen } 'Folder tree did not appear.'
     foreach($id in @('SidebarDriveList','SidebarAccountList')){
@@ -606,12 +607,28 @@ try {
     $firstFolder=$fixture.Substring(3).Split('\')[0]
     Wait-Until {Find-Named $drive $firstFolder} 'Lazy drive expansion did not list the actual directory.' 25
     $drive.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+    Start-Sleep -Milliseconds 400
+    if((Tab-Titles $left) -ne $beforeTreeTabs -or -not (Visible-Row $left 'ff-modern-file.txt')){throw 'Tree expansion/collapse navigated the active tab.'}
+    Write-Host 'PASS: tree expansion and collapse preserve the active tab and file listing.'
+    # A deliberately focused row can still be activated using Enter.
+    $drive.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $drive.SetFocus()
+    Send-TabKey '{ENTER}' ([uint32]$process.Id)
+    Wait-Until { (Tab-Titles $left) -ne $beforeTreeTabs } 'Tree row activation did not navigate.'
+    $back=Find-Id $main 'BackButton'
+    if(-not $back){throw 'Back button missing.'}
+    $back.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-Tabs $left $beforeTreeTabs
+    Wait-Row $left 'ff-modern-file.txt'
     Invoke-Modern $main 'RibbonStorageCapacity'
     Wait-Until { $bar=Find-Id $tree 'SidebarTreeCapacityBar';$bar -and -not $bar.Current.IsOffscreen } 'Optional capacity not visible in unified tree.' 15
     Invoke-Modern $main 'RibbonStorageCapacity'
+    Wait-Until { $bar=Find-Id $tree 'SidebarTreeCapacityBar';-not $bar -or $bar.Current.IsOffscreen } 'Capacity stayed visible after being disabled.' 15
     Save-Window $main 'folder-tree-ru.png'
     Write-Host 'PASS: single root per resource, lazy drive expansion and optional capacity.'
     Invoke-Modern $main 'RibbonFolderTree'
+    Wait-Tabs $left $beforeTreeTabs
+    Wait-Row $left 'ff-modern-file.txt'
     Invoke-Modern $main 'RibbonTabTools'
     Invoke-Modern $main 'RibbonAdvancedSearch'
     $search=Open-ModernDialog 'Расширенный поиск' 'AdvancedSearchName'

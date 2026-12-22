@@ -30,7 +30,6 @@ public partial class SidebarView
     private bool _treeSync,_treeRebuildPending,_treeVisible;
     private TreeViewItem? _treePressed;
     private Point _treeDragStart;
-    private bool _treeWasSelected;
 
     private bool TreeEnabled=>Main is not null && Vm is {IsCompact:false} && Main.Services.Settings.ShowFolderTree;
     private void InitializeFolderTree()
@@ -48,20 +47,21 @@ public partial class SidebarView
         Panel.PropertyChanged+=(_,e)=>{
             if(e.PropertyName==nameof(PanelViewModel.Location))SynchronizeFolderTree();
         };
-        FolderTree.SelectedItemChanged+=async (_,_)=>{
-            if(_treeSync||FolderTree.SelectedItem is not TreeViewItem{Tag:TreeEntry entry})return;
-            await NavigateTreeAsync(entry);
-        };
+        // WPF can select a parent automatically when a branch is collapsed, its children
+        // are replaced or focus is restored. Selection alone must never change a tab's path.
+        // Navigate only when a row is explicitly activated by mouse or keyboard.
         FolderTree.PreviewMouseLeftButtonDown+=(_,e)=>{
             _treePressed=TreeItemAt(e.OriginalSource as DependencyObject);
-            _treeWasSelected=_treePressed?.IsSelected==true;
             _treeDragStart=e.GetPosition(FolderTree);
             if(IsExpander(e.OriginalSource as DependencyObject))_treePressed=null;
         };
         FolderTree.PreviewMouseLeftButtonUp+=async (_,e)=>{
             var pressed=_treePressed;_treePressed=null;
-            // Clicking an already highlighted ancestor must still navigate to that ancestor.
-            if(_treeWasSelected&&pressed is {Tag:TreeEntry entry}&&ReferenceEquals(pressed,TreeItemAt(e.OriginalSource as DependencyObject)))
+            var movement=e.GetPosition(FolderTree)-_treeDragStart;
+            if(!_treeSync&&pressed is {Tag:TreeEntry entry}&&ReferenceEquals(pressed,TreeItemAt(e.OriginalSource as DependencyObject))&&
+                !IsExpander(e.OriginalSource as DependencyObject)&&
+                Math.Abs(movement.X)<SystemParameters.MinimumHorizontalDragDistance&&
+                Math.Abs(movement.Y)<SystemParameters.MinimumVerticalDragDistance)
                 await NavigateTreeAsync(entry);
         };
         FolderTree.PreviewMouseMove+=(_,e)=>{
