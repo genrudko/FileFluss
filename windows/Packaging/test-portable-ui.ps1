@@ -576,6 +576,60 @@ try {
     $left=Find-Id $main 'LeftNavigationPanel'
     Select-Tab $left 1
     Wait-Row $left 'ff-modern-file.txt'
+    # RC5: explicit recursive folder search and editable address, not global fan-out.
+    $nested=Join-Path $fixture 'ff-inline-nested'
+    New-Item -ItemType Directory -Force $nested | Out-Null
+    Set-Content (Join-Path $nested 'ff-inline-only-hit.txt') 'nested match'
+    Set-Content (Join-Path $modernDestination 'ff-inline-only-outside.txt') 'outside scope'
+    Set-ModernText $main 'FolderSearchText' 'ff-inline-only'
+    Invoke-Modern $main 'FolderSearchStart'
+    Wait-Until {
+        $grid=Find-Id $left 'FolderSearchGrid'
+        $grid -and (Find-Named $grid 'ff-inline-only-hit.txt')
+    } 'Inline search did not return nested fixture.' 30
+    $grid=Find-Id $left 'FolderSearchGrid'
+    if(Find-Named $grid 'ff-inline-only-outside.txt'){throw 'Inline search escaped the current folder.'}
+    if(Visible-Row $left 'ff-modern-file.txt'){throw 'Underlying file list remained active during search.'}
+    Save-Window $main 'inline-search-ru.png'
+    Invoke-Modern $left 'FolderSearchClose'
+    Wait-Row $left 'ff-modern-file.txt'
+    Invoke-Modern $main 'GlobalAddressEdit'
+    Wait-Until { $editor=Find-Id $main 'GlobalAddressEditor';$editor -and -not $editor.Current.IsOffscreen } 'Global editable address not visible.'
+    $editor=Find-Id $main 'GlobalAddressEditor'
+    $editor.SetFocus()
+    Set-ModernText $main 'GlobalAddressEditor' $nested
+    Send-TabKey '{ENTER}' ([uint32]$process.Id)
+    Wait-Row $left 'ff-inline-only-hit.txt'
+    Invoke-Modern $main 'GlobalAddressEdit'
+    Wait-Until { $editor=Find-Id $main 'GlobalAddressEditor';$editor -and -not $editor.Current.IsOffscreen } 'Global editable address did not reopen.'
+    (Find-Id $main 'GlobalAddressEditor').SetFocus()
+    Set-ModernText $main 'GlobalAddressEditor' $fixture
+    Send-TabKey '{ENTER}' ([uint32]$process.Id)
+    Wait-Row $left 'ff-modern-file.txt'
+    Remove-Item -LiteralPath $nested -Recurse -Force
+    Remove-Item -LiteralPath (Join-Path $modernDestination 'ff-inline-only-outside.txt') -Force
+    Write-Host 'PASS: inline scoped recursive search, read-only result presentation and global typed address.'
+
+    Invoke-Modern $main 'QuickToolbarEdit'
+    $custom=Open-ModernDialog 'Настроить быструю панель' 'QuickToolbarAvailable'
+    $available=Find-Id $custom 'QuickToolbarAvailable'
+    $newFolder=Find-Named $available 'Новая папка'
+    if(-not $newFolder){throw 'New Folder command absent from quick toolbar catalog.'}
+    $newFolder.GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView()
+    $newFolder.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Invoke-Modern $custom 'QuickToolbarAdd'
+    Wait-Until { Find-Named (Find-Id $custom 'QuickToolbarSelected') 'Новая папка' } 'Quick toolbar Add did not update selection.'
+    for($i=0;$i -lt 6;$i++){Invoke-Modern $custom 'QuickToolbarUp';Start-Sleep -Milliseconds 80}
+    Save-Window $custom 'quick-toolbar-editor-ru.png'
+    Invoke-Modern $custom 'QuickToolbarSave'
+    Wait-Until { $button=Find-Id $main 'QuickCommandNewFolder';$button -and -not $button.Current.IsOffscreen } 'Saved quick command did not become visible.'
+    $button=Find-Id $main 'QuickCommandNewFolder'
+    $pathButton=Find-Id $main 'GlobalAddressEdit'
+    $searchBox=Find-Id $main 'FolderSearchText'
+    if($button.Current.BoundingRectangle.X -le $searchBox.Current.BoundingRectangle.Right -or
+       $searchBox.Current.BoundingRectangle.X -le $pathButton.Current.BoundingRectangle.Right - 2){throw 'Quick toolbar overlaps path or search.'}
+    Save-Window $main 'navigation-row-ru.png'
+    Write-Host 'PASS: quick command add/reorder, save, right alignment and address/search separation.'
     $row=Find-Named (Find-Id $left 'NavigationFileList') 'ff-modern-file.txt'
     $row.SetFocus()
     $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
@@ -747,6 +801,11 @@ try {
     if(Find-Id $main 'RibbonTabView'){throw 'Compact mode did not survive restart.'}
     Set-CommandMode $main 'Развёрнутая лента'
     Wait-Until {Find-Id $main 'RibbonTabHome'} 'Could not recover ribbon after restart.'
+    Wait-Until { $button=Find-Id $main 'QuickCommandNewFolder';$button -and -not $button.Current.IsOffscreen } 'Customized quick command did not survive restart.'
+    $quickSettings=Get-Content -Raw (Join-Path $data 'settings.json') | ConvertFrom-Json
+    if(@($quickSettings.NavigationQuickCommands)[0] -ne 'NewFolder'){throw 'Quick toolbar order did not persist.'}
+    Write-Host 'PASS: customized quick toolbar survives restart.'
+
     Save-Window $main 'ribbon-home-dark-ru.png'
     Invoke-Modern $main 'RibbonTabView'
     Wait-Until { $null -ne (Find-Id $main 'RibbonChooseColumns') } 'Dark View commands missing.'
@@ -756,7 +815,7 @@ try {
     Write-Host 'PASS: new ribbon renders in both Windows color themes.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;unifiedTree=$true;quickShareHandoff=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }

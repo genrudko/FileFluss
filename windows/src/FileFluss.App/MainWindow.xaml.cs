@@ -120,6 +120,7 @@ public partial class MainWindow : Window, IShell
         ApplyRowSize();
         ApplyStatusBar();
         UpdateToolbar();
+        InitializeNavigationBar();
         InitializeRibbon();
         InitializeInspector();
         MiddleSplitter.DragCompleted+=(_,_)=>{
@@ -142,6 +143,7 @@ public partial class MainWindow : Window, IShell
     /// </summary>
     private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if(HandleNavigationBarShortcut(e))return;
         if (Keyboard.FocusedElement is TextBoxBase or PasswordBox || e.OriginalSource is TextBoxBase)
         {
             return;
@@ -156,6 +158,8 @@ public partial class MainWindow : Window, IShell
 
         if (Keyboard.FocusedElement is DependencyObject focused)
         {
+            if(FindParent<FolderSearchResults>(focused) is not null)return;
+            if(FindParent<ButtonBase>(focused) is not null&&(e.Key is Key.Enter or Key.Space)&&Keyboard.Modifiers==ModifierKeys.None)return;
             if (FindParent<MenuBase>(focused) is not null) return;
             // The navigation tree and sidebar lists own their local keyboard input.
             // A plain Enter/Delete/F2 while focus is here must not operate on a file
@@ -382,6 +386,7 @@ public partial class MainWindow : Window, IShell
         edit.Items.Add(Cmd(KeyboardCommand.OpenSearch, "Search…"));
         edit.Items.Add(ContextMenus.Item(L("Advanced search"),null,null,()=>new Views.Search.AdvancedSearchWindow(_vm).Show()));
         edit.Items.Add(Cmd(KeyboardCommand.QuickFilter, "Quick Filter…"));
+        edit.Items.Add(ContextMenus.Item(L("Customize quick toolbar"),null,null,EditNavigationQuickToolbar));
         MainMenu.Items.Add(edit);
 
         var view = new MenuItem { Header = "_" + L("View") };
@@ -481,7 +486,7 @@ public partial class MainWindow : Window, IShell
         // Keep every traditional command available without a second full menu bar.
         if (_services.Settings.UseRibbon)
         {
-            var root = new MenuItem { Header = L("Menu") };
+            var root = new MenuItem { Header = L("Menu"), Padding=new Thickness(7,5,7,5) };
             while (MainMenu.Items.Count > 0)
             {
                 var item = MainMenu.Items[0];
@@ -539,7 +544,7 @@ public partial class MainWindow : Window, IShell
         LeftSidebar.Visibility = LeftCard.Visibility = showLeft ? Visibility.Visible : Visibility.Collapsed;
         RightSidebar.Visibility = RightCard.Visibility = showRight ? Visibility.Visible : Visibility.Collapsed;
         MiddleSplitter.Visibility = single ? Visibility.Collapsed : Visibility.Visible;
-        PanesButton.IsChecked = single;
+        PanesButton.SetCurrentValue(ToggleButton.IsCheckedProperty,single);
         UpdateToolbar();
     }
 
@@ -625,7 +630,7 @@ public partial class MainWindow : Window, IShell
         if (sender == _vm.ActivePanel && e.PropertyName is null or "" or nameof(PanelViewModel.Title) or nameof(PanelViewModel.Location)
                 or nameof(PanelViewModel.Provider) or nameof(PanelViewModel.CanGoBack) or nameof(PanelViewModel.CanGoForward)
                 or nameof(PanelViewModel.CanGoUp) or nameof(PanelViewModel.ShowHiddenFiles) or nameof(PanelViewModel.IsReadOnly)
-                or nameof(PanelViewModel.Account) or nameof(PanelViewModel.IsOffline))
+                or nameof(PanelViewModel.Account) or nameof(PanelViewModel.IsOffline) or nameof(PanelViewModel.Breadcrumbs) or nameof(PanelViewModel.ActiveTab) or nameof(PanelViewModel.NavigationRevision) or nameof(PanelViewModel.IsVaultLocked) or nameof(PanelViewModel.FolderSearchActive))
         {
             UpdateToolbar();
         }
@@ -641,23 +646,24 @@ public partial class MainWindow : Window, IShell
     private void UpdateToolbar()
     {
         var panel = _vm.ActivePanel;
-        PanelTitle.Text = panel.Title;
+        UpdateNavigationBar();
         Title = string.IsNullOrEmpty(panel.Title) ? "FileFluss" : $"{panel.Title} — FileFluss";
         BackButton.IsEnabled = panel.CanGoBack;
         ForwardButton.IsEnabled = panel.CanGoForward;
         UpButton.IsEnabled = panel.CanGoUp;
-        HiddenButton.IsChecked = panel.ShowHiddenFiles;
+        HiddenButton.SetCurrentValue(ToggleButton.IsCheckedProperty,panel.ShowHiddenFiles);
         var dual = !_vm.SinglePaneMode;
         SyncButton.IsEnabled = dual && !_vm.Left.IsReadOnly || dual && !_vm.Right.IsReadOnly;
         CompareButton.IsEnabled = dual;
         UpdateTransfersButton();
+        UpdateQuickCommandState();
     }
 
     private void UpdateTransfersButton()
     {
         var transfers = _services.Transfers;
         TransfersButton.ToolTip = transfers.ToolbarText;
-        TransfersButton.Content = transfers.RunningFraction is { } fraction ? $"{(int)Math.Round(fraction * 100)}%" : L("Transfers");
+        UpdateQuickTransferCaption();
     }
 
     // MARK: - Toolbar handlers
@@ -706,6 +712,7 @@ public partial class MainWindow : Window, IShell
         }
 
         _transfersPopup ??= TransfersPopup.Create(this, _services.Transfers, TransfersButton);
+        _transfersPopup.PlacementTarget=ToolBar.GetIsOverflowItem(TransfersButton)?QuickToolbarItems:TransfersButton;
         if (_transfersPopup.IsOpen != open)
         {
             _transfersPopup.IsOpen = open;
@@ -724,7 +731,7 @@ public partial class MainWindow : Window, IShell
 
     public void ApplySelection(PanelSide side, SelectionAction action) => View(side).ApplySelection(action);
 
-    public void ShowGoToFolder() => View(_vm.ActiveSide).BeginEditPath();
+    public void ShowGoToFolder() => BeginGlobalAddressEdit();
 
     public void ShowSettings(string? page = null) => Views.Settings.SettingsWindow.ShowPage(this, _services, page);
 

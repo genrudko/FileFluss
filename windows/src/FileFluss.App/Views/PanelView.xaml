@@ -192,6 +192,7 @@
         </DockPanel>
 
         <Grid>
+        <Grid x:Name="DirectoryBody">
             <ListView x:Name="List" AutomationProperties.AutomationId="NavigationFileList"
                       ItemsSource="{Binding Rows}"
                       ItemContainerStyle="{StaticResource FileRowStyle}"
@@ -498,6 +499,8 @@
                     </TextBlock>
                 </StackPanel>
             </Border>
+        </Grid>
+        <Border x:Name="SearchOverlay" Visibility="Collapsed"/>
         </Grid>
     </DockPanel>
 </UserControl>

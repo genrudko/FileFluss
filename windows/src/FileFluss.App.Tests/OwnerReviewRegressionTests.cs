@@ -153,7 +153,7 @@ public sealed class OwnerReviewRegressionTests
     }
 
     [Fact]
-    public void RibbonExpandsGroupsButDoesNotSqueezeNaturalWidths()
+    public void RibbonUsesNaturalWidthsAndLeavesUnusedSpace()
     {
         Bench.OnSta(()=>{
             var panel=new RibbonGroupStrip();
@@ -162,9 +162,12 @@ public sealed class OwnerReviewRegressionTests
             panel.Measure(new Size(500,100));
             Assert.Equal(300,panel.DesiredSize.Width);
             panel.Arrange(new Rect(0,0,500,100));
-            Assert.True(LayoutInformation.GetLayoutSlot(a).Width>=120);
-            Assert.True(LayoutInformation.GetLayoutSlot(b).Width>=180);
-            Assert.True(LayoutInformation.GetLayoutSlot(b).X>120);
+            Assert.Equal(120,LayoutInformation.GetLayoutSlot(a).Width);
+            Assert.Equal(180,LayoutInformation.GetLayoutSlot(b).Width);
+            Assert.Equal(120,LayoutInformation.GetLayoutSlot(b).X);
+            panel.Measure(new Size(double.PositiveInfinity,100));
+            panel.Arrange(new Rect(0,0,260,100));
+            Assert.Equal(300,panel.DesiredSize.Width);
         });
     }
 }

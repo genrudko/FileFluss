@@ -1925,3 +1925,21 @@
 "Open the installed Quick Share app manually, then drag the files into its window." = "Открой установленное приложение Quick Share вручную и перетащи файлы в его окно.";
 "Copy paths" = "Копировать пути";
 "Paths copied." = "Пути скопированы.";
+
+/* RC5 address, search and navigation toolbar */
+"Address" = "Адрес";
+"Edit address" = "Изменить адрес";
+"Customize quick toolbar" = "Настроить быструю панель";
+"Search in %@" = "Поиск в: %@";
+"Searching in %@…" = "Поиск в: %@…";
+"Choose a folder to search" = "Выберите папку для поиска";
+"Open location" = "Открыть расположение";
+"Close search" = "Закрыть поиск";
+"Search is stopping. Try again when it has stopped." = "Поиск останавливается. Повторите после остановки.";
+"Show command labels" = "Показывать подписи команд";
+"Restore defaults" = "Восстановить по умолчанию";
+"Available commands" = "Доступные команды";
+"Selected commands" = "Выбранные команды";
+"Move up" = "Выше";
+"Move down" = "Ниже";
+"More commands" = "Другие команды";

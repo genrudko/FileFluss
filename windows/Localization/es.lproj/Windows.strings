@@ -985,3 +985,21 @@
 "Open the installed Quick Share app manually, then drag the files into its window." = "Abre Quick Share manualmente y arrastra los archivos a su ventana.";
 "Copy paths" = "Copiar rutas";
 "Paths copied." = "Rutas copiadas.";
+
+/* RC5 address, search and navigation toolbar */
+"Address" = "Dirección";
+"Edit address" = "Editar dirección";
+"Customize quick toolbar" = "Personalizar barra rápida";
+"Search in %@" = "Buscar en: %@";
+"Searching in %@…" = "Buscando en: %@…";
+"Choose a folder to search" = "Elige una carpeta para buscar";
+"Open location" = "Abrir ubicación";
+"Close search" = "Cerrar búsqueda";
+"Search is stopping. Try again when it has stopped." = "La búsqueda se está deteniendo. Inténtalo cuando termine.";
+"Show command labels" = "Mostrar etiquetas de comandos";
+"Restore defaults" = "Restaurar valores predeterminados";
+"Available commands" = "Comandos disponibles";
+"Selected commands" = "Comandos seleccionados";
+"Move up" = "Subir";
+"Move down" = "Bajar";
+"More commands" = "Más comandos";

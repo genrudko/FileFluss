@@ -96,7 +96,13 @@ public partial class PanelView : UserControl
     {
         switch (e.PropertyName)
         {
+            case nameof(PanelViewModel.NavigationRevision):
+            case nameof(PanelViewModel.Location):
+            case nameof(PanelViewModel.Provider):
+                if(HasFolderSearch||FolderQuery.Length>0){CloseFolderSearch();FolderSearchChanged?.Invoke(this,EventArgs.Empty);}
+                break;
             case nameof(PanelViewModel.ActiveTab):
+                if(HasFolderSearch||FolderQuery.Length>0){CloseFolderSearch();FolderSearchChanged?.Invoke(this,EventArgs.Empty);}
                 RevealActiveTab();
                 break;
             case nameof(PanelViewModel.SortField):
@@ -110,6 +116,7 @@ public partial class PanelView : UserControl
                 // The vault's ciphertext is under the lock screen: keys go to the password, not to its rows.
                 if (Vm?.IsVaultLocked == true)
                 {
+                    CloseFolderSearch();
                     Dispatcher.BeginInvoke(() => VaultPassword.Focus(), DispatcherPriority.Loaded);
                 }
 
@@ -213,7 +220,7 @@ public partial class PanelView : UserControl
         var revision = Vm?.NavigationRevision;
         Dispatcher.BeginInvoke(() =>
         {
-            if (Vm is not { } vm || vm.NavigationRevision != revision)
+            if (Vm is not { } vm || vm.NavigationRevision != revision || vm.FolderSearchActive)
             {
                 return;
             }
@@ -266,7 +273,7 @@ public partial class PanelView : UserControl
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         // The hidden view's selection changes too when the rows are replaced; it speaks for nothing.
-        if (!_regrouping && Vm is { } vm && ReferenceEquals(sender, Shown))
+        if (!_regrouping && Vm is { FolderSearchActive:false } vm && ReferenceEquals(sender, Shown))
         {
             vm.Selection = Shown.SelectedItems.Cast<FileRowViewModel>().ToList();
             MarkingSelectionChanged();
@@ -284,6 +291,7 @@ public partial class PanelView : UserControl
     /// <summary>Puts keyboard focus on the selected row (or the list), so arrows work straight away.</summary>
     public void FocusList()
     {
+        if(_folderResults is {} results){results.FocusResults();return;}
         // While marking, the cursor is where the user left it, not on the first marked item.
         var row = MarkingCursorRow() ?? Shown.SelectedItem as FileRowViewModel ?? Vm?.Rows.FirstOrDefault();
         if (row is null)
@@ -328,7 +336,7 @@ public partial class PanelView : UserControl
     {
         Dispatcher.BeginInvoke(() =>
         {
-            if (Vm?.Rows.FirstOrDefault(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)) is { } row)
+            if (Vm is { FolderSearchActive:false } current && current.Rows.FirstOrDefault(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)) is { } row)
             {
                 Shown.SelectedItems.Clear();
                 Shown.SelectedItem = row;
@@ -824,6 +832,7 @@ public partial class PanelView : UserControl
 
         var attempt = ++_goToAttempt;
         var from = vm.Location;
+        var revision=vm.NavigationRevision;
         var path = TypedPath.ResolveLocal(text, vm.IsLocal ? vm.CurrentPath : string.Empty);
 
         // Whether it exists is asked off the UI thread: an offline "\\server\share" takes the
@@ -831,7 +840,7 @@ public partial class PanelView : UserControl
         var kind = path is null ? TypedPathKind.None : await Task.Run(() => TypedPath.Probe(path));
 
         // Another path typed, or the panel moved on, while the disk was answering.
-        if (attempt != _goToAttempt || vm.Location != from)
+        if (attempt != _goToAttempt || vm.Location != from || vm.NavigationRevision!=revision)
         {
             return;
         }

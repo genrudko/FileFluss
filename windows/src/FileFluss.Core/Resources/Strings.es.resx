@@ -5739,4 +5739,52 @@ Ahora: {2}
   <data name="Paths copied." xml:space="preserve">
     <value>Rutas copiadas.</value>
   </data>
+  <data name="Address" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="Edit address" xml:space="preserve">
+    <value>Editar dirección</value>
+  </data>
+  <data name="Customize quick toolbar" xml:space="preserve">
+    <value>Personalizar barra rápida</value>
+  </data>
+  <data name="Search in {0}" xml:space="preserve">
+    <value>Buscar en: {0}</value>
+  </data>
+  <data name="Searching in {0}…" xml:space="preserve">
+    <value>Buscando en: {0}…</value>
+  </data>
+  <data name="Choose a folder to search" xml:space="preserve">
+    <value>Elige una carpeta para buscar</value>
+  </data>
+  <data name="Open location" xml:space="preserve">
+    <value>Abrir ubicación</value>
+  </data>
+  <data name="Close search" xml:space="preserve">
+    <value>Cerrar búsqueda</value>
+  </data>
+  <data name="Search is stopping. Try again when it has stopped." xml:space="preserve">
+    <value>La búsqueda se está deteniendo. Inténtalo cuando termine.</value>
+  </data>
+  <data name="Show command labels" xml:space="preserve">
+    <value>Mostrar etiquetas de comandos</value>
+  </data>
+  <data name="Restore defaults~2" xml:space="preserve">
+    <value>Restaurar valores predeterminados</value>
+  </data>
+  <data name="Available commands" xml:space="preserve">
+    <value>Comandos disponibles</value>
+  </data>
+  <data name="Selected commands" xml:space="preserve">
+    <value>Comandos seleccionados</value>
+  </data>
+  <data name="Move up" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="Move down" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="More commands" xml:space="preserve">
+    <value>Más comandos</value>
+  </data>
 </root>

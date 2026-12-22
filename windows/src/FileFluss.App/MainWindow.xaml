@@ -20,37 +20,76 @@
             <StackPanel x:Name="RibbonHost" />
         </Border>
 
-        <!-- Toolbar -->
-        <Grid DockPanel.Dock="Top" Margin="8,2,8,4">
+        <!-- The active pane owns the address and search scope. Quick commands
+             have a bounded right-aligned region and a real overflow menu. -->
+        <Grid x:Name="NavigationRow" DockPanel.Dock="Top" Margin="8,4,8,5" MinHeight="34">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" MinWidth="150"/>
+                <ColumnDefinition Width="0.48*" MinWidth="132" MaxWidth="320"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
                 <Button x:Name="BackButton" Style="{StaticResource GlyphButton}" Content="&#xE72B;" Click="OnBack" ToolTip="{u:Loc Back}" AutomationProperties.Name="{u:Loc Back}" />
                 <Button x:Name="ForwardButton" Style="{StaticResource GlyphButton}" Content="&#xE72A;" Click="OnForward" ToolTip="{u:Loc Forward}" AutomationProperties.Name="{u:Loc Forward}" />
                 <Button x:Name="UpButton" Style="{StaticResource GlyphButton}" Content="&#xE74A;" Click="OnUp" ToolTip="{u:Loc 'Parent Directory'}" AutomationProperties.Name="{u:Loc 'Parent Directory'}" />
-                <TextBlock x:Name="PanelTitle" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"
-                           TextTrimming="CharacterEllipsis" MaxWidth="200" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
             </StackPanel>
-            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Right">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Style="{StaticResource ToolbarButton}" Tag="&#xE72C;" Content="{u:Loc Refresh}" Click="OnRefresh" ToolTip="{u:Loc 'Refresh both panels'}" />
-                <Button Style="{StaticResource ToolbarButton}" Tag="&#xE721;" Content="{u:Loc Search}" Click="OnSearch" x:Name="SearchButton" ToolTip="{u:Loc 'Search all sources (⌘F)'}" />
-                <ToggleButton x:Name="TransfersButton" Style="{StaticResource ToolbarButton}" Tag="&#xE8AB;" Content="{u:Loc Transfers}" Checked="OnTransfers" Unchecked="OnTransfers" />
+            <Border x:Name="AddressFrame" Grid.Column="1" CornerRadius="5" Margin="0,0,6,0" BorderThickness="1"
+                    Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                <DockPanel LastChildFill="True">
+                    <Button DockPanel.Dock="Right" x:Name="AddressEditButton" Width="29" Height="30" Style="{StaticResource GlyphButton}"
+                            Content="&#xE70F;" AutomationProperties.AutomationId="GlobalAddressEdit" ToolTip="{u:Loc 'Edit address'}" AutomationProperties.Name="{u:Loc 'Edit address'}"/>
+                    <Grid>
+                        <ScrollViewer x:Name="AddressCrumbScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                      AutomationProperties.AutomationId="GlobalAddressBreadcrumbs">
+                            <StackPanel x:Name="AddressCrumbs" Orientation="Horizontal" VerticalAlignment="Center"/>
+                        </ScrollViewer>
+                        <TextBox x:Name="GlobalAddressEditor" AutomationProperties.AutomationId="GlobalAddressEditor"
+                                 AutomationProperties.Name="{u:Loc 'Address'}" Visibility="Collapsed" BorderThickness="0" Background="Transparent"
+                                 VerticalContentAlignment="Center"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" CornerRadius="5" BorderThickness="1" Margin="0,0,6,0"
+                    Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                <DockPanel LastChildFill="True">
+                    <Button DockPanel.Dock="Right" x:Name="FolderSearchStart" Style="{StaticResource GlyphButton}" Content="&#xE721;" Width="29" Height="30"
+                            AutomationProperties.AutomationId="FolderSearchStart" AutomationProperties.Name="{u:Loc Search}" ToolTip="{u:Loc Search}"/>
+                    <Button DockPanel.Dock="Right" x:Name="FolderSearchClear" Style="{StaticResource GlyphButton}" Content="&#xE894;" Width="25" Height="30"
+                            AutomationProperties.AutomationId="FolderSearchClear" AutomationProperties.Name="{u:Loc 'Clear search'}" Visibility="Collapsed"/>
+                    <Grid>
+                        <TextBlock x:Name="FolderSearchHint" Margin="9,0,3,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        <TextBox x:Name="FolderSearchText" AutomationProperties.AutomationId="FolderSearchText"
+                                 BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" Padding="8,0"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <DockPanel Grid.Column="3" x:Name="QuickToolbarRegion" HorizontalAlignment="Right" LastChildFill="True" VerticalAlignment="Center">
+                <Button DockPanel.Dock="Right" x:Name="QuickToolbarEdit" Style="{StaticResource GlyphButton}" Content="&#xE713;" Width="28" Height="30"
+                        AutomationProperties.AutomationId="QuickToolbarEdit" AutomationProperties.Name="{u:Loc 'Customize quick toolbar'}" ToolTip="{u:Loc 'Customize quick toolbar'}"/>
+                <ToolBar x:Name="QuickToolbarItems" AutomationProperties.AutomationId="NavigationQuickToolbar"
+                         ToolBarTray.IsLocked="True" Background="Transparent" BorderThickness="0" Padding="0"
+                         VerticalAlignment="Center" HorizontalAlignment="Right"/>
+            </DockPanel>
+            <!-- Preserve the established command handlers and toggle bindings. They are
+                 reparented into the configured strip or overflow as required. -->
+            <StackPanel x:Name="QuickToolbarDefaults" Visibility="Collapsed">
+                <Button Style="{StaticResource ToolbarButton}" Tag="&#xE72C;" x:Name="RefreshButton" Content="{u:Loc Refresh}" Click="OnRefresh" ToolTip="{u:Loc 'Refresh both panels'}"/>
+                <Button Style="{StaticResource ToolbarButton}" Tag="&#xE721;" Content="{u:Loc Search}" Click="OnSearch" x:Name="SearchButton" ToolTip="{u:Loc Search}"/>
+                <ToggleButton x:Name="TransfersButton" Style="{StaticResource ToolbarButton}" Tag="&#xE8AB;" Content="{u:Loc Transfers}" Checked="OnTransfers" Unchecked="OnTransfers"/>
                 <ToggleButton x:Name="PanesButton" AutomationProperties.AutomationId="NavigationPaneMode" Style="{StaticResource ToolbarButton}" Tag="&#xE89A;" Content="{u:Loc 'Single Pane'}"
-                              IsChecked="{Binding SinglePaneMode}" ToolTip="{u:Loc 'Show a single pane (hides the second panel)'}" />
-                <Button x:Name="SyncButton" Style="{StaticResource ToolbarButton}" Tag="&#xE895;" Content="{u:Loc Sync}" Click="OnSync" ToolTip="{u:Loc 'Sync left and right panels'}" />
-                <Button x:Name="CompareButton" Style="{StaticResource ToolbarButton}" Tag="&#xF5A9;" Content="{u:Loc Compare}" Click="OnCompare" ToolTip="{u:Loc 'Compare the two folders side by side'}" />
-                <Button Style="{StaticResource ToolbarButton}" x:Name="CloudButton" Tag="&#xE753;" Content="{u:Loc Cloud}" Click="OnCloudAccounts" ToolTip="{u:Loc 'Open cloud accounts settings'}" />
+                              IsChecked="{Binding SinglePaneMode}" ToolTip="{u:Loc 'Show a single pane (hides the second panel)'}"/>
+                <Button x:Name="SyncButton" Style="{StaticResource ToolbarButton}" Tag="&#xE895;" Content="{u:Loc Sync}" Click="OnSync" ToolTip="{u:Loc 'Sync left and right panels'}"/>
+                <Button x:Name="CompareButton" Style="{StaticResource ToolbarButton}" Tag="&#xF5A9;" Content="{u:Loc Compare}" Click="OnCompare" ToolTip="{u:Loc 'Compare the two folders side by side'}"/>
+                <Button Style="{StaticResource ToolbarButton}" x:Name="CloudButton" Tag="&#xE753;" Content="{u:Loc Cloud}" Click="OnCloudAccounts" ToolTip="{u:Loc 'Open cloud accounts settings'}"/>
                 <ToggleButton x:Name="HiddenButton" Style="{StaticResource ToolbarButton}" Tag="&#xE890;" Content="{u:Loc 'Hidden Files'}"
-                              Checked="OnToggleHidden" Unchecked="OnToggleHidden" ToolTip="{u:Loc 'Show hidden files'}" />
+                              Checked="OnToggleHidden" Unchecked="OnToggleHidden" ToolTip="{u:Loc 'Show hidden files'}"/>
                 <ToggleButton Style="{StaticResource ToolbarButton}" x:Name="CopyModeButton" Tag="&#xE8C8;" Content="{u:Loc 'Copy Mode'}" IsChecked="{Binding IsCopyMode}"
-                              ToolTip="{u:Loc 'Force all drag &amp; drop operations to copy (skips the Move/Copy prompt)'}" />
+                              ToolTip="{u:Loc 'Force all drag &amp; drop operations to copy (skips the Move/Copy prompt)'}"/>
                 <ToggleButton Style="{StaticResource ToolbarButton}" x:Name="MoveModeButton" Tag="&#xE8DE;" Content="{u:Loc 'Move Mode'}" IsChecked="{Binding IsMoveMode}"
-                              ToolTip="{u:Loc 'Force all drag &amp; drop operations to move (skips the Move/Copy prompt)'}" />
+                              ToolTip="{u:Loc 'Force all drag &amp; drop operations to move (skips the Move/Copy prompt)'}"/>
             </StackPanel>
-            </ScrollViewer>
         </Grid>
 
         <!-- Panels -->

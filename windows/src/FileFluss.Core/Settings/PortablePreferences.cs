@@ -32,13 +32,15 @@ public sealed record PortablePreferences
     public List<FileListColumn> CloudColumns {get;init;}=[];
     public Dictionary<string,double> ColumnWidths {get;init;}=[];
     public List<KeyboardCommand> QuickAccessCommands {get;init;}=[];
+    public List<string>? NavigationQuickCommands {get;init;}
+    public bool NavigationQuickLabels {get;init;}
     public List<FileTag> CustomTags {get;init;}=[];
     public static PortablePreferences Capture(AppSettings s)=>new(){
         UseRibbon=s.UseRibbon,RibbonCollapsed=s.RibbonCollapsed,ShowFolderTree=s.ShowFolderTree,ShowTreeCapacity=s.ShowTreeCapacity,ShowPreviewPane=s.ShowPreviewPane,
         ShowDetailsPane=s.ShowDetailsPane,SinglePaneMode=s.SinglePaneMode,ShowHiddenFiles=s.ShowHiddenFiles,HideFileExtensions=s.HideFileExtensions,ShowStatusBar=s.ShowStatusBar,
         NameAutoResize=s.NameAutoResize,PreviewPaneWidth=s.PreviewPaneWidth,LeftPaneRatio=s.LeftPaneRatio,LeftSidebarWidth=s.LeftSidebarWidth,RightSidebarWidth=s.RightSidebarWidth,Language=s.Language,
         RowSize=s.RowSize,LeftViewMode=s.LeftViewMode,RightViewMode=s.RightViewMode,LocalColumns=[..s.LocalColumns],CloudColumns=[..s.CloudColumns],
-        ColumnWidths=new(s.ColumnWidths),QuickAccessCommands=[..s.QuickAccessCommands],CustomTags=[..s.CustomTags]
+        ColumnWidths=new(s.ColumnWidths),QuickAccessCommands=[..s.QuickAccessCommands],NavigationQuickCommands=NavigationQuickToolbar.Normalize(s.NavigationQuickCommands),NavigationQuickLabels=s.NavigationQuickLabels,CustomTags=[..s.CustomTags]
     };
     public static IReadOnlyList<FileTag> NormalizeTags(IEnumerable<FileTag>? tags)
         =>(tags??[]).Where(t=>t is not null&&!string.IsNullOrWhiteSpace(t.Name)&&t.Name.Length<=64&&!t.Name.Any(char.IsControl)&&Enum.IsDefined(t.Color))
@@ -55,6 +57,7 @@ public sealed record PortablePreferences
         if(Enum.IsDefined(LeftViewMode))s.LeftViewMode=LeftViewMode;if(Enum.IsDefined(RightViewMode))s.RightViewMode=RightViewMode;
         s.LocalColumns=NormalizeColumns(LocalColumns);s.CloudColumns=NormalizeColumns(CloudColumns);
         s.ColumnWidths=(ColumnWidths??[]).Where(x=>x.Key.Length<=100&&double.IsFinite(x.Value)).Take(128).ToDictionary(x=>x.Key,x=>Width(x.Value,120,40,1200));
+        s.NavigationQuickCommands=NavigationQuickCommands;s.NavigationQuickLabels=NavigationQuickLabels;
         s.QuickAccessCommands=(QuickAccessCommands??[]).Where(Enum.IsDefined).Distinct().Take(8).ToList();s.CustomTags=NormalizeTags(CustomTags).ToList();
     }
     private static List<FileListColumn> NormalizeColumns(IEnumerable<FileListColumn>? columns)

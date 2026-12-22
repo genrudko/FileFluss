@@ -66,6 +66,17 @@ public static class NativeContextMenu
                         Core.Diagnostics.SupportLogger.Shared.Log($"Quick Share modern command unavailable: state=0x{stateResult:X8}/{state}, flags=0x{flagsResult:X8}/{flags}","Share");
                         return false;
                     }
+                    // Delegate foreground permission only while this user-initiated
+                    // command owns foreground. Denial must never break the file handoff.
+                    if(GetForegroundWindow() is var foreground&&foreground!=IntPtr.Zero)
+                    {
+                        GetWindowThreadProcessId(foreground,out uint foregroundPid);
+                        if(foregroundPid==(uint)Environment.ProcessId)
+                        {
+                            int grant=CoAllowSetForegroundWindow(command,IntPtr.Zero);
+                            Core.Diagnostics.SupportLogger.Shared.Log($"Quick Share foreground delegation: 0x{grant:X8}","Share");
+                        }
+                    }
                     invoking=true;
                     hr=command.Invoke(array,IntPtr.Zero);
                     Marshal.ThrowExceptionForHR(hr);
@@ -183,6 +194,9 @@ public static class NativeContextMenu
         [PreserveSig]int GetFlags(out uint flags);
         [PreserveSig]int EnumSubCommands(out IntPtr commands);
     }
+    [DllImport("ole32.dll")]private static extern int CoAllowSetForegroundWindow([MarshalAs(UnmanagedType.IUnknown)]object server,IntPtr reserved);
+    [DllImport("user32.dll")]private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")]private static extern uint GetWindowThreadProcessId(IntPtr window,out uint processId);
     [DllImport("ole32.dll")]private static extern int CoCreateInstance(ref Guid clsid,IntPtr outer,uint context,ref Guid iid,
         [MarshalAs(UnmanagedType.Interface)]out IExplorerCommand? command);
     [ComImport,Guid("000214e4-0000-0000-c000-000000000046"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

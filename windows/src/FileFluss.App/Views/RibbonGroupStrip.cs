@@ -4,8 +4,7 @@ using System.Windows.Controls;
 
 namespace FileFluss.App.Views;
 
-/// <summary>Natural minimum widths at small sizes, useful space distributed across command
-/// groups on wider displays. Horizontal scrolling remains available, never squeeze labels.</summary>
+/// <summary>Natural content widths at every window size; no proportional stretching of command groups. Horizontal scrolling remains available, never squeeze labels.</summary>
 internal sealed class RibbonGroupStrip : Panel
 {
     protected override Size MeasureOverride(Size availableSize)
@@ -21,12 +20,10 @@ internal sealed class RibbonGroupStrip : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        double desired=InternalChildren.Cast<UIElement>().Sum(c=>c.DesiredSize.Width);
-        double scale=desired<=0?1:Math.Clamp(finalSize.Width/desired,1,1.8);
         double left=0;
         foreach(UIElement child in InternalChildren)
         {
-            double width=child.DesiredSize.Width*scale;
+            double width=child.DesiredSize.Width;
             child.Arrange(new Rect(left,0,width,finalSize.Height));left+=width;
         }
         return finalSize;

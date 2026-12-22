@@ -5739,4 +5739,52 @@ Faire confiance à cette clé et se connecter ?</value>
   <data name="Paths copied." xml:space="preserve">
     <value>Chemins copiés.</value>
   </data>
+  <data name="Address" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="Edit address" xml:space="preserve">
+    <value>Modifier l’adresse</value>
+  </data>
+  <data name="Customize quick toolbar" xml:space="preserve">
+    <value>Personnaliser la barre rapide</value>
+  </data>
+  <data name="Search in {0}" xml:space="preserve">
+    <value>Rechercher dans : {0}</value>
+  </data>
+  <data name="Searching in {0}…" xml:space="preserve">
+    <value>Recherche dans : {0}…</value>
+  </data>
+  <data name="Choose a folder to search" xml:space="preserve">
+    <value>Choisir un dossier de recherche</value>
+  </data>
+  <data name="Open location" xml:space="preserve">
+    <value>Ouvrir l’emplacement</value>
+  </data>
+  <data name="Close search" xml:space="preserve">
+    <value>Fermer la recherche</value>
+  </data>
+  <data name="Search is stopping. Try again when it has stopped." xml:space="preserve">
+    <value>La recherche s’arrête. Réessayez ensuite.</value>
+  </data>
+  <data name="Show command labels" xml:space="preserve">
+    <value>Afficher les libellés</value>
+  </data>
+  <data name="Restore defaults~2" xml:space="preserve">
+    <value>Rétablir les valeurs par défaut</value>
+  </data>
+  <data name="Available commands" xml:space="preserve">
+    <value>Commandes disponibles</value>
+  </data>
+  <data name="Selected commands" xml:space="preserve">
+    <value>Commandes sélectionnées</value>
+  </data>
+  <data name="Move up" xml:space="preserve">
+    <value>Monter</value>
+  </data>
+  <data name="Move down" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
+  <data name="More commands" xml:space="preserve">
+    <value>Autres commandes</value>
+  </data>
 </root>

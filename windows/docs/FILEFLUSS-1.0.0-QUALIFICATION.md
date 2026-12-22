@@ -47,3 +47,27 @@ The previous qualified RC3 and RC2 packages and 0.2.0-beta.1 remain rollback art
 
 Exact final CI, protocol fixture results, archive SHA-256/CRC, screenshots and acceptance state
 are recorded against the candidate commit in the project qualification evidence.
+
+## RC5 navigation review
+
+- Ribbon groups use their natural measured widths and tab headers use reduced
+  horizontal padding; the existing horizontal scroll path remains available.
+- One active-pane address control reuses the established typed-path resolver
+  and breadcrumb locations (local, UNC, active remote account, archive/offline).
+  The independent pane breadcrumbs remain for tab context and drag destinations.
+- Inline name/mask search explicitly traverses the active folder and its
+  descendants only, without content downloads or following symlinks. It uses
+  the existing bounded walker, 50,000 entries / 5,000 displayed hits / two-minute
+  cancellation. Incomplete results are marked; a provider that cannot promptly
+  cancel is limited to one outstanding search per pane. The read-only result
+  view reveals the actual folder/file for ordinary file operations. Ctrl+E
+  focuses this field; Alt+D and the existing path shortcut edit the address.
+  Universal and advanced search remain separate.
+- Navigation toolbar stores ordered allowlisted command IDs separately from
+  ribbon quick access. Null is the original mode-dependent default; explicit
+  empty is allowed. Add/remove/reorder/labels/reset are available through the
+  editor; the native WPF toolbar provides overflow with readable labels.
+- Quick Share's proven handoff is unchanged. User-initiated modern COM calls
+  delegate foreground privilege through documented CoAllowSetForegroundWindow
+  when FileFluss owns foreground; a denied grant is not a handoff failure.
+  Actual window activation remains dependent on the Google client.

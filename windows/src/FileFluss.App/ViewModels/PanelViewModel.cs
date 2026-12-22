@@ -408,7 +408,10 @@ public sealed partial class PanelViewModel : Observable
     /// <summary>Read-only: a camera, a source that is offline, the inside of an archive.</summary>
     public bool IsReadOnly => IsOffline || _location.IsOfflineDrive || _location.IsArchive || (Account is { } account && (account.ProviderType.IsReadOnly() || account.IsEffectivelyOffline));
 
-    public bool CanCreateFolders => IsLocal ? CurrentPath.Length > 0 : Account?.ProviderType.CanCreateFolders() == true && !IsReadOnly;
+    private bool _folderSearchActive;
+    public bool FolderSearchActive {get=>_folderSearchActive;internal set{if(Set(ref _folderSearchActive,value))OnPropertyChanged(nameof(CanCreateFolders));}}
+
+    public bool CanCreateFolders => !FolderSearchActive && ( IsLocal ? CurrentPath.Length > 0 : Account?.ProviderType.CanCreateFolders() == true && !IsReadOnly);
 
     /// <summary>The current folder's name, for window titles and prompts.</summary>
     public string Title => _provider is null ? string.Empty
@@ -833,6 +836,7 @@ public sealed partial class PanelViewModel : Observable
         NavigationTabState? tabState = null, bool deferLoad = false)
     {
         _navigationRevision++;
+        OnPropertyChanged(nameof(NavigationRevision));
         CancelMetadataRead();
         _deferredStartupTab = deferLoad;
         var provider = _services.ProviderFor(location);

@@ -52,6 +52,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     private double _leftPaneRatio=.5;
     private bool _ribbonCollapsed;
     private List<KeyboardCommand> _quickAccessCommands = [];
+    private List<string>? _navigationQuickCommands;
+    private bool _navigationQuickLabels;
     private bool _cacheAutoManage = true;
     private int _cacheAutoDeleteDays = DefaultCacheAutoDeleteDays;
     private int _cacheMaxSizeMB = DefaultCacheMaxSizeMB;
@@ -154,6 +156,9 @@ public sealed class AppSettings : INotifyPropertyChanged
     public double LeftPaneRatio {get=>_leftPaneRatio;set=>Set(ref _leftPaneRatio,double.IsFinite(value)?Math.Clamp(value,.15,.85):.5);}
     public bool RibbonCollapsed { get => _ribbonCollapsed; set => Set(ref _ribbonCollapsed,value); }
     public List<KeyboardCommand> QuickAccessCommands { get => _quickAccessCommands; set => Set(ref _quickAccessCommands,(value ?? []).Where(Enum.IsDefined).Distinct().Take(8).ToList()); }
+    public List<string>? NavigationQuickCommands {get=>_navigationQuickCommands;set=>Set(ref _navigationQuickCommands,NavigationQuickToolbar.Normalize(value));}
+    public bool NavigationQuickLabels {get=>_navigationQuickLabels;set=>Set(ref _navigationQuickLabels,value);}
+
 
     // MARK: - Storage / cache
 

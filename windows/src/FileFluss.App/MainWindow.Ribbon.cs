@@ -53,7 +53,7 @@ public partial class MainWindow
     {
         if(e.PropertyName is nameof(PanelViewModel.Selection) or nameof(PanelViewModel.Location) or nameof(PanelViewModel.IsReadOnly)
             or nameof(PanelViewModel.IsOffline) or nameof(PanelViewModel.IsLoading) or nameof(PanelViewModel.IsReadingProperties)
-            or nameof(PanelViewModel.ShowHiddenFiles) or nameof(PanelViewModel.Provider) or nameof(PanelViewModel.CanAddTab)
+            or nameof(PanelViewModel.ShowHiddenFiles) or nameof(PanelViewModel.FolderSearchActive) or nameof(PanelViewModel.Provider) or nameof(PanelViewModel.CanAddTab)
             or nameof(PanelViewModel.CanCloseTab))ScheduleRibbonState();
     }
 
@@ -70,6 +70,7 @@ public partial class MainWindow
     private void UpdateRibbonState()
     {
         foreach(var (button,enabled) in _ribbonActions)button.IsEnabled=enabled();
+        UpdateQuickCommandState();
     }
 
     private bool CanRibbon(KeyboardCommand command)
@@ -163,11 +164,7 @@ public partial class MainWindow
         RibbonTabsHost.Content=null;
         RibbonBorder.Visibility=settings.UseRibbon&&!settings.RibbonCollapsed?Visibility.Visible:Visibility.Collapsed;
         // The traditional menu and navigation controls always remain accessible.
-        var compact=settings.UseRibbon?Visibility.Collapsed:Visibility.Visible;
-        SyncButton.Visibility=compact;
-        CompareButton.Visibility=compact;
-        CloudButton.Visibility=compact;
-        HiddenButton.Visibility=compact;
+        UpdateQuickToolbarForMode();
         if(!settings.UseRibbon)return;
 
         var bar=new DockPanel{Margin=new Thickness(4,0,4,0)};
@@ -190,7 +187,7 @@ public partial class MainWindow
         {
             var title=page=="Home"?L("Ribbon home"):L(page);
             var tab=new Button{Content=title,FontSize=13.5,FontWeight=page==_ribbonPage?FontWeights.SemiBold:FontWeights.Normal,
-                Margin=new Thickness(0),Padding=new Thickness(12,5,12,5),Style=(Style)FindResource("RibbonTabButton")};
+                Margin=new Thickness(0),Padding=new Thickness(7,5,7,5),Style=(Style)FindResource("RibbonTabButton")};
             AutomationProperties.SetName(tab,title);
             if(page==_ribbonPage){
                 tab.BorderThickness=new Thickness(0,0,0,2);

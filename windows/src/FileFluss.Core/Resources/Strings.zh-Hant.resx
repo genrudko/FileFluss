@@ -5739,4 +5739,52 @@ RAR 是 RARLAB 的試用軟體：最多可使用 40 天，之後需要在 rarlab
   <data name="Paths copied." xml:space="preserve">
     <value>已複製路徑。</value>
   </data>
+  <data name="Address" xml:space="preserve">
+    <value>位址</value>
+  </data>
+  <data name="Edit address" xml:space="preserve">
+    <value>編輯位址</value>
+  </data>
+  <data name="Customize quick toolbar" xml:space="preserve">
+    <value>自訂快速工具列</value>
+  </data>
+  <data name="Search in {0}" xml:space="preserve">
+    <value>搜尋：{0}</value>
+  </data>
+  <data name="Searching in {0}…" xml:space="preserve">
+    <value>正在搜尋：{0}…</value>
+  </data>
+  <data name="Choose a folder to search" xml:space="preserve">
+    <value>選擇要搜尋的資料夾</value>
+  </data>
+  <data name="Open location" xml:space="preserve">
+    <value>開啟位置</value>
+  </data>
+  <data name="Close search" xml:space="preserve">
+    <value>關閉搜尋</value>
+  </data>
+  <data name="Search is stopping. Try again when it has stopped." xml:space="preserve">
+    <value>正在停止搜尋。停止後請重試。</value>
+  </data>
+  <data name="Show command labels" xml:space="preserve">
+    <value>顯示命令標籤</value>
+  </data>
+  <data name="Restore defaults~2" xml:space="preserve">
+    <value>恢復預設設定</value>
+  </data>
+  <data name="Available commands" xml:space="preserve">
+    <value>可用命令</value>
+  </data>
+  <data name="Selected commands" xml:space="preserve">
+    <value>已選命令</value>
+  </data>
+  <data name="Move up" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="Move down" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="More commands" xml:space="preserve">
+    <value>更多命令</value>
+  </data>
 </root>

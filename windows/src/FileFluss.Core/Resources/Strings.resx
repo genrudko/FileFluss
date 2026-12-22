@@ -5739,4 +5739,52 @@ Trust this key and connect?</value>
   <data name="Paths copied." xml:space="preserve">
     <value>Paths copied.</value>
   </data>
+  <data name="Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Edit address" xml:space="preserve">
+    <value>Edit address</value>
+  </data>
+  <data name="Customize quick toolbar" xml:space="preserve">
+    <value>Customize quick toolbar</value>
+  </data>
+  <data name="Search in {0}" xml:space="preserve">
+    <value>Search in {0}</value>
+  </data>
+  <data name="Searching in {0}…" xml:space="preserve">
+    <value>Searching in {0}…</value>
+  </data>
+  <data name="Choose a folder to search" xml:space="preserve">
+    <value>Choose a folder to search</value>
+  </data>
+  <data name="Open location" xml:space="preserve">
+    <value>Open location</value>
+  </data>
+  <data name="Close search" xml:space="preserve">
+    <value>Close search</value>
+  </data>
+  <data name="Search is stopping. Try again when it has stopped." xml:space="preserve">
+    <value>Search is stopping. Try again when it has stopped.</value>
+  </data>
+  <data name="Show command labels" xml:space="preserve">
+    <value>Show command labels</value>
+  </data>
+  <data name="Restore defaults~2" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="Available commands" xml:space="preserve">
+    <value>Available commands</value>
+  </data>
+  <data name="Selected commands" xml:space="preserve">
+    <value>Selected commands</value>
+  </data>
+  <data name="Move up" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Move down" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="More commands" xml:space="preserve">
+    <value>More commands</value>
+  </data>
 </root>

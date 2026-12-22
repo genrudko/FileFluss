@@ -994,3 +994,21 @@
 "Open the installed Quick Share app manually, then drag the files into its window." = "手動開啟已安裝的 Quick Share，再將檔案拖入視窗。";
 "Copy paths" = "複製路徑";
 "Paths copied." = "已複製路徑。";
+
+/* RC5 address, search and navigation toolbar */
+"Address" = "位址";
+"Edit address" = "編輯位址";
+"Customize quick toolbar" = "自訂快速工具列";
+"Search in %@" = "搜尋：%@";
+"Searching in %@…" = "正在搜尋：%@…";
+"Choose a folder to search" = "選擇要搜尋的資料夾";
+"Open location" = "開啟位置";
+"Close search" = "關閉搜尋";
+"Search is stopping. Try again when it has stopped." = "正在停止搜尋。停止後請重試。";
+"Show command labels" = "顯示命令標籤";
+"Restore defaults" = "恢復預設設定";
+"Available commands" = "可用命令";
+"Selected commands" = "已選命令";
+"Move up" = "上移";
+"Move down" = "下移";
+"More commands" = "更多命令";

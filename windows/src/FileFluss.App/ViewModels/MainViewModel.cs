@@ -311,6 +311,10 @@ public sealed partial class MainViewModel : Observable
         // window responsive then), its OLE call is still on the stack: no command starts in the
         // middle of it — a shortcut, menu item or toolbar button is simply ignored until it returns.
         => !CloudFileExport.IsHandingOver &&
+           (!ActivePanel.FolderSearchActive || command is KeyboardCommand.HistoryBack or KeyboardCommand.HistoryForward or
+            KeyboardCommand.ParentDirectory or KeyboardCommand.FocusPathBar or KeyboardCommand.JumpToRoot or
+            KeyboardCommand.NewTab or KeyboardCommand.CloseTab or KeyboardCommand.NextTab or KeyboardCommand.PreviousTab or
+            KeyboardCommand.ToggleActivePanel or KeyboardCommand.OpenSearch or KeyboardCommand.OpenSettings) &&
            (!SinglePaneMode || command is not (KeyboardCommand.OpenInOtherPanel or KeyboardCommand.SwapPanels or
             KeyboardCommand.TargetToSource or KeyboardCommand.CompareFolders or KeyboardCommand.SyncPanels or
             KeyboardCommand.ToggleActivePanel));
