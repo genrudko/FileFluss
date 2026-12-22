@@ -31,7 +31,13 @@ jobs:
           $proc=Start-Process msiexec.exe -ArgumentList @('/i',('"{0}"' -f $msi),'/qn','/norestart','/l*v',('"{0}"' -f $log)) -Wait -PassThru
           Write-Host "Official MSI exit code: $($proc.ExitCode)"
           if($proc.ExitCode -notin @(0,3010)){throw "Vendor install failed: $($proc.ExitCode)"}
-          Get-AppxPackage -Name NearbyShare | Select-Object Name,Version,Publisher,Status,SignatureKind,PackageFullName | Format-List | Out-String | Tee-Object artifacts/vendor-probe/registration.txt
+          # Appx cmdlets use Windows PowerShell, not the PowerShell 7 process.
+          # A diagnostic failure must not prevent the application's actual WinRT/COM probe.
+          $ErrorActionPreference='Continue'
+          powershell.exe -NoProfile -NonInteractive -Command 'Get-AppxPackage -Name NearbyShare | Select-Object Name,Version,Publisher,Status,SignatureKind,PackageFullName | Format-List' 2>&1 | Out-String | Tee-Object artifacts/vendor-probe/registration.txt
+          Write-Host "Registration diagnostic exit code: $LASTEXITCODE"
+          $global:LASTEXITCODE=0
+          $ErrorActionPreference='Stop'
           Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName,CurrentBuild | Format-List
       - name: Probe actual registered COM handoff
         env:
