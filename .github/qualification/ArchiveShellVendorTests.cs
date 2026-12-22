@@ -21,14 +21,18 @@ public sealed class ArchiveShellVendorTests
                 var entries=menu.RootItems();
                 var rootLabels=string.Join(" | ",entries.Where(x=>!x.Separator).Select(x=>x.Title));
                 var branches=entries.Where(x=>x.Submenu!=0&&x.Title.Contains(vendor,StringComparison.OrdinalIgnoreCase)).ToArray();
-                Assert.True(branches.Length==1,"Actual root menu: "+rootLabels);
-                var children=menu.Children(branches[0]);
+                // WinRAR's default installation may expose uncascaded verbs.
+                // Accept that real vendor layout rather than imposing our own.
+                Assert.True(branches.Length==1||(vendor=="WinRAR"&&branches.Length==0&&entries.Any(x=>x.Title=="Open with WinRAR")),"Actual root menu: "+rootLabels);
+                var children=branches.Length==1?menu.Children(branches[0]):entries;
                 var commands=children.Where(x=>x.Enabled&&x.Submenu==0&&x.Title.TrimEnd('.','…').Equals("Extract Here",StringComparison.OrdinalIgnoreCase)).ToArray();
                 Assert.True(commands.Length==1,"Actual vendor menu: "+string.Join(" | ",children.Where(x=>!x.Separator).Select(x=>x.Title)));
                 menu.InvokeItem(commands[0]);
             });
-            Assert.True(SpinWait.SpinUntil(()=>File.Exists(output),TimeSpan.FromSeconds(20)),vendor+" did not extract the synthetic selection.");
-            Assert.Equal("FileFluss native Shell vendor qualification",File.ReadAllText(output));
+            Assert.True(SpinWait.SpinUntil(()=>{
+                try{return File.Exists(output)&&File.ReadAllText(output)=="FileFluss native Shell vendor qualification";}
+                catch(IOException){return false;}
+            },TimeSpan.FromSeconds(20)),vendor+" did not finish extracting the exact synthetic bytes.");
         }finally{try{Directory.Delete(root,true);}catch(IOException){}}
     }
 }
