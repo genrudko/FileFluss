@@ -478,31 +478,40 @@ try {
         $row.GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView()
         $rect=$row.Current.BoundingRectangle
         [SmokeWindow]::RightClick([int]($rect.X+[Math]::Min(50,$rect.Width/2)),[int]($rect.Y+$rect.Height/2),[uint32]$process.Id)
-        $shellCondition=[System.Windows.Automation.AndCondition]::new(
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'FileFluss shell test tools'),
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id),
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem))
+        # A WPF Popup may expose the same visible MenuItem through both its
+        # owner and popup automation providers. Count distinct on-screen rows,
+        # not aliases in the desktop UIA tree. Keep the exact command element.
+        function Find-VisibleShellRows([string]$caption,[int]$ownerPid){
+            $match=[System.Windows.Automation.AndCondition]::new(
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$caption),
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$ownerPid),
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem))
+            $positions=@{}
+            foreach($item in [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants,$match)){
+                if($item.Current.IsOffscreen){continue}
+                $bounds=$item.Current.BoundingRectangle
+                if($bounds.Width -le 0 -or $bounds.Height -le 0){continue}
+                $key='{0},{1},{2},{3}' -f [Math]::Round($bounds.X),[Math]::Round($bounds.Y),[Math]::Round($bounds.Width),[Math]::Round($bounds.Height)
+                if(-not $positions.ContainsKey($key)){$positions[$key]=$item}
+            }
+            foreach($item in $positions.Values){$item}
+        }
         Wait-Until {
-            $visibleCascades=@([System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants,$shellCondition) | Where-Object {-not $_.Current.IsOffscreen})
+            $visibleCascades=@(Find-VisibleShellRows 'FileFluss shell test tools' $process.Id)
             if($visibleCascades.Count -ne 1){return $false}
             $script:shellCascade=$visibleCascades[0];return $true
-        } 'Registered Shell cascade is not visible directly in FileFluss.' 20
+        } 'Registered Shell cascade is not visible exactly once in FileFluss.' 20
         $shellCascade.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
-        $shellCondition=[System.Windows.Automation.AndCondition]::new(
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'FileFluss shell test selection'),
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id),
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem))
+        $expectedLeaves=@('FileFluss shell test selection','FileFluss shell test alternate','FileFluss shell test unique')
         Wait-Until {
-            $script:shellLeaf=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$shellCondition)
-            $script:shellLeaf -and -not $script:shellLeaf.Current.IsOffscreen
-        } 'Registered Shell submenu did not populate.' 20
-        foreach($label in @('FileFluss shell test alternate','FileFluss shell test unique')){
-            $leafCondition=[System.Windows.Automation.AndCondition]::new(
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$label),
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id),
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem))
-            Wait-Until { @([System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants,$leafCondition) | Where-Object {-not $_.Current.IsOffscreen}).Count -eq 1 } "Unique Shell action missing: $label"
-        }
+            foreach($leafCaption in $expectedLeaves){
+                $visibleLeaves=@(Find-VisibleShellRows $leafCaption $process.Id)
+                if($visibleLeaves.Count -ne 1){return $false}
+                if($leafCaption -eq $expectedLeaves[0]){$script:shellLeaf=$visibleLeaves[0]}
+            }
+            return $true
+        } 'Merged Shell submenu must contain each of the three expected commands exactly once.' 20
+        Save-Window $main 'merged-shell-cascade.png'
         $shellLeaf.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         $receipt=$file+'.shell-receipt.json'
         Wait-Until {Test-Path -LiteralPath $receipt} 'Actual Shell command did not receive selection.' 20
