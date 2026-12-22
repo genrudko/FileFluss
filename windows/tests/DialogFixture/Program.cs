@@ -21,6 +21,11 @@ internal static class Program
             File.WriteAllText(path+".shell-receipt.json",JsonSerializer.Serialize(new{Selected=path}));
             return;
         }
+        if(args.Length==5&&args[0]=="--ordinary-fixture")
+        {
+            OrdinaryFixture.Start(args[1..]);
+            return;
+        }
         if(args.Length!=4)return;
         var folder=args[0];var mode=args[1];var state=args[2];var title=args[3];
         var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};

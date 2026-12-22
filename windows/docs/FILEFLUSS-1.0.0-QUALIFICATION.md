@@ -109,3 +109,36 @@ per-user test file type with a real Shell cascade. Registry transaction tests
 use isolated roots. No real user profile or installed user application has
 been modified or tested. Vendor-specific compatibility and actual Win+E
 ownership remain field checks unless separately qualified.
+
+### RC6 qualification evidence (2026-12-22)
+
+The delivered production archive is from commit
+`6790bf23fa75cbf63b2714f83c3d327b809e3870`, Windows CI run
+[51147168760](https://github.com/genrudko/FileFluss/actions/runs/51147168760),
+artifact 17585926743. The inner portable ZIP is 97,797,930 bytes; SHA256:
+`d2a372c8690f32dbab20bd39da389acd7f57117b6ec38443b640aa1fef080040`.
+The original CI's test suites (2,937 Core, 70 Native, 160 App; 15 skipped,
+0 failed), Windows NFS transport test and packaging passed. Its UI fixture
+incorrectly sent F5 (copy), and the combined job was therefore not green.
+The corrected test harness exercised the exact same ZIP, with a matching
+archive SHA256 receipt, in [51149326923](https://github.com/genrudko/FileFluss/actions/runs/51149326923)
+(job 157965365773, evidence 17584163935): complete UI smoke PASS, including
+physical side buttons, active pane pixels, real registered two-command Shell
+cascade, exact selected file receipt, existing navigation and transfer tests.
+The named SubCommands fixture uses unique registry entries on a disposable
+hosted Windows runner and removes them in finally.
+
+[51148610137](https://github.com/genrudko/FileFluss/actions/runs/51148610137)
+(job 157962831898, evidence 17585741218) tested that same production archive
+against independent Windows open/multi/save/folder/cancel/native/recover/
+disabled dialogs: 8/8 PASS. The ordinary fixture reduces only its own
+privileges and verifies medium integrity; production admission is unchanged.
+The earlier elevated-runner setup failure was not counted as a pass.
+[51147508358](https://github.com/genrudko/FileFluss/actions/runs/51147508358)
+qualified real installed WinRAR 7.30 and 7-Zip 26.06, with actual Shell
+commands extracting the exact expected bytes. Those jobs built the same
+inline Shell implementation. The harness changes following the production
+commit do not change shipping application sources. All checks here concern
+Windows Server 2022 disposable hosted CI, not every Windows 11 Shell handler
+or the owner's desktop. Actual Win+E ownership and Google Quick Share client
+activation remain field checks. No global installation has been performed.

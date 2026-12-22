@@ -413,20 +413,30 @@ try {
         $progid='FileFluss.Smoke.'+$suffix
         $extKey='HKCU:\Software\Classes\'+$ext
         $classKey='HKCU:\Software\Classes\'+$progid
-        $shellTestKeys=@($extKey,$classKey)
+        # Use the documented named SubCommands store, with two entries. A
+        # one-entry ExtendedSubCommandsKey was exposed by this Shell as a leaf.
+        $verb1='FileFluss.Smoke.'+$suffix+'.One'
+        $verb2='FileFluss.Smoke.'+$suffix+'.Two'
+        $store='HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\CommandStore\shell\'
+        $command1=$store+$verb1; $command2=$store+$verb2
+        $shellTestKeys=@($extKey,$classKey,$command1,$command2)
         New-Item $extKey -Force | Out-Null
         Set-Item $extKey $progid
-        New-Item ($classKey+'\shell\FFSmokeCascade\ExtendedSubCommandsKey\shell\probe\command') -Force | Out-Null
         $cascade=$classKey+'\shell\FFSmokeCascade'
+        New-Item $cascade -Force | Out-Null
         New-ItemProperty $cascade -Name MUIVerb -Value 'FileFluss shell test tools' -PropertyType String -Force | Out-Null
-        $sub=$cascade+'\ExtendedSubCommandsKey\shell\probe'
-        New-ItemProperty $sub -Name MUIVerb -Value 'FileFluss shell test selection' -PropertyType String -Force | Out-Null
-        Set-Item ($sub+'\command') ('"'+$ShellFixture+'" --shell-probe "%1"')
+        New-ItemProperty $cascade -Name SubCommands -Value ($verb1+';'+$verb2) -PropertyType String -Force | Out-Null
+        foreach($command in @($command1,$command2)){
+            New-Item ($command+'\command') -Force | Out-Null
+            $label=if($command -eq $command1){'FileFluss shell test selection'}else{'FileFluss shell test alternate'}
+            Set-Item $command $label
+            Set-Item ($command+'\command') ('"'+$ShellFixture+'" --shell-probe "%1"')
+        }
         [SmokeWindow]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)
         $file=Join-Path $fixture ('selection'+$ext)
         Set-Content -LiteralPath $file 'shell integration fixture'
         Select-Tab $left 1
-        Send-TabKey '{F5}' ([uint32]$process.Id)
+        (Find-Id $main 'QuickCommandRefreshAll').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Wait-Row $left ([IO.Path]::GetFileName($file))
         $row=Find-Named (Find-Id $left 'NavigationFileList') ([IO.Path]::GetFileName($file))
         $row.GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView()
@@ -434,7 +444,8 @@ try {
         [SmokeWindow]::RightClick([int]($rect.X+[Math]::Min(50,$rect.Width/2)),[int]($rect.Y+$rect.Height/2),[uint32]$process.Id)
         $shellCondition=[System.Windows.Automation.AndCondition]::new(
             [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'FileFluss shell test tools'),
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id))
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id),
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem))
         Wait-Until {
             $script:shellCascade=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$shellCondition)
             $script:shellCascade -and -not $script:shellCascade.Current.IsOffscreen
@@ -442,7 +453,8 @@ try {
         $shellCascade.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
         $shellCondition=[System.Windows.Automation.AndCondition]::new(
             [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'FileFluss shell test selection'),
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id))
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id),
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem))
         Wait-Until {
             $script:shellLeaf=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$shellCondition)
             $script:shellLeaf -and -not $script:shellLeaf.Current.IsOffscreen

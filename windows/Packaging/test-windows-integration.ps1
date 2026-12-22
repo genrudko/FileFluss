@@ -55,25 +55,15 @@ function Take-Window($element,[string]$path) {
 }
 function Start-Fixture([string]$dir,[string]$mode,[string]$case,[string]$title){
  $arguments='"'+$dir+'" "'+$mode+'" "'+$case+'" "'+$title+'"'
- $script:fixtureProc=Start-Process -FilePath $Fixture -ArgumentList $arguments -PassThru
+ $launcher=Start-Process -FilePath $Fixture -ArgumentList ('--ordinary-fixture '+$arguments) -PassThru
+ if(-not $launcher.WaitForExit(20000)){Stop-Process -Id $launcher.Id -Force;throw 'Ordinary fixture launcher timed out.'}
+ if($launcher.ExitCode -ne 0){throw "Ordinary fixture launcher failed: $($launcher.ExitCode)"}
  $ready=Join-Path $case 'ready.json'
- Wait-Until {Test-Path $ready} 'Fixture failed to report identity.'
+ Wait-Until {Test-Path $ready} 'Ordinary fixture failed to report identity.'
  $identity=Read-Json $ready
- if($identity.Integrity -gt 8192){
-    # Do not relax the production integrity boundary. On elevated CI runners,
-    # use Windows' ordinary limited interactive-task launch for the fixture.
-    Stop-Process -Id $fixtureProc.Id -Force
-    Remove-Item $ready -Force
-    $script:taskName='FileFlussFixture-'+[guid]::NewGuid().ToString('N')
-    $action=New-ScheduledTaskAction -Execute $Fixture -Argument $arguments
-    $principal=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Force | Out-Null
-    Start-ScheduledTask -TaskName $taskName
-    Wait-Until {Test-Path $ready} 'Limited interactive fixture did not start.'
-    $identity=Read-Json $ready
-    $script:fixtureProc=Get-Process -Id $identity.Pid
- }
- if($identity.Integrity -gt 8192 -or $identity.Integrity -eq 0){throw 'Fixture is not an ordinary medium-integrity caller.'}
+ $script:fixtureProc=Get-Process -Id $identity.Pid
+ if($identity.Integrity -ne 8192){throw 'Fixture is not an ordinary medium-integrity caller.'}
+ Write-Host "Ordinary fixture integrity: $($identity.Integrity)"
  return $identity
 }
 $results=@()
@@ -86,7 +76,7 @@ try{
     Set-Content -LiteralPath $file 'first';Set-Content -LiteralPath $other 'second'
     $child=(New-Item -ItemType Directory (Join-Path $dir.FullName 'chosen-folder')).FullName
     $title='FileFluss fixture '+$mode+' '+[guid]::NewGuid().ToString('N')
-    $fixtureProc=$null;$agent=$null;$taskName=$null;$native=[IntPtr]::Zero
+    $fixtureProc=$null;$agent=$null;$native=[IntPtr]::Zero
     $env:FILEFLUSS_INTEGRATION_TEST_STATE=$state.FullName
     $env:FILEFLUSS_INTEGRATION_TEST_WINDOW='1'
     try {
@@ -162,7 +152,6 @@ try{
       if(-not $recovery.WaitForExit(15000)){Stop-Process -Id $recovery.Id -Force}
       if($agent -and -not $agent.WaitForExit(5000)){Stop-Process -Id $agent.Id -Force}
       if($fixtureProc -and -not $fixtureProc.WaitForExit(5000)){Stop-Process -Id $fixtureProc.Id -Force}
-      if($taskName){Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue}
       Copy-Item $state.FullName (Join-Path $Evidence $mode) -Recurse -Force
       if(Test-Path (Join-Path $case.FullName 'error.txt')){Copy-Item (Join-Path $case.FullName 'error.txt') (Join-Path $Evidence ($mode+'-error.txt'))}
     }
