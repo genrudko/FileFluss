@@ -130,7 +130,35 @@ public sealed class OwnerReviewRegressionTests
     [QuickShareVendorFact]
     public void RegisteredGoogleVendorCommandAcceptsDisposableSelection()
     {
-        var install=QuickShareIntegration.Discover();
+        var deadline=DateTime.UtcNow.AddSeconds(25);
+        QuickShareIntegration.Installation? install=null;
+        do
+        {
+            install=QuickShareIntegration.Discover();
+            if(install?.RegisteredCommand==true)break;
+            Console.WriteLine($"Discovery: {(install is null?"none":"classic only")}");
+            try
+            {
+                var manager=new Windows.Management.Deployment.PackageManager();
+                foreach(var package in manager.FindPackagesForUser("",QuickShareIntegration.PackageName,QuickShareIntegration.GooglePublisher))
+                {
+                    var directory=package.EffectiveExternalPath;
+                    Console.WriteLine($"Package {package.Id.FullName}; status={package.Status.VerifyIsOK()}; signature={package.SignatureKind}; path={directory}");
+                    foreach(var name in new[]{"nearby_share.exe","nearby_share_context_menu.dll"})
+                    {
+                        var file=Path.Combine(directory,name);
+                        if(!File.Exists(file)){Console.WriteLine(name+": absent");continue;}
+                        try{
+                            using var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read);
+                            var failure=FileFluss.Native.AuthenticodeVerifier.Verify(file,stream.SafeFileHandle,out var signer);
+                            using(signer)Console.WriteLine($"{name}: {failure??"valid"}; signer={signer?.GetNameInfo(System.Security.Cryptography.X509Certificates.X509NameType.SimpleName,false)}");
+                        }catch(Exception e){Console.WriteLine(name+": "+e.GetType().Name+" "+e.Message);}
+                    }
+                }
+            }catch(Exception e){Console.WriteLine(e.GetType().Name+": "+e.Message);}
+            foreach(var entry in FileFluss.Core.Diagnostics.SupportLogger.Shared.Snapshot(DateTimeOffset.UtcNow.AddSeconds(-3)))Console.WriteLine(entry.Category+": "+entry.Message);
+            Thread.Sleep(1500);
+        }while(DateTime.UtcNow<deadline);
         Assert.NotNull(install);
         Assert.True(install.RegisteredCommand,"The actual signed Google COM package is not registered.");
         var dir=Directory.CreateTempSubdirectory("ff-quickshare-vendor-");
