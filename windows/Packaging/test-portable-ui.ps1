@@ -996,6 +996,28 @@ try {
         } 'Maintenance manager did not start.' 40
         $script:mainHwnd=[IntPtr]$main.Current.NativeWindowHandle
     }
+    function Check-LocalUpdateMenu {
+        Set-CommandMode $main 'Компактная панель'
+        $help=Find-Named $main 'Справка'
+        if(-not $help){throw 'Help menu unavailable for local update.'}
+        $help.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        $local=Find-Id $main 'InstallUpdateFromFile'
+        if(-not $local -or $local.Current.Name -ne 'Установить обновление из файла…'){throw 'Localized local update action unavailable.'}
+        $local.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Wait-Until {
+            $handle=[SmokeWindow]::FindWindow([IntPtr]::Zero,'Установить обновление из файла…')
+            if($handle -eq [IntPtr]::Zero){return $false}
+            $ownerPid=[uint32]0
+            [void][SmokeWindow]::GetWindowThreadProcessId($handle,[ref]$ownerPid)
+            if($ownerPid -ne [uint32]$process.Id){return $false}
+            $script:localUpdateHwnd=$handle
+            return $true
+        } 'Local update file dialog was not displayed.' 15
+        if(-not [SmokeWindow]::PostMessage($localUpdateHwnd,0x10,[IntPtr]::Zero,[IntPtr]::Zero)){throw 'Could not cancel local update dialog.'}
+        Wait-Until { [SmokeWindow]::FindWindow([IntPtr]::Zero,'Установить обновление из файла…') -eq [IntPtr]::Zero } 'Local update dialog did not close.' 15
+        if($process.HasExited){throw 'Manager exited on local update cancellation.'}
+        Write-Host 'PASS: localized local update action opens and cancels its own file dialog.'
+    }
     function Confirm-Prepare {
         Set-CommandMode $main 'Компактная панель'
         $help=Find-Named $main 'Справка'
@@ -1027,6 +1049,7 @@ try {
     }
     Start-MaintenanceManager
     Wait-Until { (Test-Path $maintenanceLog) -and ((Get-Content -Raw $maintenanceLog) -match 'Prepared dialog worker is ready; pid=') } 'Resident preparation did not start.' 30
+    Check-LocalUpdateMenu
     Confirm-Prepare
     Start-MaintenanceManager
     Wait-Until {
@@ -1038,7 +1061,7 @@ try {
     Write-Host 'PASS prepare for update exits resident components and restores integration intent after restart.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;portableMaintenance=$true;compactHeader=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;sideMouseHistory=$true;activePane=$true;selectionContrast=$true;mergedShellCascades=[bool]$ShellFixture;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;portableMaintenance=$true;localUpdatePicker=$true;compactHeader=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;sideMouseHistory=$true;activePane=$true;selectionContrast=$true;mergedShellCascades=[bool]$ShellFixture;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }

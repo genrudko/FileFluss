@@ -1086,7 +1086,11 @@
 "Download size: %@ MiB" = "下载大小：%@ MiB";
 "The update could not be installed: %@" = "无法安装更新：%@";
 "Update channel" = "更新频道";
-"Portable updates are checked on the FileFluss server and require a verified signature." = "便携版更新通过 FileFluss 服务器检查，且必须具有有效签名。";
+"Portable updates are checked on GitHub Releases and require a verified signature." = "便携版更新通过 GitHub Releases 检查，并且必须具有有效签名。";
 "Stable" = "稳定版";
 "Beta / RC" = "Beta / RC";
 "FileFluss is being updated. Start it again when the update finishes." = "FileFluss 正在更新。更新完成后请重新启动。";
+"Install update from file…" = "从文件安装更新…";
+"Select the portable ZIP with its matching signed JSON manifest in the same folder." = "请选择便携版 ZIP 文件，并确保同一文件夹内有对应的已签名 JSON 清单。";
+"No signed portable package is available. You can open the release page, but automatic installation is disabled." = "没有可用的已签名便携版软件包。可以打开发行页面，但自动安装已禁用。";
+"The update will be verified before installation." = "安装前将验证更新。";

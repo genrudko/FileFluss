@@ -50,6 +50,7 @@ internal static class Features
         {
             var updates = new UpdateService(services);
             window.UpdateRequested += (_, owner) => updates.CheckAsync(true, owner ?? window).Forget("update check");
+            window.LocalUpdateRequested += (_, owner) => updates.ImportPortableAsync(owner).Forget("local portable update");
             updates.CheckAsync(false, window).Forget("automatic update check");
         });
 

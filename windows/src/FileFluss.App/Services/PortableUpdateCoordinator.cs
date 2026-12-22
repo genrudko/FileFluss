@@ -154,6 +154,8 @@ internal static class PortableUpdateCoordinator
         if(!IsManaged)throw new IOException("This copy is not a managed portable FileFluss package.");
         var root=Root;
         var current=UpdateService.CurrentVersion;
+        if(offer.Release.Architecture!=PortableUpdateManifest.Architecture||!PortableUpdateManifest.IsNewer(offer.Release.Version,current))
+            throw new UpdateVerificationException("Portable package is not newer or has the wrong architecture.");
         await Task.Run(()=>PortableUpdatePackage.ValidateDirectory(root,current,offer.Release.Architecture),cancellation);
         string transaction=PortableUpdateTransaction.Create(root);
         if(!FileFluss.Native.PrivateFolder.Apply(transaction))
@@ -162,7 +164,7 @@ internal static class PortableUpdateCoordinator
         try
         {
             var archive=Path.Combine(transaction,PortableUpdateTransaction.ArchiveName);
-            await PortableUpdateFeed.DownloadAsync(offer,archive,progress,cancellation);
+            await PortableUpdateSource.CopyAsync(offer,archive,progress,cancellation);
             await Task.Run(()=>PortableUpdatePackage.Stage(archive,offer.Release,Path.Combine(transaction,PortableUpdateTransaction.StageName)),cancellation);
             cancellation.ThrowIfCancellationRequested();
             File.WriteAllBytes(Path.Combine(transaction,PortableUpdateTransaction.ManifestName),offer.SignedEnvelope);

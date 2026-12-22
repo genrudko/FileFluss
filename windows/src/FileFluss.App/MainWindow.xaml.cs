@@ -464,6 +464,12 @@ public partial class MainWindow : Window, IShell
         var prepare=ContextMenus.Item(L("Prepare for update"),null,null,()=>_ = PortableUpdateCoordinator.PrepareAndExitAsync(this,_services));
         System.Windows.Automation.AutomationProperties.SetAutomationId(prepare,"PrepareForUpdate");
         help.Items.Add(prepare);
+        if(PortableUpdateCoordinator.IsManaged)
+        {
+            var import=ContextMenus.Item(L("Install update from file…"),null,null,()=>LocalUpdateRequested?.Invoke(this,this));
+            System.Windows.Automation.AutomationProperties.SetAutomationId(import,"InstallUpdateFromFile");
+            help.Items.Add(import);
+        }
         help.Items.Add(ContextMenus.Item(L("GitHub Repository"), null, null, () => Core.Net.BrowserLauncher.Open("https://github.com/genrudko/FileFluss")));
 
         // macOS 1.5.2: the repository copy, because that one exists at every moment the app ships.
@@ -529,6 +535,7 @@ public partial class MainWindow : Window, IShell
     /// is the window the answer should appear over, or null for this one.
     /// </summary>
     public event EventHandler<Window?>? UpdateRequested;
+    public event EventHandler<Window>? LocalUpdateRequested;
 
     public void RequestUpdateCheck(Window? owner) => UpdateRequested?.Invoke(this, owner);
 

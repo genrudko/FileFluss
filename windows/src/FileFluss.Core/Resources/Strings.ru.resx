@@ -5997,8 +5997,8 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="Update channel" xml:space="preserve">
     <value>Канал обновлений</value>
   </data>
-  <data name="Portable updates are checked on the FileFluss server and require a verified signature." xml:space="preserve">
-    <value>Portable-обновления проверяются на сервере FileFluss и требуют действительной подписи.</value>
+  <data name="Portable updates are checked on GitHub Releases and require a verified signature." xml:space="preserve">
+    <value>Обновления portable-версии проверяются на GitHub Releases и требуют действительной подписи.</value>
   </data>
   <data name="Stable" xml:space="preserve">
     <value>Стабильный</value>
@@ -6008,5 +6008,17 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   </data>
   <data name="FileFluss is being updated. Start it again when the update finishes." xml:space="preserve">
     <value>FileFluss обновляется. Запусти его снова после завершения обновления.</value>
+  </data>
+  <data name="Install update from file…" xml:space="preserve">
+    <value>Установить обновление из файла…</value>
+  </data>
+  <data name="Select the portable ZIP with its matching signed JSON manifest in the same folder." xml:space="preserve">
+    <value>Выбери ZIP-архив portable-версии. Соответствующий подписанный манифест JSON должен находиться в той же папке.</value>
+  </data>
+  <data name="No signed portable package is available. You can open the release page, but automatic installation is disabled." xml:space="preserve">
+    <value>Подписанный пакет portable-версии недоступен. Можно открыть страницу выпуска, но автоматическая установка отключена.</value>
+  </data>
+  <data name="The update will be verified before installation." xml:space="preserve">
+    <value>Перед установкой обновление будет проверено.</value>
   </data>
 </root>

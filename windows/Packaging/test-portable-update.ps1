@@ -18,7 +18,7 @@ try{
         Copy-Item (Join-Path $windows "src\FileFluss.Core\Updates\$name") $helperSrc.FullName
     }
     $public=[Convert]::ToBase64String($key.ExportSubjectPublicKeyInfo())
-    $fixtureTrust='namespace FileFluss.Core.Updates; public static class PortableUpdateTrust {public const string PublicKeySpki = "'+$public+'";public const string FeedBase = "https://fixture.invalid/";}'
+    $fixtureTrust='namespace FileFluss.Core.Updates; public static class PortableUpdateTrust {public const string PublicKeySpki = "'+$public+'";}'
     [IO.File]::WriteAllText((Join-Path $helperSrc.FullName 'PortableUpdateTrust.cs'),$fixtureTrust,$utf8)
     [IO.File]::WriteAllText((Join-Path $helperSrc.FullName 'FixtureUpdater.csproj'),'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>FileFluss.Updater</AssemblyName><PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract><SelfContained>true</SelfContained><DebugType>none</DebugType></PropertyGroup></Project>',$utf8)
     $helperOut=Join-Path $work.FullName 'helper'

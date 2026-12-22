@@ -72,8 +72,9 @@ public sealed class PortableUpdateTests
         Assert.Throws<UpdateVerificationException>(()=>PortableUpdateManifest.VerifyWithKey(
             Signed(key,Payload("1.0.0-rc.8","stable")),"stable","x64",publicKey));
         var release=PortableUpdateManifest.VerifyWithKey(Signed(key,Payload("1.0.0-rc.8")),"rc","x64",publicKey)!;
-        Assert.Equal(new Uri(PortableUpdateTrust.FeedBase).Host,PortableUpdateManifest.ArchiveUri(release).Host);
-        Assert.Throws<UpdateVerificationException>(()=>PortableUpdateManifest.ArchiveUri(release with{FileName="../other.zip"}));
+        Assert.Equal("github.com",PortableUpdateSource.AssetUri("win-v"+release.Version,release.Version,release.FileName).Host);
+        Assert.Throws<UpdateVerificationException>(()=>PortableUpdateSource.AssetUri("win-v"+release.Version,release.Version,"../other.zip"));
+        Assert.Throws<UpdateVerificationException>(()=>PortableUpdateSource.AssetUri("v1.0.0",release.Version,release.FileName));
     }
 
     [Fact]

@@ -25,8 +25,9 @@ namespace FileFluss.App.Services;
 /// build (see <see cref="FileFluss.Core.Updates.UpdateLookup"/>); for a
 /// copy installed by the setup it downloads this architecture's installer, checks it against
 /// the release's SHA256SUMS.txt and for Rana GmbH's Authenticode signature, runs it silently
-/// and lets it relaunch FileFluss. A portable
-/// copy (the zip) or a development build is pointed at the release page instead.
+/// and lets it relaunch FileFluss. Managed portable copies use the same release
+/// discovery with a separately verified signed package; other portable copies
+/// or development builds are pointed at the release page instead.
 ///
 /// <para>The automatic check runs at most once a day and honours
 /// <see cref="AppSettings.AutomaticUpdateChecks"/> (macOS <c>automaticUpdateChecksEnabled</c>)
@@ -190,9 +191,7 @@ public sealed class UpdateService
         if(PortableUpdateCoordinator.IsManaged)
         {
             var channel=PortableUpdateManifest.ChannelFor(CurrentVersion,Settings.PortableUpdateChannel);
-            var offer=await PortableUpdateFeed.CheckAsync(channel,PortableUpdateManifest.Architecture,CurrentVersion);
-            update=offer is null?null:new AvailableUpdate(offer.Release.Version,offer.Release.Notes,
-                PortableUpdateManifest.FeedUri(channel,offer.Release.Architecture),null,PortableUpdateManifest.ArchiveUri(offer.Release),null){ServerOffer=offer};
+            update=await PortableUpdateSource.CheckAsync(channel,PortableUpdateManifest.Architecture,CurrentVersion);
         }
         else update=await UpdateLookup.FetchAsync(CurrentVersion);
         Settings.LastUpdateCheck = DateTimeOffset.Now;
@@ -209,11 +208,12 @@ public sealed class UpdateService
     /// <summary>Sparkle's "A new version is available" — Install / Skip This Version / Later.</summary>
     private async Task OfferAsync(AvailableUpdate update, bool automatic, Window? owner)
     {
-        var portable=update.ServerOffer is not null&&PortableUpdateCoordinator.IsManaged;
-        var installable=portable||(update.Installer is not null&&update.Checksums is not null&&IsInstalledCopy());
+        var managed=PortableUpdateCoordinator.IsManaged;
+        var portable=update.SignedPortableOffer is not null&&managed;
+        var installable=portable||(!managed&&update.Installer is not null&&update.Checksums is not null&&IsInstalledCopy());
 
         var message = L("FileFluss {0} is available — you have {1}.", update.Version, CurrentVersion);
-        if(update.ServerOffer is {} offer)
+        if(update.SignedPortableOffer is {} offer)
             message+="\n"+L("Download size: {0} MiB",Math.Round(offer.Release.Bytes/1048576.0,1));
         var notes = update.ReleaseNotes.Trim();
         if (notes.Length > 0)
@@ -223,7 +223,7 @@ public sealed class UpdateService
 
         if (!installable)
         {
-            message += "\n\n" + L("This copy of FileFluss was not installed with the FileFluss setup, so it can't update itself. Download the new version from the release page.");
+            message += "\n\n" + (managed?L("No signed portable package is available. You can open the release page, but automatic installation is disabled."):L("This copy of FileFluss was not installed with the FileFluss setup, so it can't update itself. Download the new version from the release page."));
         }
 
         var buttons = new List<DialogButton>();
@@ -246,15 +246,46 @@ public sealed class UpdateService
                 BrowserLauncher.Open(update.ReleasePage);
                 break;
             case "install":
-                if(portable)await InstallPortableAsync(update,owner);
+                if(portable&&update.SignedPortableOffer is {} signed)await InstallPortableAsync(signed,owner);
                 else await InstallAsync(update, owner);
                 break;
         }
     }
 
-    private async Task InstallPortableAsync(AvailableUpdate update,Window? owner)
+    public async Task ImportPortableAsync(Window owner)
     {
-        if(_busy||update.ServerOffer is not {} offer)return;
+        if(_busy||!PortableUpdateCoordinator.IsManaged)return;
+        _busy=true;
+        PortableOffer offer;
+        try
+        {
+            var dialog=new OpenFileDialog
+            {
+                Title=L("Install update from file…"),
+                Filter="FileFluss (*.zip)|*.zip",
+                CheckFileExists=true,Multiselect=false
+            };
+            if(dialog.ShowDialog(owner)!=true)return;
+            var channel=PortableUpdateManifest.ChannelFor(CurrentVersion,Settings.PortableUpdateChannel);
+            offer=await PortableUpdateSource.OpenLocalAsync(dialog.FileName,channel,
+                PortableUpdateManifest.Architecture,CurrentVersion);
+        }
+        catch(Exception ex) when(IsCheckFailure(ex)||ex is ArgumentException or NotSupportedException)
+        {
+            MessageDialog.Error(owner,L("Install update from file…"),
+                L("Select the portable ZIP with its matching signed JSON manifest in the same folder.")+"\n\n"+ex.Message);
+            return;
+        }
+        finally{_busy=false;}
+        var message=L("FileFluss {0} is available — you have {1}.",offer.Release.Version,CurrentVersion)
+            +"\n\n"+L("The update will be verified before installation.");
+        if(MessageDialog.Confirm(owner,L("Install update from file…"),message,L("Install and Relaunch")))
+            await InstallPortableAsync(offer,owner);
+    }
+
+    private async Task InstallPortableAsync(PortableOffer offer,Window? owner)
+    {
+        if(_busy||!PortableUpdateCoordinator.IsManaged)return;
         var main=OwnerWindow();
         if(main is null)return;
         if(PortableUpdateCoordinator.HasPendingOperations(_services))
@@ -263,7 +294,7 @@ public sealed class UpdateService
             return;
         }
         _busy=true;
-        var progress=new DownloadProgressWindow(update.Version){Owner=main};
+        var progress=new DownloadProgressWindow(offer.Release.Version){Owner=main};
         try
         {
             progress.Show();

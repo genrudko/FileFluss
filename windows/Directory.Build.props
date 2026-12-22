@@ -16,7 +16,7 @@
     <Company>Rana GmbH</Company>
     <Product>FileFluss</Product>
     <Copyright>Copyright © 2026 Rana GmbH</Copyright>
-    <Version>1.0.0-rc.8</Version>
+    <Version>1.0.0-rc.9</Version>
     <!-- Matches the macOS app's GPLv3 licensing. -->
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
   </PropertyGroup>

@@ -257,7 +257,7 @@ public sealed class SettingsWindow : Window
         if(PortableUpdateCoordinator.IsManaged)
         {
             var channel=FileFluss.Core.Updates.PortableUpdateManifest.ChannelFor(UpdateService.CurrentVersion,s.PortableUpdateChannel);
-            page.Children.Add(Card(L("Update channel"),L("Portable updates are checked on the FileFluss server and require a verified signature."),
+            page.Children.Add(Card(L("Update channel"),L("Portable updates are checked on GitHub Releases and require a verified signature."),
                 Choice(new[]{("stable",L("Stable")),("rc",L("Beta / RC"))},channel,value=>{s.PortableUpdateChannel=value;s.LastUpdateCheck=null;})));
         }
 

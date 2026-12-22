@@ -1087,7 +1087,11 @@
 "Download size: %@ MiB" = "下載大小：%@ MiB";
 "The update could not be installed: %@" = "無法安裝更新：%@";
 "Update channel" = "更新頻道";
-"Portable updates are checked on the FileFluss server and require a verified signature." = "可攜版更新透過 FileFluss 伺服器檢查，且必須具有有效簽章。";
+"Portable updates are checked on GitHub Releases and require a verified signature." = "可攜版更新透過 GitHub Releases 檢查，且必須具有有效簽章。";
 "Stable" = "穩定版";
 "Beta / RC" = "Beta / RC";
 "FileFluss is being updated. Start it again when the update finishes." = "FileFluss 正在更新。更新完成後請重新啟動。";
+"Install update from file…" = "從檔案安裝更新…";
+"Select the portable ZIP with its matching signed JSON manifest in the same folder." = "請選取可攜版 ZIP 檔案，並確保同一資料夾內有對應的已簽章 JSON 資訊清單。";
+"No signed portable package is available. You can open the release page, but automatic installation is disabled." = "沒有可用的已簽章可攜版套件。可以開啟發行頁面，但自動安裝已停用。";
+"The update will be verified before installation." = "安裝前將驗證更新。";

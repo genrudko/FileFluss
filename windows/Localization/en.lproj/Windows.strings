@@ -1078,7 +1078,11 @@
 "Download size: %@ MiB" = "Download size: %@ MiB";
 "The update could not be installed: %@" = "The update could not be installed: %@";
 "Update channel" = "Update channel";
-"Portable updates are checked on the FileFluss server and require a verified signature." = "Portable updates are checked on the FileFluss server and require a verified signature.";
+"Portable updates are checked on GitHub Releases and require a verified signature." = "Portable updates are checked on GitHub Releases and require a verified signature.";
 "Stable" = "Stable";
 "Beta / RC" = "Beta / RC";
 "FileFluss is being updated. Start it again when the update finishes." = "FileFluss is being updated. Start it again when the update finishes.";
+"Install update from file…" = "Install update from file…";
+"Select the portable ZIP with its matching signed JSON manifest in the same folder." = "Select the portable ZIP with its matching signed JSON manifest in the same folder.";
+"No signed portable package is available. You can open the release page, but automatic installation is disabled." = "No signed portable package is available. You can open the release page, but automatic installation is disabled.";
+"The update will be verified before installation." = "The update will be verified before installation.";

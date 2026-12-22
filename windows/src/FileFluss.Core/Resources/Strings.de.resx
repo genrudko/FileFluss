@@ -5997,8 +5997,8 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="Update channel" xml:space="preserve">
     <value>Update-Kanal</value>
   </data>
-  <data name="Portable updates are checked on the FileFluss server and require a verified signature." xml:space="preserve">
-    <value>Portable Updates werden auf dem FileFluss-Server geprüft und benötigen eine gültige Signatur.</value>
+  <data name="Portable updates are checked on GitHub Releases and require a verified signature." xml:space="preserve">
+    <value>Portable Updates werden über GitHub Releases gesucht und erfordern eine gültige Signatur.</value>
   </data>
   <data name="Stable" xml:space="preserve">
     <value>Stabil</value>
@@ -6008,5 +6008,17 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   </data>
   <data name="FileFluss is being updated. Start it again when the update finishes." xml:space="preserve">
     <value>FileFluss wird aktualisiert. Nach Abschluss erneut starten.</value>
+  </data>
+  <data name="Install update from file…" xml:space="preserve">
+    <value>Update aus Datei installieren…</value>
+  </data>
+  <data name="Select the portable ZIP with its matching signed JSON manifest in the same folder." xml:space="preserve">
+    <value>Wähle die portable ZIP-Datei mit dem zugehörigen signierten JSON-Manifest im selben Ordner.</value>
+  </data>
+  <data name="No signed portable package is available. You can open the release page, but automatic installation is disabled." xml:space="preserve">
+    <value>Es ist kein signiertes portables Paket verfügbar. Du kannst die Release-Seite öffnen, aber die automatische Installation ist deaktiviert.</value>
+  </data>
+  <data name="The update will be verified before installation." xml:space="preserve">
+    <value>Das Update wird vor der Installation überprüft.</value>
   </data>
 </root>

@@ -1068,7 +1068,11 @@
 "Download size: %@ MiB" = "Downloadgröße: %@ MiB";
 "The update could not be installed: %@" = "Das Update konnte nicht installiert werden: %@";
 "Update channel" = "Update-Kanal";
-"Portable updates are checked on the FileFluss server and require a verified signature." = "Portable Updates werden auf dem FileFluss-Server geprüft und benötigen eine gültige Signatur.";
+"Portable updates are checked on GitHub Releases and require a verified signature." = "Portable Updates werden über GitHub Releases gesucht und erfordern eine gültige Signatur.";
 "Stable" = "Stabil";
 "Beta / RC" = "Beta / RC";
 "FileFluss is being updated. Start it again when the update finishes." = "FileFluss wird aktualisiert. Nach Abschluss erneut starten.";
+"Install update from file…" = "Update aus Datei installieren…";
+"Select the portable ZIP with its matching signed JSON manifest in the same folder." = "Wähle die portable ZIP-Datei mit dem zugehörigen signierten JSON-Manifest im selben Ordner.";
+"No signed portable package is available. You can open the release page, but automatic installation is disabled." = "Es ist kein signiertes portables Paket verfügbar. Du kannst die Release-Seite öffnen, aber die automatische Installation ist deaktiviert.";
+"The update will be verified before installation." = "Das Update wird vor der Installation überprüft.";

@@ -2018,7 +2018,11 @@
 "Download size: %@ MiB" = "Размер загрузки: %@ МиБ";
 "The update could not be installed: %@" = "Не удалось установить обновление: %@";
 "Update channel" = "Канал обновлений";
-"Portable updates are checked on the FileFluss server and require a verified signature." = "Portable-обновления проверяются на сервере FileFluss и требуют действительной подписи.";
+"Portable updates are checked on GitHub Releases and require a verified signature." = "Обновления portable-версии проверяются на GitHub Releases и требуют действительной подписи.";
 "Stable" = "Стабильный";
 "Beta / RC" = "Beta / RC";
 "FileFluss is being updated. Start it again when the update finishes." = "FileFluss обновляется. Запусти его снова после завершения обновления.";
+"Install update from file…" = "Установить обновление из файла…";
+"Select the portable ZIP with its matching signed JSON manifest in the same folder." = "Выбери ZIP-архив portable-версии. Соответствующий подписанный манифест JSON должен находиться в той же папке.";
+"No signed portable package is available. You can open the release page, but automatic installation is disabled." = "Подписанный пакет portable-версии недоступен. Можно открыть страницу выпуска, но автоматическая установка отключена.";
+"The update will be verified before installation." = "Перед установкой обновление будет проверено.";

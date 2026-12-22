@@ -13,7 +13,7 @@ namespace FileFluss.Core.Updates;
 /// <param name="Checksums">The release's SHA256SUMS.txt; without it nothing is installed.</param>
 public sealed record AvailableUpdate(string Version, string ReleaseNotes, Uri ReleasePage, Uri? Installer, Uri? Portable, Uri? Checksums)
 {
-    public PortableOffer? ServerOffer {get;init;}
+    public PortableOffer? SignedPortableOffer {get;init;}
 }
 
 /// <summary>
@@ -135,7 +135,15 @@ public static class UpdateLookup
         string? architecture = null,
         CancellationToken cancellation = default)
     {
+        var json = await FetchReleaseListAsync(currentVersion, handler, cancellation).ConfigureAwait(false);
+        return Newest(json, currentVersion, architecture);
+    }
+
+    internal static async Task<string> FetchReleaseListAsync(string currentVersion,
+        HttpMessageHandler? handler = null, CancellationToken cancellation = default)
+    {
         using var http = CreateClient(handler, TimeSpan.FromSeconds(15));
+        http.MaxResponseContentBufferSize = 4 * 1024 * 1024;
         using var request = new HttpRequestMessage(HttpMethod.Get, ReleasesApi);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("FileFluss-Windows", currentVersion));
@@ -146,8 +154,7 @@ public static class UpdateLookup
             throw new HttpRequestException($"GitHub returned HTTP {(int)response.StatusCode}.");
         }
 
-        var json = await response.Content.ReadAsStringAsync(cancellation).ConfigureAwait(false);
-        return Newest(json, currentVersion, architecture);
+        return await response.Content.ReadAsStringAsync(cancellation).ConfigureAwait(false);
     }
 
     /// <summary>

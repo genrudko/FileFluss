@@ -1,7 +1,6 @@
 // FileFluss Windows fork - GPL-3.0-or-later.
-// Signed, bounded, same-origin portable update feed. This does not change the
+// Signed, bounded portable update metadata. This does not change the
 // existing Authenticode trust path for the installed Inno Setup edition.
-using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -33,19 +32,7 @@ public static partial class PortableUpdateManifest
     };
     public static string ChannelFor(string version,string? preference)=>preference is "stable" or "rc"?preference:version.Contains('-')?"rc":"stable";
     public static string ArchiveName(string version,string arch)=>"FileFluss-"+version+"-"+arch+"-portable.zip";
-    public static Uri FeedUri(string channel,string arch)
-    {
-        RequireChannel(channel,arch);
-        return new Uri(new Uri(PortableUpdateTrust.FeedBase),channel+"-"+arch+".json");
-    }
-    public static Uri ArchiveUri(PortableRelease release)
-    {
-        RequireChannel(release.Channel,release.Architecture);
-        if(!IsVersion(release.Version)||release.FileName!=ArchiveName(release.Version,release.Architecture))
-            throw new UpdateVerificationException("Unexpected portable archive name.");
-        return new Uri(new Uri(PortableUpdateTrust.FeedBase),release.FileName);
-    }
-    private static void RequireChannel(string channel,string arch)
+    internal static void RequireChannel(string channel,string arch)
     {
         if(channel is not ("stable" or "rc")||arch is not ("x64" or "arm64"))
             throw new UpdateVerificationException("Unsupported portable update channel or architecture.");
@@ -122,75 +109,8 @@ public static partial class PortableUpdateManifest
     }
 }
 
-public sealed record PortableOffer(PortableRelease Release,byte[] SignedEnvelope);
-
-public static class PortableUpdateFeed
+public sealed record PortableOffer(PortableRelease Release,byte[] SignedEnvelope)
 {
-    private static readonly HttpClient Http=new(new HttpClientHandler
-    {
-        AllowAutoRedirect=false,
-        AutomaticDecompression=DecompressionMethods.None
-    }){Timeout=Timeout.InfiniteTimeSpan};
-
-    public static async Task<PortableOffer?> CheckAsync(string channel,string arch,string current,CancellationToken cancellation=default)
-    {
-        using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-        limit.CancelAfter(TimeSpan.FromSeconds(30));
-        using var response=await Http.GetAsync(PortableUpdateManifest.FeedUri(channel,arch),HttpCompletionOption.ResponseHeadersRead,limit.Token);
-        response.EnsureSuccessStatusCode();
-        if(response.Content.Headers.ContentLength>PortableUpdateManifest.MaxManifestBytes)
-            throw new UpdateVerificationException("Oversized portable update manifest.");
-        await using var source=await response.Content.ReadAsStreamAsync(limit.Token);
-        using var target=new MemoryStream();
-        var buffer=new byte[8192];
-        for(int n;(n=await source.ReadAsync(buffer,limit.Token))!=0;)
-        {
-            if(target.Length+n>PortableUpdateManifest.MaxManifestBytes)throw new UpdateVerificationException("Oversized portable update manifest.");
-            target.Write(buffer,0,n);
-        }
-        byte[] signed=target.ToArray();
-        var release=PortableUpdateManifest.Verify(signed,channel,arch);
-        return release is not null&&PortableUpdateManifest.IsNewer(release.Version,current)?new(release,signed):null;
-    }
-
-    public static async Task DownloadAsync(PortableOffer offer,string destination,IProgress<double>? progress,CancellationToken cancellation)
-    {
-        // Revalidate the retained signed envelope rather than trusting a
-        // mutable URL or a caller-supplied checksum.
-        var release=PortableUpdateManifest.Verify(offer.SignedEnvelope,offer.Release.Channel,offer.Release.Architecture);
-        if(release!=offer.Release)throw new UpdateVerificationException("The update offer changed.");
-        using var limit=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-        limit.CancelAfter(TimeSpan.FromMinutes(15));
-        bool created=false;
-        try
-        {
-            using var response=await Http.GetAsync(PortableUpdateManifest.ArchiveUri(release!),HttpCompletionOption.ResponseHeadersRead,limit.Token);
-            response.EnsureSuccessStatusCode();
-            if(response.Content.Headers.ContentLength is long length&&length!=release!.Bytes)
-                throw new UpdateVerificationException("Portable package length differs from its manifest.");
-            await using var input=await response.Content.ReadAsStreamAsync(limit.Token);
-            await using var output=new FileStream(destination,FileMode.CreateNew,FileAccess.Write,FileShare.None,128*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
-            created=true;
-            using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            var buffer=new byte[128*1024];
-            long total=0;
-            for(int n;(n=await input.ReadAsync(buffer,limit.Token))!=0;)
-            {
-                total+=n;
-                if(total>release!.Bytes)throw new UpdateVerificationException("Portable package is longer than expected.");
-                hash.AppendData(buffer,0,n);
-                await output.WriteAsync(buffer.AsMemory(0,n),limit.Token);
-                progress?.Report((double)total/release.Bytes);
-            }
-            if(total!=release!.Bytes||Convert.ToHexStringLower(hash.GetHashAndReset())!=release.Sha256)
-                throw new UpdateVerificationException("Portable package checksum mismatch.");
-            await output.FlushAsync(limit.Token);
-            output.Flush(true);
-        }
-        catch
-        {
-            if(created)try{File.Delete(destination);}catch(IOException){}
-            throw;
-        }
-    }
+    public string? GitHubTag {get;init;}
+    public string? LocalArchive {get;init;}
 }

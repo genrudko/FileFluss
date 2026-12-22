@@ -5997,8 +5997,8 @@ RAR 是 RARLAB 的試用軟體：最多可使用 40 天，之後需要在 rarlab
   <data name="Update channel" xml:space="preserve">
     <value>更新頻道</value>
   </data>
-  <data name="Portable updates are checked on the FileFluss server and require a verified signature." xml:space="preserve">
-    <value>可攜版更新透過 FileFluss 伺服器檢查，且必須具有有效簽章。</value>
+  <data name="Portable updates are checked on GitHub Releases and require a verified signature." xml:space="preserve">
+    <value>可攜版更新透過 GitHub Releases 檢查，且必須具有有效簽章。</value>
   </data>
   <data name="Stable" xml:space="preserve">
     <value>穩定版</value>
@@ -6008,5 +6008,17 @@ RAR 是 RARLAB 的試用軟體：最多可使用 40 天，之後需要在 rarlab
   </data>
   <data name="FileFluss is being updated. Start it again when the update finishes." xml:space="preserve">
     <value>FileFluss 正在更新。更新完成後請重新啟動。</value>
+  </data>
+  <data name="Install update from file…" xml:space="preserve">
+    <value>從檔案安裝更新…</value>
+  </data>
+  <data name="Select the portable ZIP with its matching signed JSON manifest in the same folder." xml:space="preserve">
+    <value>請選取可攜版 ZIP 檔案，並確保同一資料夾內有對應的已簽章 JSON 資訊清單。</value>
+  </data>
+  <data name="No signed portable package is available. You can open the release page, but automatic installation is disabled." xml:space="preserve">
+    <value>沒有可用的已簽章可攜版套件。可以開啟發行頁面，但自動安裝已停用。</value>
+  </data>
+  <data name="The update will be verified before installation." xml:space="preserve">
+    <value>安裝前將驗證更新。</value>
   </data>
 </root>
