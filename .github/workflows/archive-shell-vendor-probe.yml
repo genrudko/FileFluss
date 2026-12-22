@@ -1,0 +1,61 @@
+name: Archive Shell vendor probe
+on:
+  push:
+    branches: ["qualification/filefluss-rc6-shell"]
+    paths: [".github/workflows/archive-shell-vendor-probe.yml", ".github/qualification/ArchiveShellVendorTests.cs"]
+permissions:
+  contents: read
+jobs:
+  installed-vendor:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        vendor: ["7-Zip", "WinRAR"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build exact FileFluss source and isolated vendor test
+        shell: pwsh
+        run: |
+          Copy-Item .github/qualification/ArchiveShellVendorTests.cs windows/src/FileFluss.App.Tests/
+          dotnet build windows/src/FileFluss.App.Tests/FileFluss.App.Tests.csproj -c Release
+      - name: Install authentic vendor in disposable CI
+        shell: pwsh
+        timeout-minutes: 5
+        env:
+          VENDOR: ${{ matrix.vendor }}
+        run: |
+          New-Item -ItemType Directory -Force artifacts/vendor | Out-Null
+          if($env:VENDOR -eq '7-Zip'){
+            $installer=Join-Path $env:RUNNER_TEMP '7z2606-x64.msi'
+            Invoke-WebRequest 'https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi' -OutFile $installer
+            if((Get-FileHash $installer -Algorithm SHA256).Hash -ne '6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F'){throw '7-Zip installer hash mismatch'}
+            $log=Join-Path (Get-Location) 'artifacts/vendor/install.log'
+            $proc=Start-Process msiexec.exe -ArgumentList @('/i',('"{0}"' -f $installer),'/qn','/norestart','/l*v',('"{0}"' -f $log)) -Wait -PassThru
+          }else{
+            $installer=Join-Path $env:RUNNER_TEMP 'winrar-x64-730.exe'
+            Invoke-WebRequest 'https://www.rarlab.com/rar/winrar-x64-730.exe' -OutFile $installer
+            if((Get-FileHash $installer -Algorithm SHA256).Hash -ne 'FD96B506F92E06F5875734F7804AC8352058B892E547F6809F5C9946B83730B5'){throw 'WinRAR installer hash mismatch'}
+            $signature=Get-AuthenticodeSignature $installer
+            $signer=$signature.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$false)
+            Write-Host "WinRAR signature: $($signature.Status), $signer"
+            if($signature.Status -ne 'Valid' -or $signer -ne 'win.rar GmbH'){throw 'WinRAR installer signature invalid'}
+            $proc=Start-Process $installer -ArgumentList '/S' -Wait -PassThru
+          }
+          if($proc.ExitCode -notin @(0,3010)){throw "Vendor install failed: $($proc.ExitCode)"}
+          Write-Host "Vendor installation exit: $($proc.ExitCode)"
+          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName,CurrentBuild | Format-List
+      - name: Actual registered archive commands
+        env:
+          FILEFLUSS_VENDOR_SHELL: ${{ matrix.vendor }}
+        run: dotnet test windows/src/FileFluss.App.Tests/FileFluss.App.Tests.csproj -c Release --no-build --filter FullyQualifiedName~ActualArchiveVendorShellMenuExtractsTheDisposableSelection --logger "console;verbosity=detailed" --logger "trx;LogFileName=vendor.trx" --results-directory artifacts/vendor
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: shell-vendor-${{ matrix.vendor }}
+          path: artifacts/vendor
+          if-no-files-found: warn
