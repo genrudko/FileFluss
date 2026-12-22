@@ -65,21 +65,24 @@ public static class WindowsShare
                 }finally{progress.Close();}
             }
             if(mode=="quick"){
-                // Classic shell command is a fast path only. The official client also
-                // documents ordinary file drag-and-drop; do not assume a private CLI.
-                if(NativeContextMenu.InvokeQuickShare(owner,paths))handed=true;
-                else{
-                    QuickShareHandoff.Show(owner,paths);
-                    handed=true; // A modeless handoff may read the staged copies later.
-                }
+                // Modern Explorer extension is registered outside the classic IContextMenu.
+                // Discovery verifies installed package identity and the external vendor files.
+                var install=await Task.Run(QuickShareIntegration.Discover);
+                // Keep staged files after any attempted handoff; a vendor may consume them
+                // asynchronously even when its COM invocation reports a failure.
+                handed=true;
+                if(install?.RegisteredCommand==true&&NativeContextMenu.InvokePackagedQuickShare(paths))
+                    Core.Diagnostics.SupportLogger.Shared.Log("Quick Share: registered Explorer command accepted selection","Share");
+                else if(NativeContextMenu.InvokeQuickShare(owner,paths))
+                    Core.Diagnostics.SupportLogger.Shared.Log("Quick Share: classic shell command accepted selection","Share");
+                else
+                    QuickShareHandoff.Show(owner,paths,install,async ()=>await ShowWindowsPaths(owner,paths));
             }else if(mode=="mail"){
                 var result=SimpleMail.Compose(new WindowInteropHelper(owner).Handle,paths);
                 handed=result is 0 or 1;
                 if(result>1)MessageDialog.Error(owner,L("Email"),L("The installed mail client refused the attachments.")+" ("+result+")");
             }else{
-                var storage=new List<IStorageItem>();
-                foreach(var path in paths)storage.Add(Directory.Exists(path)?await StorageFolder.GetFolderFromPathAsync(path):await StorageFile.GetFileFromPathAsync(path));
-                ShowWindows(owner,storage);handed=true;
+                await ShowWindowsPaths(owner,paths);handed=true;
             }
         }catch(OperationCanceledException){}
         catch(Exception ex){MessageDialog.Error(owner,L("Share"),ex.Message);}
@@ -87,6 +90,13 @@ public static class WindowsShare
             _busy=false;
             if(directory is not null&&!handed)TryDelete(directory);
         }
+    }
+
+    private static async Task ShowWindowsPaths(Window owner,IReadOnlyList<string> paths)
+    {
+        var storage=new List<IStorageItem>();
+        foreach(var path in paths)storage.Add(Directory.Exists(path)?await StorageFolder.GetFolderFromPathAsync(path):await StorageFile.GetFileFromPathAsync(path));
+        ShowWindows(owner,storage);
     }
 
     private static DataTransferManager? _manager;

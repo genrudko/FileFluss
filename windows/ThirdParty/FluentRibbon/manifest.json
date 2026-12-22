@@ -1,0 +1,427 @@
+{
+  "upstream": "https://github.com/microsoft/fluentui-system-icons/tree/1.1.348",
+  "package": "@fluentui/svg-icons@1.1.348",
+  "integrity": "sha512-NbIPFqGAf8FhYumpsuuUw5/vEaFmZZ9mY9WcWw5/c/uOlzpHYObDhoHVibHBZ2ciF2fGOpnU5Sgp2soRLL5kTQ==",
+  "license": "MIT",
+  "commands": {
+    "CopyFiles": {
+      "small": "copy_20_regular.svg",
+      "large": "copy_32_regular.svg",
+      "tone": "normal"
+    },
+    "Duplicate": {
+      "small": "document_copy_20_regular.svg",
+      "large": "document_copy_24_regular.svg",
+      "tone": "normal"
+    },
+    "CutFiles": {
+      "small": "cut_20_regular.svg",
+      "large": "cut_32_regular.svg",
+      "tone": "normal"
+    },
+    "PasteFiles": {
+      "small": "clipboard_paste_20_regular.svg",
+      "large": "clipboard_paste_32_regular.svg",
+      "tone": "normal"
+    },
+    "CopyPath": {
+      "small": "link_20_regular.svg",
+      "large": "link_32_regular.svg",
+      "tone": "normal"
+    },
+    "CopyToOtherPanel": {
+      "small": "document_copy_20_regular.svg",
+      "large": "document_copy_24_regular.svg",
+      "tone": "accent"
+    },
+    "MoveToOtherPanel": {
+      "small": "folder_arrow_right_20_regular.svg",
+      "large": "folder_arrow_right_32_regular.svg",
+      "tone": "accent"
+    },
+    "Rename": {
+      "small": "rename_20_regular.svg",
+      "large": "rename_24_regular.svg",
+      "tone": "normal"
+    },
+    "Batch rename": {
+      "small": "document_edit_20_regular.svg",
+      "large": "document_edit_24_regular.svg",
+      "tone": "normal"
+    },
+    "DeleteToTrash": {
+      "small": "delete_20_regular.svg",
+      "large": "delete_32_regular.svg",
+      "tone": "danger"
+    },
+    "New": {
+      "small": "folder_add_20_regular.svg",
+      "large": "folder_add_32_regular.svg",
+      "tone": "accent"
+    },
+    "NewFolder": {
+      "small": "folder_add_20_regular.svg",
+      "large": "folder_add_32_regular.svg",
+      "tone": "accent"
+    },
+    "NewTab": {
+      "small": "tab_add_20_regular.svg",
+      "large": "tab_add_32_regular.svg",
+      "tone": "accent"
+    },
+    "SelectAll": {
+      "small": "select_all_on_20_regular.svg",
+      "large": "select_all_on_24_regular.svg",
+      "tone": "accent"
+    },
+    "DeselectAll": {
+      "small": "select_all_off_20_regular.svg",
+      "large": "select_all_off_24_regular.svg",
+      "tone": "normal"
+    },
+    "InvertSelection": {
+      "small": "checkbox_indeterminate_20_regular.svg",
+      "large": "checkbox_indeterminate_24_regular.svg",
+      "tone": "accent"
+    },
+    "GetInfo": {
+      "small": "info_20_regular.svg",
+      "large": "info_32_regular.svg",
+      "tone": "normal"
+    },
+    "Read extended properties": {
+      "small": "document_toolbox_20_regular.svg",
+      "large": "document_toolbox_24_regular.svg",
+      "tone": "normal"
+    },
+    "Details pane": {
+      "small": "panel_right_20_regular.svg",
+      "large": "panel_right_32_regular.svg",
+      "tone": "accent"
+    },
+    "QuickLook": {
+      "small": "eye_20_regular.svg",
+      "large": "eye_32_regular.svg",
+      "tone": "normal"
+    },
+    "View": {
+      "small": "apps_20_regular.svg",
+      "large": "apps_32_regular.svg",
+      "tone": "normal"
+    },
+    "Choose columns…": {
+      "small": "table_column_top_bottom_20_regular.svg",
+      "large": "table_column_top_bottom_24_regular.svg",
+      "tone": "accent"
+    },
+    "Sort By": {
+      "small": "arrow_sort_20_regular.svg",
+      "large": "arrow_sort_24_regular.svg",
+      "tone": "accent"
+    },
+    "Group by": {
+      "small": "group_20_regular.svg",
+      "large": "group_24_regular.svg",
+      "tone": "normal"
+    },
+    "ToggleHiddenFiles": {
+      "small": "eye_off_20_regular.svg",
+      "large": "eye_off_32_regular.svg",
+      "tone": "normal"
+    },
+    "File extensions": {
+      "small": "document_text_20_regular.svg",
+      "large": "document_text_32_regular.svg",
+      "tone": "normal"
+    },
+    "Preview pane": {
+      "small": "panel_right_gallery_20_regular.svg",
+      "large": "panel_right_gallery_24_regular.svg",
+      "tone": "accent"
+    },
+    "Single Pane": {
+      "small": "window_20_regular.svg",
+      "large": "window_32_regular.svg",
+      "tone": "normal"
+    },
+    "SwapPanels": {
+      "small": "arrow_swap_20_regular.svg",
+      "large": "arrow_swap_24_regular.svg",
+      "tone": "accent"
+    },
+    "Folder tree": {
+      "small": "text_bullet_list_tree_20_regular.svg",
+      "large": "text_bullet_list_tree_24_regular.svg",
+      "tone": "normal"
+    },
+    "Workspaces": {
+      "small": "window_multiple_20_regular.svg",
+      "large": "window_multiple_24_regular.svg",
+      "tone": "normal"
+    },
+    "Storage capacity": {
+      "small": "hard_drive_20_regular.svg",
+      "large": "hard_drive_32_regular.svg",
+      "tone": "accent"
+    },
+    "RefreshActive": {
+      "small": "arrow_clockwise_20_regular.svg",
+      "large": "arrow_clockwise_32_regular.svg",
+      "tone": "normal"
+    },
+    "RefreshAll": {
+      "small": "arrow_sync_20_regular.svg",
+      "large": "arrow_sync_24_regular.svg",
+      "tone": "accent"
+    },
+    "SyncPanels": {
+      "small": "folder_sync_20_regular.svg",
+      "large": "folder_sync_24_regular.svg",
+      "tone": "accent"
+    },
+    "Add Cloud Account…": {
+      "small": "cloud_add_20_regular.svg",
+      "large": "cloud_add_24_regular.svg",
+      "tone": "accent"
+    },
+    "Cloud Accounts": {
+      "small": "cloud_20_regular.svg",
+      "large": "cloud_32_regular.svg",
+      "tone": "normal"
+    },
+    "CompareFolders": {
+      "small": "folder_multiple_20_regular.svg",
+      "large": "folder_multiple_32_regular.svg",
+      "tone": "normal"
+    },
+    "TargetToSource": {
+      "small": "folder_open_arrow_right_20_regular.svg",
+      "large": "folder_open_arrow_right_24_regular.svg",
+      "tone": "accent"
+    },
+    "OpenDirectory": {
+      "small": "folder_open_20_regular.svg",
+      "large": "folder_open_24_regular.svg",
+      "tone": "normal"
+    },
+    "IndexCurrentSource": {
+      "small": "database_search_20_regular.svg",
+      "large": "database_search_32_regular.svg",
+      "tone": "normal"
+    },
+    "Share": {
+      "small": "share_20_regular.svg",
+      "large": "share_32_regular.svg",
+      "tone": "accent"
+    },
+    "Share Link…": {
+      "small": "link_20_regular.svg",
+      "large": "link_32_regular.svg",
+      "tone": "accent"
+    },
+    "Windows sharing": {
+      "small": "share_20_regular.svg",
+      "large": "share_32_regular.svg",
+      "tone": "accent"
+    },
+    "Quick Share": {
+      "small": "phone_desktop_20_regular.svg",
+      "large": "phone_desktop_32_regular.svg",
+      "tone": "accent"
+    },
+    "Email": {
+      "small": "mail_20_regular.svg",
+      "large": "mail_32_regular.svg",
+      "tone": "normal"
+    },
+    "Windows commands": {
+      "small": "document_toolbox_20_regular.svg",
+      "large": "document_toolbox_24_regular.svg",
+      "tone": "normal"
+    },
+    "OpenSettings": {
+      "small": "settings_20_regular.svg",
+      "large": "settings_32_regular.svg",
+      "tone": "normal"
+    },
+    "Explorer integration": {
+      "small": "window_wrench_20_regular.svg",
+      "large": "window_wrench_32_regular.svg",
+      "tone": "normal"
+    },
+    "Transfer center": {
+      "small": "arrow_bidirectional_left_right_20_regular.svg",
+      "large": "arrow_bidirectional_left_right_32_regular.svg",
+      "tone": "accent"
+    },
+    "OpenSearch": {
+      "small": "search_20_regular.svg",
+      "large": "search_32_regular.svg",
+      "tone": "normal"
+    },
+    "Advanced search": {
+      "small": "folder_search_20_regular.svg",
+      "large": "folder_search_24_regular.svg",
+      "tone": "accent"
+    },
+    "Find Duplicates…": {
+      "small": "document_search_20_regular.svg",
+      "large": "document_search_32_regular.svg",
+      "tone": "normal"
+    },
+    "QuickFilter": {
+      "small": "filter_20_regular.svg",
+      "large": "filter_32_regular.svg",
+      "tone": "normal"
+    },
+    "Storage Analysis…": {
+      "small": "data_pie_20_regular.svg",
+      "large": "data_pie_32_regular.svg",
+      "tone": "accent"
+    },
+    "OpenInTerminal": {
+      "small": "developer_board_20_regular.svg",
+      "large": "developer_board_24_regular.svg",
+      "tone": "normal"
+    },
+    "Operation history": {
+      "small": "history_20_regular.svg",
+      "large": "history_32_regular.svg",
+      "tone": "normal"
+    },
+    "Export preferences": {
+      "small": "arrow_upload_20_regular.svg",
+      "large": "arrow_upload_32_regular.svg",
+      "tone": "normal"
+    },
+    "Import preferences": {
+      "small": "arrow_download_20_regular.svg",
+      "large": "arrow_download_32_regular.svg",
+      "tone": "normal"
+    },
+    "Manage custom tags": {
+      "small": "tag_20_regular.svg",
+      "large": "tag_32_regular.svg",
+      "tone": "normal"
+    },
+    "Quick access": {
+      "small": "pin_20_regular.svg",
+      "large": "pin_32_regular.svg",
+      "tone": "accent"
+    }
+  },
+  "assets": {
+    "apps_20_regular.svg": "0ad15fd4cca3d66e5221e3533d1fafd4d705ebdbc68e74e0674a72106fe627ba",
+    "apps_32_regular.svg": "612465e198a5a1a8d89cc8d70c6d2949f95e36738e124d8e695b6a21e0af06b0",
+    "arrow_bidirectional_left_right_20_regular.svg": "d7f6d8e2b498ba655855ce4311496f9e393797db267b9d2f9af23528f1e5bd28",
+    "arrow_bidirectional_left_right_32_regular.svg": "734d86fa2ab1bfd01e243b5d2baf1f345955a567d7227392901edfeabf938751",
+    "arrow_clockwise_20_regular.svg": "e216c5859ca5368c3ce795d1ffaf19b4be5e5ba2df6d09e7ff544d3c2fef0466",
+    "arrow_clockwise_32_regular.svg": "21615acb9e25323becfbc6a6d935da76544dc78b4d3a7f75492e949c1c93c877",
+    "arrow_download_20_regular.svg": "cc965b2de3fca74d76e48d93fb2a2c68756e1fab748bb06de904a8e17ca4e5c2",
+    "arrow_download_32_regular.svg": "b9b03d32efe7056f5d60ac91be0d8effe8a6ea5ee93d0f0ce664591ce415514a",
+    "arrow_sort_20_regular.svg": "ecfbd11d50c36da825902f00639c0cc02a3990a3d4c5fe7d185537935a92505d",
+    "arrow_sort_24_regular.svg": "4d9b4e1e052a9cd7c2f1377517656bbb1bcaa898670d9350d428ccb5e10cd1de",
+    "arrow_swap_20_regular.svg": "e7e6de1e4d107a047e20cb8952d048643cb954ea7fe4e55d556ea894387eafd2",
+    "arrow_swap_24_regular.svg": "3c9c995f39938960e53045f4261cb52980ef91bbc10b2742f380bbad85cf5dfd",
+    "arrow_sync_20_regular.svg": "563a1dd29e26075d3ffc349bacdf56a58d86842373a045a753ba1e1973205813",
+    "arrow_sync_24_regular.svg": "54305365aa4d78a40d2b771a7c6ebff0a73485d60949b1b64e9ce7d5f79b6eaf",
+    "arrow_upload_20_regular.svg": "b8d4b2688a3c6c299c4ee0f8b2408a7c9e28d4bfb9adeb9b289954e842e42fd3",
+    "arrow_upload_32_regular.svg": "ca913b1667710d67755b9f0017c443a89170cee405de647e5bececb21fc58c57",
+    "checkbox_indeterminate_20_regular.svg": "5ced601ff2efcfe02a8c1d3442f29c0ebcacf0d23709cd7631e4b00b24ba2a17",
+    "checkbox_indeterminate_24_regular.svg": "e05efe1911e655f74c07d45110b0f95061d2866f86314ffd496dab79764a80d0",
+    "clipboard_paste_20_regular.svg": "ec9306a57faababc7c2ea24526b65109d68337b71ef2b3af8edf5eb54e04f386",
+    "clipboard_paste_32_regular.svg": "f8dadea84cb021982cbf6b3e25fba43d5d858f8b3bee13f051545b49c0979feb",
+    "cloud_20_regular.svg": "0ae91870f8a328febd6a9ece3d87663b7fd3e9db39b652d9191e62e7a93e6812",
+    "cloud_32_regular.svg": "fc8a7ed0a72d47a4e67a53022586ac12c4ed2881153ce1e9de4392d5213dd2ea",
+    "cloud_add_20_regular.svg": "d967527d659e46c278f0082a78ae11b2265aac2de51b3bc3fa7cb6ee376b99d8",
+    "cloud_add_24_regular.svg": "03abf786c5a2ca55ce9e71060e323fc02b5f50c29d2d0d25c3b43568fb879e96",
+    "copy_20_regular.svg": "5561d1efea228a1c9d9ba45ff639c1d75975a61635f53f907c1e466b1fa943f4",
+    "copy_32_regular.svg": "ae6371ed0a7b7f422d6f74056e8b6e7e7a1fb834b4c1fcb359c733df8871eb14",
+    "cut_20_regular.svg": "22e7e4781d227d384403a319309f10bfb5c73776bd1eb2804a4692689f44e753",
+    "cut_32_regular.svg": "051cb9b3b03806b5e2a6c9a0d3f655578e123e1d7e615ea793bbfce2dedf521c",
+    "data_pie_20_regular.svg": "52b6684524b0c57cf74ac363b02f6ae708cdc7eb7e355ff662a9feb7931df39f",
+    "data_pie_32_regular.svg": "fb0af7e77ca102565b9c2e04461cb4bb31843217b65c5e245c66c780dcb4b447",
+    "database_search_20_regular.svg": "6bd4966e340085b68b5fa44b2838741c3dbb0f326ef2b4854d1a2249db53f67b",
+    "database_search_32_regular.svg": "f659001cf513d89e747291c0b3621034655d1bebc1f0409993dc8b29ba6b3c25",
+    "delete_20_regular.svg": "117dd937dfea155b95a157489089b658bb0611c736cbad4e5339c8470d5a3b93",
+    "delete_32_regular.svg": "d01bfd8ec552a7e72d7d36d6d89095d20777e6b752165c2eaf722fb5a6e4a68a",
+    "developer_board_20_regular.svg": "96a3a9f1aa6661fc81f8ceb6c35f651c2df2590ab71a192072a7a9bcf06cf740",
+    "developer_board_24_regular.svg": "fcfe81971b4bc4aa31a704acbb1cdad361a8fd7c3226f1b1dabcdbe423b43295",
+    "document_copy_20_regular.svg": "3cd4ddb3473b836b3cf8954e3ec6592a149cd9680a201ee8bf719bf5d60d8433",
+    "document_copy_24_regular.svg": "788784ca55f4ae345958826d8d0f6e1bf00e4377619cbe23cd4444a1b8911924",
+    "document_edit_20_regular.svg": "92baf7e4c3b0893064c98992ba6423c4bfa61d7e83ae3643f15fff312c1bdd7c",
+    "document_edit_24_regular.svg": "92f67df550e906c2fc309193b4bd80fb9868e42e766cb5d7c88c0dcb90b81cfe",
+    "document_search_20_regular.svg": "99b2c39ba87000bbb21a5fa6aebaf2fa4f43bcc30fe8139f35150a8ee88c12cd",
+    "document_search_32_regular.svg": "ed7b010a97a59d214f6e77ea8a2d270efd235568d5d0a6223dbe57e400ed2dbb",
+    "document_text_20_regular.svg": "4c1e89ff1d85152da67997db13c68af58a9b930de199e9a91922aa7b6a8dc7cb",
+    "document_text_32_regular.svg": "9b9691a6f59796e1b8f1e529b6bd20de2b298922b7c6f9f7df8948a2bb048118",
+    "document_toolbox_20_regular.svg": "1790e53698c9482c6eecffac13ef2a67ec097a4ce60a01cb6b28e9d73c665c73",
+    "document_toolbox_24_regular.svg": "f913ab0e77359aff8fe57f64203167148093db9f906887131d5988bed421f8b2",
+    "eye_20_regular.svg": "453fff6c012ee96342c6de537404ee2927f4b6f40515c26dca890eb2f3b36327",
+    "eye_32_regular.svg": "4bd9322bb1fc003beb7bceb4b11840ade40c0d03dad95878354067ce0f73039a",
+    "eye_off_20_regular.svg": "9e73a7eae89614f0a2dfa62f3410a6bfdd6ace03d47cd4b2dabb785f04cf07e7",
+    "eye_off_32_regular.svg": "e0f774be31971e717fec772c02ba70db58b35f83cfa946116fdebdfa356a72f4",
+    "filter_20_regular.svg": "f3a36ac80135c010c83a1360e89b40a7df9f30fe3aac6dd64d8a17d5f2ddde6f",
+    "filter_32_regular.svg": "4fe435fc0fbbbdf61d43e102c6717d25461c89d9ee15d9aeb3abec9c678bd5ec",
+    "folder_add_20_regular.svg": "ce74be6268ef151cc9accc0452df91f8164c3f8389c14fa7473a66fd15389661",
+    "folder_add_32_regular.svg": "99eeb99458582d90248c01449bc74a8618c3bc61c276e351a5e8d646b49e9af1",
+    "folder_arrow_right_20_regular.svg": "1a78b069370fabf813390dbc0956e043dec0778980050bfa558ed64471799f84",
+    "folder_arrow_right_32_regular.svg": "5a9cb4eff7a30785d8a8bbc3fc6b63ceeb5a4387eddaa186548cd5a66c3347c4",
+    "folder_multiple_20_regular.svg": "3edc0bb411f26449e1ff7ed3f8bb3ceb912e3531ef4ddd0f84aa4d9bcb23b491",
+    "folder_multiple_32_regular.svg": "011307b9700ef15bf2d4100fe6b7cd3f95ed1fe95dd1e954e4e0de4dcbb1c86d",
+    "folder_open_20_regular.svg": "ed56c692301eba6af0415171afdd55ff11577206e739b2887f60047935ff5a6a",
+    "folder_open_24_regular.svg": "ce6a3115f9f2b48605780bdd7328f6d03b1d7c193b0d8beb63057e49ad802c3e",
+    "folder_open_arrow_right_20_regular.svg": "6a6baeef260753d0405eb3913fd421f57b8e7201188cc5b01a12d60efd16ac9c",
+    "folder_open_arrow_right_24_regular.svg": "9d54c30db1fc3d1e5f20736eff4939b909ae5ab59f409765de1d37ef6fb0fb0a",
+    "folder_search_20_regular.svg": "c388cb5b011e5028274f6325181ac395e85fd90db5761436e7b4879bd890675f",
+    "folder_search_24_regular.svg": "9b4362d3c152e77d3331135350c3c8ffb20986b45bb636bc393f1281e8e64000",
+    "folder_sync_20_regular.svg": "bcb37c03a3b16cab7cfd7c44bd23f011c8c2ca24d2bb0fa7c9f6d97c94008bdf",
+    "folder_sync_24_regular.svg": "19f1e5ea482422878b8c2e817c64a1568103a91ff9b21f51163c32198ce14cde",
+    "group_20_regular.svg": "396f1c9d62a3c292cd85bc2af35d3befc7fa2ef2bcc769eb5fc703ef36cb8fe0",
+    "group_24_regular.svg": "4a7ad2db514f98053c0b2788501b386edff4afff95ae0e32d15f1c02b18f1dd3",
+    "hard_drive_20_regular.svg": "04551457489e67a9b568cc7d2f710a26776d3675ee4dd92b4535692085104b35",
+    "hard_drive_32_regular.svg": "5faa6235f87222d66752faa0c6587f474ab565f31a4eb4236cf528cfd800ba92",
+    "history_20_regular.svg": "44499869f85aa37f46046e9652d5912a3f9a1ce2c4b835dd3c556d23cb664ef7",
+    "history_32_regular.svg": "b52b4d7055db43f02a02414e8b0932df97ae9d64c5cd201e64c85509051b541c",
+    "info_20_regular.svg": "b2171313057fcd3cffca9c20cf905a05977e63eebe5275bab4371b1f0d4a1ff8",
+    "info_32_regular.svg": "9f2abcad0616c4a899671aad5834c93333a538d0dcd348549ebb706211942409",
+    "link_20_regular.svg": "0d7ca18928ccb48ddc7dc5eb69102c49e1a83cc4aa8d7a455bf600ecdc3b5b69",
+    "link_32_regular.svg": "0f53c8cd6c8fb02e530257f8bd58db7fd498b40ffbb3b35d8337359fcf75754c",
+    "mail_20_regular.svg": "8aa051904377b23103019322703930ef1919d6e12f0ef59d1c0a8123b1a0bc0f",
+    "mail_32_regular.svg": "c139df3780365d9baae4bb7b7e73052178203581b05fa58b8af64aa0a67fa9c9",
+    "panel_right_20_regular.svg": "a4830810b33a540cc4e7d78a355b7bafbe43f1893e344efd3961589c91a59625",
+    "panel_right_32_regular.svg": "bbd63fc3d6a3e17fe99b6a347b50ba3a6cbdb7c1e60d3eea130de9fb1ee54ae0",
+    "panel_right_gallery_20_regular.svg": "97f8ee2e1e8ecc0be7cb7ee9293a4087213266b2ea5873e6a4d28527ea445ce5",
+    "panel_right_gallery_24_regular.svg": "90ff98cb564249e7cad56c67c8d5d4d23e2f6d76cd98b34e6becbce5ee00c6f2",
+    "phone_desktop_20_regular.svg": "04c2c5302106d08c04a0cef2cd79c41ba88568c8bf9c986f7163bc8b0133119f",
+    "phone_desktop_32_regular.svg": "adbe9fa800d1ccbe4c2d6dfaefb6f0fe7ab20ee4604cc9a26cbba2cb7f3ea119",
+    "pin_20_regular.svg": "65031f56a410d691e6cf20de376811a27d6aa9d011c6af9e8316558c959af9af",
+    "pin_32_regular.svg": "f8da71ad60e07ee6cbf3d964e55fde01c7e17f905ca46106993609f5cbb51699",
+    "rename_20_regular.svg": "e4cd064a10bd0345430f78eccb012c966502bc6285ff70c9ee23962d52836f47",
+    "rename_24_regular.svg": "122159f67d9cd27dcef8b999262f66fdee93195bcec99cefdd8fe27bbfe26c3b",
+    "search_20_regular.svg": "bdcaed7e5348ba774acf854b840ef8bcf30c024bf5d3bf50b1e08d3aac8aab17",
+    "search_32_regular.svg": "6a25b3d1c241e6504fd043cfc03c00a4e042cfd7307e76dec774fa4539c4a399",
+    "select_all_off_20_regular.svg": "bb1a786c70234a30f5f26f92c3d885a7a91159d9b31c1a0c4fa6a9505b2b910f",
+    "select_all_off_24_regular.svg": "23004c6e9db13105a15a220a7ef16070f9d4524805bde9d9e9a8a5edd8ad579f",
+    "select_all_on_20_regular.svg": "199464932860850ba995faf317487f035e08707fd062dc682607deb69ec261f9",
+    "select_all_on_24_regular.svg": "8babc38ac5273d1b7369bf0528c5836d0e3d8650898b647f1d67b65e10b903a8",
+    "settings_20_regular.svg": "082803991d9af2fdb934957c5c8cddb04885665c7669d73d0c3d3dfee7ac7e6a",
+    "settings_32_regular.svg": "af08a6f88dc79b52e73a43f890dda01e16e9fbde3f4fac342546d86bead1cb82",
+    "share_20_regular.svg": "c0f5d5c7dd6ea4bb52da116b5809256f349384b24339945891164b6854f98c5a",
+    "share_32_regular.svg": "a329f27bf12dbe9cc6e9b7f22425682f1c325adc130e21d8694907c404208c23",
+    "tab_add_20_regular.svg": "dd93ff3cdda9b15de786c20f642cbaa8f059c63764c7e395168d5258fe4f13db",
+    "tab_add_32_regular.svg": "d449c97c9272d8f7bb4f3550a31ad769d6946889ae2dd9b423aa07060b4b6614",
+    "table_column_top_bottom_20_regular.svg": "cf1ac1300d98e4a9a8431cb79bc8dace73741d71044752d063b40905233075cb",
+    "table_column_top_bottom_24_regular.svg": "f7ca6d224008273a7a0e207a54be4970b3afe56b2147502946b3737522b7f168",
+    "tag_20_regular.svg": "e89c24a59eac7dde64f14e2533c2e95e829cf73c1e6ea7e83b06ea653a58e37a",
+    "tag_32_regular.svg": "3a911781585543cc0e726b4c7f849a196b6be28518d2544639b614a5c9a0c1ca",
+    "text_bullet_list_tree_20_regular.svg": "1b82c82c3cf460a1fe4008b6a0833e0e0d249085edfb65dbe560e801e61fc28a",
+    "text_bullet_list_tree_24_regular.svg": "ffef3cbb5ae01220f93e2d985d3bbdb1a982510dadd4020d5095adca81567541",
+    "window_20_regular.svg": "4868ab68898c22d56b3bcc4f0b409e3d0248a75ae163e0b2edd9db8d8bc85913",
+    "window_32_regular.svg": "f043c1b6e43acd510c69c5643ccb9b4565fc0dd431123ca606b1526e95be94f1",
+    "window_multiple_20_regular.svg": "6f885abfd54d205612317a62c5bd8cf9017783a817eca5e141fdc7ba5136968f",
+    "window_multiple_24_regular.svg": "d6c3c8fca6ad301b746f2440a44dce8b5acc2ec894b40ddc884ee510d0058065",
+    "window_wrench_20_regular.svg": "27a42a83ce5ac10744882edaeb6afe949cb3d560d5fe2ade84007de1e2c85c5d",
+    "window_wrench_32_regular.svg": "abdd7d10b8387ed1dff9bb7070aafdae52e11d3501a6af622ed5122c89d4b164"
+  }
+}

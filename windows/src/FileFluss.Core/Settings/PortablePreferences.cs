@@ -12,7 +12,7 @@ public sealed record PortablePreferences
     public bool UseRibbon {get;init;}=true;
     public bool RibbonCollapsed {get;init;}
     public bool ShowFolderTree {get;init;}
-    public bool ShowTreeCapacity {get;init;}
+    public bool ShowTreeCapacity {get;init;}=true;
     public bool ShowPreviewPane {get;init;}
     public bool ShowDetailsPane {get;init;}
     public bool SinglePaneMode {get;init;}

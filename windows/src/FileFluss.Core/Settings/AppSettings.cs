@@ -46,7 +46,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     private bool _useRibbon = true;
     private List<WorkspaceProfile> _workspaces=[];
     private List<Search.AdvancedSearchPreset> _savedSearches=[],_searchHistory=[];
-    private bool _showFolderTree=true,_showTreeCapacity,_showPreviewPane,_showDetailsPane;
+    private bool _showFolderTree=true,_showTreeCapacity=true,_showPreviewPane,_showDetailsPane;
     private List<FileTag> _customTags=[];
     private double _previewPaneWidth=340;
     private double _leftPaneRatio=.5;
@@ -145,6 +145,9 @@ public sealed class AppSettings : INotifyPropertyChanged
     public List<FileTag> CustomTags{get=>_customTags;set=>Set(ref _customTags,PortablePreferences.NormalizeTags(value).ToList());}
     public bool ShowFolderTree {get=>_showFolderTree;set=>Set(ref _showFolderTree,value);}
     public bool ShowTreeCapacity {get=>_showTreeCapacity;set=>Set(ref _showTreeCapacity,value);}
+    // Persist the corrected default separately: RC3 serialized false even when nobody chose it.
+    public const int CurrentTreeCapacityPreferenceVersion=1;
+    public int TreeCapacityPreferenceVersion {get;set;}=CurrentTreeCapacityPreferenceVersion;
     public bool ShowPreviewPane {get=>_showPreviewPane;set=>Set(ref _showPreviewPane,value);}
     public bool ShowDetailsPane {get=>_showDetailsPane;set=>Set(ref _showDetailsPane,value);}
     public double PreviewPaneWidth {get=>_previewPaneWidth;set=>Set(ref _previewPaneWidth,double.IsFinite(value)?Math.Clamp(value,220,800):340);}

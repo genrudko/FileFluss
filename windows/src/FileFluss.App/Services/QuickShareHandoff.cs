@@ -52,10 +52,10 @@ internal static class QuickShareHandoff
     internal static DataObject FileDrop(IReadOnlyList<string> paths)
         =>new(DataFormats.FileDrop,paths.ToArray());
 
-    public static void Show(Window owner,IReadOnlyList<string> paths)
+    public static void Show(Window owner,IReadOnlyList<string> paths,QuickShareIntegration.Installation? install,Func<Task> windowsShare)
     {
         var selection=paths.ToArray();
-        var window=new Window{Owner=owner,Title=L("Quick Share"),Width=420,Height=335,MinWidth=340,MinHeight=265,
+        var window=new Window{Owner=owner,Title=L("Quick Share"),Width=470,Height=365,MinWidth=380,MinHeight=300,
             WindowStartupLocation=WindowStartupLocation.Manual,ShowInTaskbar=false,Topmost=true};
         // Keep the drag source small and beside the client rather than hiding behind it.
         window.Left=Math.Clamp(owner.Left+24,SystemParameters.WorkArea.Left,Math.Max(SystemParameters.WorkArea.Left,SystemParameters.WorkArea.Right-window.Width));
@@ -65,18 +65,27 @@ internal static class QuickShareHandoff
         header.Children.Add(new TextBlock{Text=L("Drag the files below into Quick Share."),FontSize=17,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap});
         var status=new TextBlock{TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,6,0,9)};
         header.Children.Add(status);DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
-        void Launch(){
-            status.Text=L(TryOpenInstalledClient()?"Choose the receiving device in Quick Share.":"Open the installed Quick Share app manually, then drag the files into its window.");
+        async Task Launch(){
+            var opened=await Task.Run(()=>QuickShareIntegration.TryOpen(install));
+            if(!opened)opened=TryOpenInstalledClient();
+            status.Text=L(opened?"Drag the files below into Quick Share.":"Open the installed Quick Share app manually, then drag the files into its window.");
         }
         var footer=new WrapPanel{Margin=new Thickness(0,8,0,0),HorizontalAlignment=HorizontalAlignment.Right};
         var open=new Button{Content=L("Open Quick Share"),Margin=new Thickness(2)};
         var copy=new Button{Content=L("Copy paths"),Margin=new Thickness(2)};
         var close=new Button{Content=L("Close"),Margin=new Thickness(2)};
-        open.Click+=(_,_)=>Launch();
+        var system=new Button{Content=L("Windows sharing"),Margin=new Thickness(2)};
+        system.Click+=async (_,_)=>{
+            try{
+                await windowsShare();
+                window.Close();
+            }catch(Exception e){MessageDialog.Error(window,L("Share"),e.Message);}
+        };
+        open.Click+=async (_,_)=>await Launch();
         copy.Click+=(_,_)=>{try{Clipboard.SetText(string.Join(Environment.NewLine,selection));status.Text=L("Paths copied.");}
             catch(Exception e)when(e is ExternalException){MessageDialog.Error(window,L("Quick Share"),e.Message);}};
         close.Click+=(_,_)=>window.Close();
-        footer.Children.Add(open);footer.Children.Add(copy);footer.Children.Add(close);
+        footer.Children.Add(open);footer.Children.Add(system);footer.Children.Add(copy);footer.Children.Add(close);
         DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);
         var list=new ListBox{ItemsSource=selection.Select(p=>new ListBoxItem{Content=Path.GetFileName(p.TrimEnd('\\','/')) is {Length:>0} name?name:p,
             ToolTip=p,Padding=new Thickness(5)}).ToArray(),Cursor=Cursors.Hand};
@@ -96,6 +105,6 @@ internal static class QuickShareHandoff
         root.Children.Add(list);window.Content=root;
         AutomationProperties.SetAutomationId(window,"QuickShareHandoff");
         status.Text=L("Open the installed Quick Share app manually, then drag the files into its window.");
-        window.Show();Launch();
+        window.Show();_=Launch();
     }
 }

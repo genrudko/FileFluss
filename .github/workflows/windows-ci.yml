@@ -30,7 +30,7 @@ jobs:
   build:
     runs-on: windows-2022
     env:
-      FILEFLUSS_BUILD_VERSION: 1.0.0-rc.3
+      FILEFLUSS_BUILD_VERSION: 1.0.0-rc.4
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,6 +45,9 @@ jobs:
         # If someone edits a translation without regenerating, this fails here rather
         # than shipping a Windows build with stale German or Chinese.
         run: dotnet run --project windows/tools/StringsToResx --configuration Release -- --check
+
+      - name: Verify pinned Fluent ribbon artwork
+        run: python windows/ThirdParty/FluentRibbon/generate.py --check
 
       - name: Restore
         run: dotnet restore windows/FileFluss.sln "-p:Version=$env:FILEFLUSS_BUILD_VERSION"

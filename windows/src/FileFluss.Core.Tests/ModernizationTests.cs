@@ -67,10 +67,35 @@ public sealed class ModernizationTests : IDisposable
         Assert.True(s.ShowFolderTree);
         Assert.True(s.ShowTreeCapacity);
         Assert.True(new AppSettings().ShowFolderTree);
-        Assert.False(new AppSettings().ShowTreeCapacity);
+        Assert.True(new AppSettings().ShowTreeCapacity);
         Assert.Equal(800,s.PreviewPaneWidth);
         Assert.Throws<FormatException>(()=>PortablePreferences.Import("""{"Version":99}"""));
     }
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"ShowTreeCapacity\":false}")]
+    public void LegacyCapacityDefaultMigratesOnceButNewOptOutPersists(string legacy)
+    {
+        var path=Path.Combine(_root,"settings.json");
+        File.WriteAllText(path,legacy);
+        var store=new SettingsStore(path);
+        Assert.True(store.Settings.ShowTreeCapacity);
+        Assert.Equal(AppSettings.CurrentTreeCapacityPreferenceVersion,store.Settings.TreeCapacityPreferenceVersion);
+        store.Settings.ShowTreeCapacity=false;
+        store.Flush();
+        Assert.False(new SettingsStore(path).Settings.ShowTreeCapacity);
+        Assert.True(new AppSettings().ShowTreeCapacity);
+    }
+
+    [Fact]
+    public void OldPortablePreferencesAndWorkspaceDefaultToCapacityButExplicitOffSurvives()
+    {
+        Assert.True(PortablePreferences.Import("""{"Version":1}""").ShowTreeCapacity);
+        Assert.False(PortablePreferences.Import("""{"Version":1,"ShowTreeCapacity":false}""").ShowTreeCapacity);
+        Assert.True(WorkspaceProfile.Import("""{"Version":1,"Workspace":{"Name":"Old"}}""").ShowTreeCapacity);
+        Assert.False(WorkspaceProfile.Import("""{"Version":1,"Workspace":{"Name":"Off","ShowTreeCapacity":false}}""").ShowTreeCapacity);
+    }
+
     [Fact]
     public async Task RenameSwapsNamesWithoutOverwritingContents()
     {

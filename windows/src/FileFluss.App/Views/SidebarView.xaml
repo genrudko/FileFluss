@@ -108,7 +108,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="TreeGlyph" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="14"
+                    <TextBlock x:Name="TreeGlyph" Visibility="Collapsed" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="14"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
                     <Image x:Name="TreePicture" Source="{Binding Image}" Width="16" Height="16" VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" Margin="4,0,3,0"
@@ -122,7 +122,8 @@
                                      Visibility="Collapsed" Foreground="{DynamicResource StorageCapacityFillBrush}"
                                      Background="{DynamicResource StorageCapacityTrackBrush}"
                                      AutomationProperties.AutomationId="SidebarTreeCapacityBar" AutomationProperties.Name="{Binding CapacityText}"/>
-                        <TextBlock Text="{Binding CapacityText}" FontSize="10.5" TextTrimming="CharacterEllipsis"
+                        <TextBlock Text="{Binding CapacityText}" FontSize="10.5" TextWrapping="Wrap"
+                                   ToolTip="{Binding CapacityText}" AutomationProperties.AutomationId="SidebarTreeCapacityText"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                     </StackPanel>
                 </Grid>
@@ -130,6 +131,7 @@
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
                     <Setter TargetName="TreePicture" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="TreeGlyph" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsConnected}" Value="True">
                     <Setter TargetName="TreeDot" Property="Visibility" Value="Visible"/>

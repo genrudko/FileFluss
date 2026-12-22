@@ -1,5 +1,8 @@
 // FileFluss Windows fork - GPL-3.0-or-later.
+using System.IO;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using FileFluss.App.Services;
@@ -46,6 +49,107 @@ public sealed class OwnerReviewRegressionTests
             Assert.True(data.GetDataPresent(DataFormats.FileDrop));
             Assert.Equal(paths,Assert.IsType<string[]>(data.GetData(DataFormats.FileDrop)));
         });
+    }
+
+    [Fact]
+    public void AllFluentRibbonIconsHaveRealArtworkInBothSizes()
+    {
+        Bench.OnSta(()=>{
+            Assert.True(RibbonIconCatalog.Keys.Count>=60);
+            foreach(var key in RibbonIconCatalog.Keys)
+                foreach(bool large in new[]{false,true})
+                {
+                    var icon=RibbonIconCatalog.Get(key,large);
+                    Assert.True(icon.Shape.IsFrozen);
+                    Assert.False(icon.Shape.IsEmpty());
+                    var bounds=icon.Shape.Bounds;
+                    Assert.InRange(bounds.Left,-.5,icon.Size);
+                    Assert.InRange(bounds.Top,-.5,icon.Size);
+                    Assert.InRange(bounds.Right,0,icon.Size+.5);
+                    Assert.InRange(bounds.Bottom,0,icon.Size+.5);
+                    Assert.True(bounds.Width>5&&bounds.Height>5,key);
+                }
+            Assert.NotEqual(RibbonIconCatalog.Get("CopyToOtherPanel",true).Shape.ToString(),
+                RibbonIconCatalog.Get("MoveToOtherPanel",true).Shape.ToString());
+            Assert.NotEqual(RibbonIconCatalog.Get("Quick Share",false).Shape.ToString(),
+                RibbonIconCatalog.Get("Windows sharing",false).Shape.ToString());
+        });
+    }
+
+    [Theory]
+    [InlineData("CopyFiles",32)]
+    [InlineData("New",32)]
+    [InlineData("CutFiles",20)]
+    [InlineData("Quick Share",20)]
+    [InlineData("DeleteToTrash",20)]
+    public void RibbonIconRendererDrawsVisibleFilledShapes(string key,int size)
+    {
+        Bench.OnSta(()=>{
+            var icon=Assert.IsType<Viewbox>(MainWindow.RibbonIcon(key,size));
+            icon.Resources["TextFillColorPrimaryBrush"]=Brushes.White;
+            icon.Resources["StorageCapacityFillBrush"]=Brushes.DeepSkyBlue;
+            icon.Resources["DangerBrush"]=Brushes.IndianRed;
+            icon.Measure(new Size(size,size));icon.Arrange(new Rect(0,0,size,size));icon.UpdateLayout();
+            var bmp=new RenderTargetBitmap(size,size,96,96,PixelFormats.Pbgra32);
+            bmp.Render(icon);var pixels=new byte[size*size*4];bmp.CopyPixels(pixels,size*4,0);
+            int visible=Enumerable.Range(0,size*size).Count(i=>pixels[i*4+3]>64);
+            Assert.InRange(visible,size*size/12,size*size*3/4);
+        });
+    }
+
+    [Fact]
+    public void ModernQuickShareAcceptsOnlyTheKnownPackageAndEnabledLeafCommand()
+    {
+        Assert.True(QuickShareIntegration.IsGooglePackage("NearbyShare",QuickShareIntegration.GooglePublisher));
+        Assert.False(QuickShareIntegration.IsGooglePackage("NearbyShare","CN=Unrelated"));
+        Assert.False(QuickShareIntegration.IsGooglePackage("FakeNearbyShare",QuickShareIntegration.GooglePublisher));
+        Assert.Equal(Guid.Parse("AD54D7CA-052D-4730-B0F2-2BA34D3438DC"),QuickShareIntegration.CommandClass);
+        Assert.True(NativeContextMenu.CanInvokeExplorerCommand(0,0,0,0));
+        Assert.False(NativeContextMenu.CanInvokeExplorerCommand(0,1,0,0));
+        Assert.False(NativeContextMenu.CanInvokeExplorerCommand(0,2,0,0));
+        Assert.False(NativeContextMenu.CanInvokeExplorerCommand(unchecked((int)0x8000000a),0,0,0));
+        Assert.False(NativeContextMenu.CanInvokeExplorerCommand(0,0,0,0x10));
+        Assert.False(NativeContextMenu.CanInvokeExplorerCommand(0,0,0,0x1));
+    }
+
+    [Fact]
+    public void ModernQuickShareUsesRealShellItemArrayWithExactSelection()
+    {
+        var dir=Directory.CreateTempSubdirectory("ff-shell-selection-");
+        try{
+            var first=Path.Combine(dir.FullName,"one space.txt");
+            var second=Path.Combine(dir.FullName,"файл.txt");
+            File.WriteAllText(first,"fixture");
+            File.WriteAllText(second,"fixture");
+            Bench.OnSta(()=>Assert.Equal(new[]{first,second},NativeContextMenu.SelectionPaths([first,second])));
+        }finally{dir.Delete(true);}
+    }
+
+    // Explicit isolated vendor lab only; never install software or access the
+    // real user's Quick Share configuration during ordinary unit tests.
+    [QuickShareVendorFact]
+    public void RegisteredGoogleVendorCommandAcceptsDisposableSelection()
+    {
+        var install=QuickShareIntegration.Discover();
+        Assert.NotNull(install);
+        Assert.True(install.RegisteredCommand,"The actual signed Google COM package is not registered.");
+        var dir=Directory.CreateTempSubdirectory("ff-quickshare-vendor-");
+        var path=Path.Combine(dir.FullName,"filefluss-qualification.txt");
+        File.WriteAllText(path,"Synthetic FileFluss qualification fixture. No personal data.");
+        Bench.OnSta(()=>Assert.True(NativeContextMenu.InvokePackagedQuickShare([path]),
+            "The installed modern Explorer command did not accept the file selection."));
+        // The isolated CI machine is disposed after this probe; the vendor may
+        // still be consuming the fixture. No pairing, sign-in or recipient selection.
+    }
+
+    private sealed class QuickShareVendorFactAttribute:FactAttribute
+    {
+        public QuickShareVendorFactAttribute([System.Runtime.CompilerServices.CallerFilePath] string? sourceFilePath=null,
+            [System.Runtime.CompilerServices.CallerLineNumber] int sourceLineNumber=-1):base(sourceFilePath,sourceLineNumber)
+        {
+            if(Environment.GetEnvironmentVariable("FILEFLUSS_QUICKSHARE_VENDOR_PROBE")!="1")
+                Skip="Isolated Google Quick Share vendor-package probe only.";
+        }
     }
 
     [Fact]

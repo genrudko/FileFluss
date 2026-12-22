@@ -256,6 +256,15 @@ public sealed class SettingsStore
                 return null;
             }
 
+            // The RC3 default was false and persisted indistinguishably from an opt-out.
+            // Restore the original sidebar capacity requirement once. A choice saved by
+            // this or a later version is authoritative, including an explicit false.
+            if(root[nameof(AppSettings.TreeCapacityPreferenceVersion)] is not JsonValue version ||
+                !version.TryGetValue<int>(out var v) || v<AppSettings.CurrentTreeCapacityPreferenceVersion)
+            {
+                settings.ShowTreeCapacity=true;
+                settings.TreeCapacityPreferenceVersion=AppSettings.CurrentTreeCapacityPreferenceVersion;
+            }
             _unreadable = unreadable;
             return settings;
         }

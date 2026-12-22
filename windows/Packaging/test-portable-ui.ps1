@@ -496,6 +496,7 @@ try {
     $persisted.RibbonCollapsed=$false
     $persisted.ShowFolderTree=$false
     $persisted.ShowTreeCapacity=$false
+    $persisted.PSObject.Properties.Remove('TreeCapacityPreferenceVersion')
     $persisted | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $data 'settings.json')
     $process=Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru
     $main=$null
@@ -620,12 +621,16 @@ try {
     $back.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Wait-Tabs $left $beforeTreeTabs
     Wait-Row $left 'ff-modern-file.txt'
-    Invoke-Modern $main 'RibbonStorageCapacity'
-    Wait-Until { $bar=Find-Id $tree 'SidebarTreeCapacityBar';$bar -and -not $bar.Current.IsOffscreen } 'Optional capacity not visible in unified tree.' 15
+    Wait-Until { $bar=Find-Id $tree 'SidebarTreeCapacityBar';$bar -and -not $bar.Current.IsOffscreen } 'RC3 capacity default was not migrated.' 15
+    $caption=Find-Id $tree 'SidebarTreeCapacityText'
+    if(-not $caption -or $caption.Current.IsOffscreen){throw 'Capacity text missing from unified tree.'}
+    Save-Window $main 'folder-tree-ru.png'
     Invoke-Modern $main 'RibbonStorageCapacity'
     Wait-Until { $bar=Find-Id $tree 'SidebarTreeCapacityBar';-not $bar -or $bar.Current.IsOffscreen } 'Capacity stayed visible after being disabled.' 15
-    Save-Window $main 'folder-tree-ru.png'
-    Write-Host 'PASS: single root per resource, lazy drive expansion and optional capacity.'
+    Save-Window $main 'folder-tree-capacity-off-ru.png'
+    Invoke-Modern $main 'RibbonStorageCapacity'
+    Wait-Until { $bar=Find-Id $tree 'SidebarTreeCapacityBar';$bar -and -not $bar.Current.IsOffscreen } 'Capacity toggle did not restore bars.' 15
+    Write-Host 'PASS: unified resource tree migrated capacity on by default and supports off/on.'
     Invoke-Modern $main 'RibbonFolderTree'
     Wait-Tabs $left $beforeTreeTabs
     Wait-Row $left 'ff-modern-file.txt'
