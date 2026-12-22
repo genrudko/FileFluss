@@ -9,21 +9,21 @@
         <BooleanToVisibilityConverter x:Key="Visible" />
     </UserControl.Resources>
     <DockPanel>
-        <!-- Active panel marker: a thin accent line, as on macOS. -->
-        <Border x:Name="ActiveLine" DockPanel.Dock="Top" Height="2" Background="{DynamicResource ActivePanelBrush}" Opacity="0" />
+        <!-- Active pane frame and tinted navigation header, independent of selected tab. -->
+        <Border x:Name="ActiveLine" DockPanel.Dock="Top" Height="3" Background="{DynamicResource ActivePanelBrush}" Opacity="0" />
 
         <!-- Independent navigation tabs: only the selected snapshot owns the working panel. -->
-        <DockPanel DockPanel.Dock="Top" Margin="6,4,6,0" LastChildFill="True" AllowDrop="True"
+        <DockPanel x:Name="NavigationHeader" DockPanel.Dock="Top" Margin="0" LastChildFill="True" Background="Transparent" AllowDrop="True"
                    DragOver="OnTabStripDragOver" Drop="OnTabStripDragOver"
                    AutomationProperties.AutomationId="NavigationTabStrip">
             <Button DockPanel.Dock="Right" Width="29" Height="29" Padding="0"
-                    Style="{StaticResource GlyphButton}" Click="OnNewTab"
+                    Style="{StaticResource GlyphButton}" Click="OnNewTab" Margin="0,3,6,0"
                     IsEnabled="{Binding CanAddTab}" ToolTip="{u:Loc 'New Tab'}"
                     AutomationProperties.Name="{u:Loc 'New Tab'}" AutomationProperties.AutomationId="NavigationTabNew">
                 <Path Width="13" Height="13" Stretch="Uniform" Data="M 0,6 L 12,6 M 6,0 L 6,12"
                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
             </Button>
-            <ScrollViewer x:Name="TabScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+            <ScrollViewer x:Name="TabScroller" Margin="6,3,0,0" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
                           PreviewMouseWheel="OnTabStripMouseWheel">
                 <ItemsControl x:Name="TabItems" ItemsSource="{Binding Tabs}">
                     <ItemsControl.ItemsPanel>
@@ -64,9 +64,18 @@
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
                                     <Setter TargetName="TabBody" Property="Background" Value="{DynamicResource LayerFillColorDefaultBrush}" />
-                                    <Setter TargetName="TabBody" Property="BorderBrush" Value="{DynamicResource StorageCapacityFillBrush}" />
+                                    <Setter TargetName="TabBody" Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
                                     <Setter TargetName="TabTitle" Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsActive}" Value="True"/>
+                                        <Condition Binding="{Binding IsNavigationActive, RelativeSource={RelativeSource AncestorType=local:PanelView}}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="TabBody" Property="BorderBrush" Value="{DynamicResource ActivePanelBrush}"/>
+                                    <Setter TargetName="TabTitle" Property="Foreground" Value="{DynamicResource ActivePanelTextBrush}"/>
+                                    <Setter TargetName="TabIcon" Property="Stroke" Value="{DynamicResource ActivePanelTextBrush}"/>
+                                </MultiDataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

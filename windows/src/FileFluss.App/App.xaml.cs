@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Rana GmbH — GPLv3. See LICENSE at the repository root.
 
 using System.Windows;
+using FileFluss.WindowsIntegration.Picker.Integration;
 using FileFluss.App.Services;
 using FileFluss.App.ViewModels;
 using FileFluss.Core;
@@ -25,6 +26,8 @@ public partial class App : Application
 
     public AppServices Services { get; private set; } = null!;
 
+    private bool _integrationRole;
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         // Until the main window exists nothing may end the app by closing: with
@@ -33,6 +36,12 @@ public partial class App : Application
         // closing it would quietly shut FileFluss down.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         base.OnStartup(e);
+        if (IntegrationRuntime.IsHelper(e.Args))
+        {
+            _integrationRole = true;
+            await IntegrationRuntime.RunAsync(this, e.Args);
+            return;
+        }
 #if DEBUG
         // Its own data folder, started once from the release app's before anything writes to
         // it (macOS 1.6): debugging never changes or removes the accounts of the FileFluss the
@@ -108,6 +117,7 @@ public partial class App : Application
             window.ContentRendered += (_, _) => StartupTrace.Mark("first window rendered");
 #endif
             window.Show();
+            _ = Task.Run(IntegrationRegistration.OnApplicationStarted);
             StartupTrace.Mark("window shown");
             Core.Archives.ArchiveWriter.WarmCapabilities();
         }
@@ -201,6 +211,7 @@ public partial class App : Application
     /// </summary>
     protected override void OnExit(ExitEventArgs e)
     {
+        if (_integrationRole) { base.OnExit(e); return; }
         SupportLogger.Shared.Log($"FileFluss for Windows exiting (code {e.ApplicationExitCode})", "App");
 
         // Settings are written shortly after they change; the last ones (window frame, session folders) now.

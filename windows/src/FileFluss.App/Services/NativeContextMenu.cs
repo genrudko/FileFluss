@@ -9,7 +9,7 @@ namespace FileFluss.App.Services;
 
 /// <summary>Bind the actual Windows shell menu for a flat selection. Only explicitly chosen
 /// commands are invoked; the registry's command strings are never evaluated by FileFluss.</summary>
-public static class NativeContextMenu
+public static partial class NativeContextMenu
 {
     private static readonly Guid SfUiObject=new("3981e225-f559-11d3-8e3a-00c04f6837d5");
     // Only the intended share command, not unrelated verbs that merely contain a brand name.

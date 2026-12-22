@@ -111,12 +111,12 @@
                           v:SidebarSplitter.Side="Left"
                           DragCompleted="OnSplitterMoved" />
             <Border Grid.Column="2" x:Name="LeftCard" CornerRadius="8,8,0,0" Margin="0,0,1,0" Background="{DynamicResource LayerFillColorDefaultBrush}"
-                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1,1,1,0">
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="2">
                 <v:PanelView x:Name="LeftPanel" AutomationProperties.AutomationId="LeftNavigationPanel" />
             </Border>
             <GridSplitter x:Name="MiddleSplitter" Grid.Column="3" Width="5" HorizontalAlignment="Center" Background="Transparent" ResizeBehavior="PreviousAndNext" />
             <Border Grid.Column="4" x:Name="RightCard" CornerRadius="8,8,0,0" Margin="1,0,0,0" Background="{DynamicResource LayerFillColorDefaultBrush}"
-                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1,1,1,0">
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="2">
                 <v:PanelView x:Name="RightPanel" AutomationProperties.AutomationId="RightNavigationPanel" />
             </Border>
             <GridSplitter x:Name="RightSplitter" Grid.Column="5" Width="5" HorizontalAlignment="Center" Background="Transparent" ResizeBehavior="PreviousAndNext"

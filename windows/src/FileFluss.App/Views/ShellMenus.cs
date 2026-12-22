@@ -8,7 +8,7 @@ using FileFluss.Native;
 using static FileFluss.Core.Localization;
 namespace FileFluss.App.Views;
 
-internal static class ShellMenus
+internal static partial class ShellMenus
 {
     public static MenuItem New(MainViewModel main,PanelViewModel panel){
         var menu=new MenuItem{Header=L("New"),IsEnabled=panel.CanCreateFolders};

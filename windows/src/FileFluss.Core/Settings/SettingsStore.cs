@@ -146,6 +146,24 @@ public sealed class SettingsStore
         }
     }
 
+    internal static AppSettings ReadSnapshot(string path)
+    {
+        foreach(var candidate in new[]{path,AtomicFile.BackupPath(path)})
+        {
+            try
+            {
+                using var stream=new FileStream(candidate,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
+                if(stream.Length>8*1024*1024)continue;
+                if(JsonNode.Parse(stream) is not JsonObject root)continue;
+                foreach(var key in TolerantLists)
+                    if(root[key] is JsonArray array)StoredList.RemoveUnreadable<SidebarFavorite>(array,SerializerOptions);
+                if(root.Deserialize<AppSettings>(SerializerOptions) is {} settings)return settings;
+            }
+            catch(Exception e)when(e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException or InvalidOperationException){}
+        }
+        return new();
+    }
+
     private AppSettings Load()
     {
         if (!File.Exists(_path) && !File.Exists(AtomicFile.BackupPath(_path)))

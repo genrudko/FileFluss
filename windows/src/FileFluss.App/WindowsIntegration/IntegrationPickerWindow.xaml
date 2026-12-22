@@ -1,0 +1,102 @@
+<Window x:Class="FileFluss.WindowsIntegration.Picker.Integration.IntegrationPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:u="clr-namespace:FileFluss.App.Services"
+        Width="1000" Height="680" MinWidth="620" MinHeight="410"
+        WindowStartupLocation="Manual" ShowInTaskbar="False" ShowActivated="False"
+        ResizeMode="CanResize" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        AutomationProperties.AutomationId="FileFlussNativeDialogProxy">
+    <DockPanel Margin="10">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Button x:Name="NewTabButton" DockPanel.Dock="Right" Content="+" Width="32" ToolTip="{u:Loc 'New Tab'}" AutomationProperties.AutomationId="PickerNewTab"/>
+            <Button x:Name="CloseTabButton" DockPanel.Dock="Right" Content="×" Width="32" ToolTip="{u:Loc 'Close Tab'}"/>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="TabsHost" Orientation="Horizontal"/>
+            </ScrollViewer>
+        </DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="0.48*" MinWidth="125" MaxWidth="300"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Margin="0,0,5,0">
+                <Button x:Name="BackButton" Style="{StaticResource GlyphButton}" Content="&#xE72B;" ToolTip="{u:Loc Back}" AutomationProperties.Name="{u:Loc Back}"/>
+                <Button x:Name="ForwardButton" Style="{StaticResource GlyphButton}" Content="&#xE72A;" ToolTip="{u:Loc Forward}" AutomationProperties.Name="{u:Loc Forward}"/>
+                <Button x:Name="UpButton" Style="{StaticResource GlyphButton}" Content="&#xE74A;" ToolTip="{u:Loc 'Parent Directory'}"/>
+                <Button x:Name="RefreshButton" Style="{StaticResource GlyphButton}" Content="&#xE72C;" ToolTip="{u:Loc Refresh}"/>
+            </StackPanel>
+            <Border Grid.Column="1" BorderThickness="1" CornerRadius="5" Margin="0,0,7,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" x:Name="EditAddressButton" Style="{StaticResource GlyphButton}" Content="&#xE70F;" ToolTip="{u:Loc 'Edit address'}"/>
+                    <Grid>
+                        <ScrollViewer x:Name="CrumbScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="Crumbs" Orientation="Horizontal" VerticalAlignment="Center"/>
+                        </ScrollViewer>
+                        <TextBox x:Name="AddressBox" BorderThickness="0" Visibility="Collapsed" VerticalContentAlignment="Center" AutomationProperties.AutomationId="PickerAddress"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" BorderThickness="1" CornerRadius="5" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" x:Name="SearchButton" Style="{StaticResource GlyphButton}" Content="&#xE721;" ToolTip="{u:Loc Search}"/>
+                    <Button DockPanel.Dock="Right" x:Name="ClearSearchButton" Style="{StaticResource GlyphButton}" Content="&#xE894;" ToolTip="{u:Loc 'Clear search'}"/>
+                    <TextBox x:Name="SearchBox" BorderThickness="0" VerticalContentAlignment="Center" AutomationProperties.AutomationId="PickerSearch" AutomationProperties.Name="{u:Loc Search}"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+            <TextBlock x:Name="StatusLine" Margin="1,0,0,5" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="PickerStatus"/>
+            <ContentControl x:Name="OptionsHost"/>
+            <Grid Margin="0,9,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock x:Name="NameCaption" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox x:Name="NameBox" Grid.Column="1" Margin="0,0,10,4" AutomationProperties.AutomationId="PickerNameBox" VerticalContentAlignment="Center" MinHeight="30"/>
+                <TextBlock x:Name="TypeCaption" Grid.Row="1" Text="{u:Loc 'Files of type'}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox x:Name="TypeBox" Grid.Column="1" Grid.Row="1" Margin="0,0,10,0" AutomationProperties.AutomationId="PickerFileTypes" MinHeight="30"/>
+                <StackPanel Grid.Column="2" Grid.RowSpan="2" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button x:Name="AcceptButton" Style="{StaticResource AccentButtonStyle}" MinWidth="105" Margin="0,0,6,0" IsEnabled="False" AutomationProperties.AutomationId="PickerAccept"/>
+                    <Button x:Name="CancelButton" Content="{u:Loc Cancel}" MinWidth="90" AutomationProperties.AutomationId="PickerCancel"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="190" MinWidth="90"/><ColumnDefinition Width="5"/><ColumnDefinition Width="*" MinWidth="280"/></Grid.ColumnDefinitions>
+            <TreeView x:Name="PlacesTree" BorderThickness="0" AutomationProperties.AutomationId="PickerPlaces" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+            <DockPanel Grid.Column="2">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,3">
+                    <CheckBox x:Name="HiddenToggle" DockPanel.Dock="Right" Content="{u:Loc 'Show hidden files'}" Margin="8,0,4,0" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="ViewMode" DockPanel.Dock="Right" Width="120" Margin="4,0" AutomationProperties.AutomationId="PickerViewMode"/>
+                    <Button x:Name="NewFolderButton" DockPanel.Dock="Left" Content="{u:Loc 'New Folder'}" Margin="0,0,5,0"/>
+                    <TextBlock x:Name="ScopeLabel" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                </DockPanel>
+                <ListView x:Name="Files" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                          ScrollViewer.CanContentScroll="True" AutomationProperties.AutomationId="PickerFiles">
+                    <ListView.View>
+                        <GridView AllowsColumnReorder="True">
+                            <GridViewColumn Header="{u:Loc Name}" Width="280">
+                                <GridViewColumn.CellTemplate><DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,7,0"/>
+                                        <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate></GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="{u:Loc Size}" Width="90" DisplayMemberBinding="{Binding SizeText}"/>
+                            <GridViewColumn Header="{u:Loc 'Date Modified'}" Width="145" DisplayMemberBinding="{Binding DateText}"/>
+                        </GridView>
+                    </ListView.View>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                            <Setter Property="ToolTip" Value="{Binding Path}"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                </ListView>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

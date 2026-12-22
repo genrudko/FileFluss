@@ -36,7 +36,12 @@ public static class ThemeBrushes
         resources["RowSelectedInactiveBrush"] = Frozen(IsDark ? Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x1A, 0x00, 0x00, 0x00));
         resources["RowFocusBrush"] = Frozen(Color.FromArgb(0x70, accent.R, accent.G, accent.B));
         resources["AccentTextBrush"] = Frozen(IsDark ? SystemColors.AccentColorLight2 : SystemColors.AccentColorDark1);
-        resources["ActivePanelBrush"] = Frozen(accent);
+        // The pane remains distinguishable even with Windows' grey accent.
+        var focus=SystemParameters.HighContrast?SystemColors.HighlightColor:StorageCapacityColors(IsDark).Fill;
+        resources["ActivePanelBrush"] = Frozen(focus);
+        resources["ActivePanelHeaderBrush"] = Frozen(Color.FromArgb(IsDark?(byte)0x45:(byte)0x24,focus.R,focus.G,focus.B));
+        resources["ActivePanelTextBrush"] = Frozen(SystemParameters.HighContrast?SystemColors.WindowTextColor:
+            IsDark?Color.FromRgb(0x9B,0xDC,0xFF):Color.FromRgb(0x00,0x58,0x90));
         resources["ConnectedBrush"] = Frozen(Color.FromRgb(0x2E, 0xB8, 0x4F));
         resources["DisconnectedBrush"] = Frozen(Color.FromRgb(0x9A, 0x9A, 0x9A));
         resources["DangerBrush"] = Frozen(IsDark ? Color.FromRgb(0xFF, 0x99, 0xA4) : Color.FromRgb(0xC4, 0x2B, 0x1C));

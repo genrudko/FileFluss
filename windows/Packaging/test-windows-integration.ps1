@@ -1,0 +1,172 @@
+# Genuine common dialogs in an independent fixture, on a disposable runner.
+# No production registry verbs, login-start entries or global shortcut are changed.
+param([Parameter(Mandatory=$true)][string]$Archive,[Parameter(Mandatory=$true)][string]$Fixture,[Parameter(Mandatory=$true)][string]$Evidence)
+$ErrorActionPreference='Stop'
+if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Disposable GitHub-hosted CI runner required.'}
+$Evidence=(New-Item -ItemType Directory -Force $Evidence).FullName
+$Fixture=(Resolve-Path $Fixture).Path
+$root=Join-Path $env:RUNNER_TEMP ('ff-integration-'+[guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory $root | Out-Null
+Expand-Archive -LiteralPath $Archive -DestinationPath $root
+$exe=(Get-ChildItem $root -Filter FileFluss.exe -Recurse | Select-Object -First 1).FullName
+if(-not $exe){throw 'Portable FileFluss executable missing.'}
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+Add-Type -AssemblyName System.Drawing,System.Windows.Forms
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class IntegrationSmoke {
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+ [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+ [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
+ [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr hwnd,uint attr,out int value,int size);
+ [DllImport("user32.dll")] static extern bool GetLayeredWindowAttributes(IntPtr hwnd,out uint color,out byte alpha,out uint flags);
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd,uint msg,IntPtr w,IntPtr l);
+ [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
+ public static bool Hidden(IntPtr hwnd) {
+  int value; uint color,flags; byte alpha;
+  return DwmGetWindowAttribute(hwnd,14,out value,4)==0 && value!=0 ||
+    GetLayeredWindowAttributes(hwnd,out color,out alpha,out flags) && (flags&2)!=0 && alpha==0;
+ }
+}
+'@
+function Wait-Until([scriptblock]$condition,[string]$failure,[int]$seconds=30) {
+ $until=(Get-Date).AddSeconds($seconds)
+ do { try {if(& $condition){return}} catch [System.Windows.Automation.ElementNotAvailableException] {} ; Start-Sleep -Milliseconds 150 } while((Get-Date) -lt $until)
+ throw $failure
+}
+function Find-Id($element,[string]$id,[bool]$children=$false){
+ $condition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$id)
+ $scope=if($children){[System.Windows.Automation.TreeScope]::Children}else{[System.Windows.Automation.TreeScope]::Descendants}
+ $element.FindFirst($scope,$condition)
+}
+function Invoke-Control($element,[string]$id){
+ $control=Find-Id $element $id
+ if(-not $control){throw "Control missing: $id"}
+ $control.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+function Read-Json([string]$path){Get-Content -Raw -LiteralPath $path | ConvertFrom-Json}
+function Take-Window($element,[string]$path) {
+ $r=$element.Current.BoundingRectangle
+ if($r.Width -lt 10 -or $r.Height -lt 10){throw 'Picker has no visible bounds.'}
+ $b=New-Object System.Drawing.Bitmap([int]$r.Width,[int]$r.Height)
+ try{$g=[System.Drawing.Graphics]::FromImage($b);try{$g.CopyFromScreen([int]$r.X,[int]$r.Y,0,0,$b.Size)}finally{$g.Dispose()};$b.Save($path,[System.Drawing.Imaging.ImageFormat]::Png)}finally{$b.Dispose()}
+}
+function Start-Fixture([string]$dir,[string]$mode,[string]$case,[string]$title){
+ $arguments='"'+$dir+'" "'+$mode+'" "'+$case+'" "'+$title+'"'
+ $script:fixtureProc=Start-Process -FilePath $Fixture -ArgumentList $arguments -PassThru
+ $ready=Join-Path $case 'ready.json'
+ Wait-Until {Test-Path $ready} 'Fixture failed to report identity.'
+ $identity=Read-Json $ready
+ if($identity.Integrity -gt 8192){
+    # Do not relax the production integrity boundary. On elevated CI runners,
+    # use Windows' ordinary limited interactive-task launch for the fixture.
+    Stop-Process -Id $fixtureProc.Id -Force
+    Remove-Item $ready -Force
+    $script:taskName='FileFlussFixture-'+[guid]::NewGuid().ToString('N')
+    $action=New-ScheduledTaskAction -Execute $Fixture -Argument $arguments
+    $principal=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+    Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Force | Out-Null
+    Start-ScheduledTask -TaskName $taskName
+    Wait-Until {Test-Path $ready} 'Limited interactive fixture did not start.'
+    $identity=Read-Json $ready
+    $script:fixtureProc=Get-Process -Id $identity.Pid
+ }
+ if($identity.Integrity -gt 8192 -or $identity.Integrity -eq 0){throw 'Fixture is not an ordinary medium-integrity caller.'}
+ return $identity
+}
+$results=@()
+try{
+ foreach($mode in @('open','multi','save','folder','cancel','native','recover','disabled')){
+    $case=New-Item -ItemType Directory (Join-Path $root $mode)
+    $state=New-Item -ItemType Directory (Join-Path $case.FullName 'integration-state')
+    $dir=New-Item -ItemType Directory (Join-Path $case.FullName 'files')
+    $file=Join-Path $dir.FullName 'first.txt';$other=Join-Path $dir.FullName 'second.txt'
+    Set-Content -LiteralPath $file 'first';Set-Content -LiteralPath $other 'second'
+    $child=(New-Item -ItemType Directory (Join-Path $dir.FullName 'chosen-folder')).FullName
+    $title='FileFluss fixture '+$mode+' '+[guid]::NewGuid().ToString('N')
+    $fixtureProc=$null;$agent=$null;$taskName=$null;$native=[IntPtr]::Zero
+    $env:FILEFLUSS_INTEGRATION_TEST_STATE=$state.FullName
+    $env:FILEFLUSS_INTEGRATION_TEST_WINDOW='1'
+    try {
+      $fixtureMode=if($mode -in @('multi','save','folder')){$mode}else{'open'}
+      $identity=Start-Fixture $dir.FullName $fixtureMode $case.FullName $title
+      $env:FILEFLUSS_INTEGRATION_DIALOG_TEST_ONLY_PROCESS=[string]$identity.Pid
+      $env:FILEFLUSS_INTEGRATION_FIXTURE_STARTED=[string]$identity.Started
+      [IO.File]::WriteAllText((Join-Path $state.FullName 'dialog-integration.json'),(@{Enabled=$true;OpenDialogs=($mode -ne 'disabled');SaveDialogs=$true;FolderDialogs=$true;Prewarm=($mode -eq 'multi')} | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+      $agent=Start-Process -FilePath $exe -ArgumentList '--dialog-agent' -PassThru
+      New-Item -ItemType File (Join-Path $case.FullName 'show') | Out-Null
+      Wait-Until {$script:native=[IntegrationSmoke]::FindWindow('#32770',$title);$script:native -ne [IntPtr]::Zero} "Native dialog did not appear: $mode"
+      [uint32]$owner=0;[void][IntegrationSmoke]::GetWindowThreadProcessId($native,[ref]$owner)
+      if($owner -ne $identity.Pid){throw 'Native dialog is not the owned fixture.'}
+      if($mode -eq 'disabled'){
+        Start-Sleep -Seconds 4
+        if([IntegrationSmoke]::Hidden($native)){throw 'Disabled Open mode replaced its dialog.'}
+        [void][IntegrationSmoke]::PostMessage($native,0x10,[IntPtr]::Zero,[IntPtr]::Zero)
+      }else{
+        Wait-Until {
+          $script:picker=Find-Id ([System.Windows.Automation.AutomationElement]::RootElement) 'FileFlussNativeDialogProxy' $true
+          $script:picker -and [IntegrationSmoke]::Hidden($native)
+        } "Native dialog was not replaced: $mode" 45
+        $leaseFile=Get-ChildItem (Join-Path $state.FullName 'dialog-integration\sessions') -Filter '*.json' | Select-Object -First 1
+        $lease=Read-Json $leaseFile.FullName
+        if($lease.NativeWindow -ne $native.ToInt64() -or $lease.NativeProcess -ne $identity.Pid -or $picker.Current.ProcessId -ne $lease.WorkerProcess){throw 'Recovery lease does not identify the exact fixture and picker.'}
+        $accept=Find-Id $picker 'PickerAccept'
+        $name=Find-Id $picker 'PickerNameBox'
+        if(-not $name){throw 'Picker filename control missing.'}
+        if($mode -eq 'open'){
+          $picker.SetFocus()
+          Start-Sleep -Milliseconds 350
+          Take-Window $picker (Join-Path $Evidence 'native-open.png')
+        }
+        switch($mode){
+          'recover' {
+            $worker=Get-Process -Id $lease.WorkerProcess
+            if($worker.Path -ne $exe -or $worker.StartTime.ToUniversalTime().Ticks -ne $lease.WorkerStarted){throw 'Worker identity changed.'}
+            Stop-Process -Id $worker.Id -Force
+            Wait-Until {[IntegrationSmoke]::IsWindow($native) -and -not [IntegrationSmoke]::Hidden($native)} 'Guardian did not restore the original dialog.' 15
+            [void][IntegrationSmoke]::PostMessage($native,0x10,[IntPtr]::Zero,[IntPtr]::Zero)
+          }
+          'native' {
+            Invoke-Control $picker 'UseNativeDialog'
+            Wait-Until {[IntegrationSmoke]::IsWindow($native) -and -not [IntegrationSmoke]::Hidden($native)} 'Use Windows did not restore the original.'
+            [void][IntegrationSmoke]::PostMessage($native,0x10,[IntPtr]::Zero,[IntPtr]::Zero)
+          }
+          'cancel' {Invoke-Control $picker 'PickerCancel'}
+          default {
+            $text=switch($mode){'multi' {'"'+$file+'" "'+$other+'"'} 'save' {Join-Path $dir.FullName 'new-result.txt'} 'folder' {$child} default {$file}}
+            $name.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text)
+            Wait-Until {$accept.Current.IsEnabled} 'Picker did not accept the requested path.'
+            $accept.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+          }
+        }
+      }
+      $out=Join-Path $case.FullName 'result.json'
+      Wait-Until {Test-Path $out} "Calling application did not receive a result: $mode" 40
+      $actual=Read-Json $out
+      if($mode -in @('cancel','native','recover','disabled')){
+        if($actual.Accepted){throw "Unexpected accepted result: $mode"}
+      }else{
+        if(-not $actual.Accepted){throw "Expected accepted result: $mode"}
+        $expected=switch($mode){'multi' {@($file,$other)} 'save' {Join-Path $dir.FullName 'new-result.txt'} 'folder' {$child} default {$file}}
+        if(((@($actual.Paths) | Sort-Object) -join '|') -ne ((@($expected) | Sort-Object) -join '|')){throw "Incorrect result for $mode : $($actual.Paths -join '|')"}
+        if($mode -eq 'save' -and (Test-Path (Join-Path $dir.FullName 'new-result.txt'))){throw 'Picker created the save target.'}
+      }
+      $results+=@{Mode=$mode;Pass=$true;Accepted=$actual.Accepted}
+      $results | ConvertTo-Json | Set-Content (Join-Path $Evidence 'results.json')
+      Write-Host "PASS native $mode"
+    }finally{
+      if($native -ne [IntPtr]::Zero -and [IntegrationSmoke]::IsWindow($native)){[void][IntegrationSmoke]::PostMessage($native,0x10,[IntPtr]::Zero,[IntPtr]::Zero)}
+      $recovery=Start-Process -FilePath $exe -ArgumentList '--dialog-recover' -PassThru
+      if(-not $recovery.WaitForExit(15000)){Stop-Process -Id $recovery.Id -Force}
+      if($agent -and -not $agent.WaitForExit(5000)){Stop-Process -Id $agent.Id -Force}
+      if($fixtureProc -and -not $fixtureProc.WaitForExit(5000)){Stop-Process -Id $fixtureProc.Id -Force}
+      if($taskName){Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue}
+      Copy-Item $state.FullName (Join-Path $Evidence $mode) -Recurse -Force
+      if(Test-Path (Join-Path $case.FullName 'error.txt')){Copy-Item (Join-Path $case.FullName 'error.txt') (Join-Path $Evidence ($mode+'-error.txt'))}
+    }
+ }
+}finally{
+ Remove-Item Env:FILEFLUSS_INTEGRATION_TEST_STATE,Env:FILEFLUSS_INTEGRATION_TEST_WINDOW,Env:FILEFLUSS_INTEGRATION_DIALOG_TEST_ONLY_PROCESS,Env:FILEFLUSS_INTEGRATION_FIXTURE_STARTED -ErrorAction SilentlyContinue
+}

@@ -5787,4 +5787,175 @@ Trust this key and connect?</value>
   <data name="More commands" xml:space="preserve">
     <value>More commands</value>
   </data>
+  <data name="Windows Integration" xml:space="preserve">
+    <value>Windows Integration</value>
+  </data>
+  <data name="Add Open in FileFluss to the context menu" xml:space="preserve">
+    <value>Add Open in FileFluss to the context menu</value>
+  </data>
+  <data name="Add application" xml:space="preserve">
+    <value>Add application</value>
+  </data>
+  <data name="Already exists" xml:space="preserve">
+    <value>Already exists</value>
+  </data>
+  <data name="Always use Windows for {0}" xml:space="preserve">
+    <value>Always use Windows for {0}</value>
+  </data>
+  <data name="Application exceptions" xml:space="preserve">
+    <value>Application exceptions</value>
+  </data>
+  <data name="Background integration" xml:space="preserve">
+    <value>Background integration</value>
+  </data>
+  <data name="Choose a file or folder" xml:space="preserve">
+    <value>Choose a file or folder</value>
+  </data>
+  <data name="Choosing a folder for {0}" xml:space="preserve">
+    <value>Choosing a folder for {0}</value>
+  </data>
+  <data name="Continue with Windows options" xml:space="preserve">
+    <value>Continue with Windows options</value>
+  </data>
+  <data name="File dialogs" xml:space="preserve">
+    <value>File dialogs</value>
+  </data>
+  <data name="File manager" xml:space="preserve">
+    <value>File manager</value>
+  </data>
+  <data name="Files of type" xml:space="preserve">
+    <value>Files of type</value>
+  </data>
+  <data name="Folder could not be read" xml:space="preserve">
+    <value>Folder could not be read</value>
+  </data>
+  <data name="Folder selection dialogs" xml:space="preserve">
+    <value>Folder selection dialogs</value>
+  </data>
+  <data name="Integration process is not running." xml:space="preserve">
+    <value>Integration process is not running.</value>
+  </data>
+  <data name="Integration process is running." xml:space="preserve">
+    <value>Integration process is running.</value>
+  </data>
+  <data name="Invalid name" xml:space="preserve">
+    <value>Invalid name</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="Keep a prepared dialog worker" xml:space="preserve">
+    <value>Keep a prepared dialog worker</value>
+  </data>
+  <data name="Large Icons~2" xml:space="preserve">
+    <value>Large Icons</value>
+  </data>
+  <data name="Only filesystem paths are returned to other applications: local drives, mapped drives and UNC shares. Internal cloud paths are not supported." xml:space="preserve">
+    <value>Only filesystem paths are returned to other applications: local drives, mapped drives and UNC shares. Internal cloud paths are not supported.</value>
+  </data>
+  <data name="Open FileFluss with Win + E" xml:space="preserve">
+    <value>Open FileFluss with Win + E</value>
+  </data>
+  <data name="Open external folders in a new tab" xml:space="preserve">
+    <value>Open external folders in a new tab</value>
+  </data>
+  <data name="Open file dialogs" xml:space="preserve">
+    <value>Open file dialogs</value>
+  </data>
+  <data name="Open folders and drives in FileFluss" xml:space="preserve">
+    <value>Open folders and drives in FileFluss</value>
+  </data>
+  <data name="Opening for {0}" xml:space="preserve">
+    <value>Opening for {0}</value>
+  </data>
+  <data name="Optional Windows integration. All changes require Apply. The desktop and taskbar remain managed by Windows Explorer." xml:space="preserve">
+    <value>Optional Windows integration. All changes require Apply. The desktop and taskbar remain managed by Windows Explorer.</value>
+  </data>
+  <data name="Optional: keep one worker ready to reduce startup time, using additional memory." xml:space="preserve">
+    <value>Optional: keep one worker ready to reduce startup time, using additional memory.</value>
+  </data>
+  <data name="Options from {0}" xml:space="preserve">
+    <value>Options from {0}</value>
+  </data>
+  <data name="Options of the application" xml:space="preserve">
+    <value>Options of the application</value>
+  </data>
+  <data name="Recovery" xml:space="preserve">
+    <value>Recovery</value>
+  </data>
+  <data name="Replace compatible Windows file dialogs" xml:space="preserve">
+    <value>Replace compatible Windows file dialogs</value>
+  </data>
+  <data name="Restore Windows file dialogs, folder commands and Win + E?" xml:space="preserve">
+    <value>Restore Windows file dialogs, folder commands and Win + E?</value>
+  </data>
+  <data name="Restore Windows integration" xml:space="preserve">
+    <value>Restore Windows integration</value>
+  </data>
+  <data name="Returned to Windows." xml:space="preserve">
+    <value>Returned to Windows.</value>
+  </data>
+  <data name="Save file dialogs" xml:space="preserve">
+    <value>Save file dialogs</value>
+  </data>
+  <data name="Saving for {0}" xml:space="preserve">
+    <value>Saving for {0}</value>
+  </data>
+  <data name="Search did not finish" xml:space="preserve">
+    <value>Search did not finish</value>
+  </data>
+  <data name="Search results" xml:space="preserve">
+    <value>Search results</value>
+  </data>
+  <data name="Settings applied." xml:space="preserve">
+    <value>Settings applied.</value>
+  </data>
+  <data name="Start integration with Windows" xml:space="preserve">
+    <value>Start integration with Windows</value>
+  </data>
+  <data name="The calling application still validates the choice, file type and overwrite confirmation. Unsupported and elevated dialogs remain native." xml:space="preserve">
+    <value>The calling application still validates the choice, file type and overwrite confirmation. Unsupported and elevated dialogs remain native.</value>
+  </data>
+  <data name="The filesystem did not answer in time." xml:space="preserve">
+    <value>The filesystem did not answer in time.</value>
+  </data>
+  <data name="The resident integration must be running. Windows keeps its shortcut if the registration fails." xml:space="preserve">
+    <value>The resident integration must be running. Windows keeps its shortcut if the registration fails.</value>
+  </data>
+  <data name="These applications always use their Windows dialogs." xml:space="preserve">
+    <value>These applications always use their Windows dialogs.</value>
+  </data>
+  <data name="Use FileFluss for ordinary filesystem folder requests. Keep the executable at a permanent location." xml:space="preserve">
+    <value>Use FileFluss for ordinary filesystem folder requests. Keep the executable at a permanent location.</value>
+  </data>
+  <data name="Use the FileFluss tray menu or Ctrl + Alt + Shift + Esc to restore Windows. Before moving or deleting a portable copy, restore Windows first." xml:space="preserve">
+    <value>Use the FileFluss tray menu or Ctrl + Alt + Shift + Esc to restore Windows. Before moving or deleting a portable copy, restore Windows first.</value>
+  </data>
+  <data name="Use the Windows dialog this time" xml:space="preserve">
+    <value>Use the Windows dialog this time</value>
+  </data>
+  <data name="Win + E is registered." xml:space="preserve">
+    <value>Win + E is registered.</value>
+  </data>
+  <data name="Win + E is not registered." xml:space="preserve">
+    <value>Win + E is not registered.</value>
+  </data>
+  <data name="Reload integration settings" xml:space="preserve">
+    <value>Reload integration settings</value>
+  </data>
+  <data name="Windows integration is enabled" xml:space="preserve">
+    <value>Windows integration is enabled</value>
+  </data>
+  <data name="Open settings" xml:space="preserve">
+    <value>Open settings</value>
+  </data>
+  <data name="Integration settings changed. Reload this page before applying." xml:space="preserve">
+    <value>Integration settings changed. Reload this page before applying.</value>
+  </data>
+  <data name="Active panel" xml:space="preserve">
+    <value>Active panel</value>
+  </data>
+  <data name="Inactive panel" xml:space="preserve">
+    <value>Inactive panel</value>
+  </data>
 </root>

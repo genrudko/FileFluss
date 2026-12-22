@@ -49,7 +49,7 @@ LicenseFile=..\..\LICENSE
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=yes
+CloseApplications=no
 RestartApplications=no
 ChangesAssociations=no
 VersionInfoVersion={#NumericVersion}
@@ -111,14 +111,34 @@ begin
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM FileFluss.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
+{ Restore native dialogs and per-user commands before ending any resident helper.
+  The marker also distinguishes pre-integration versions, which do not accept this role. }
+function RecoverWindowsIntegration: Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := True;
+  if FileExists(ExpandConstant('{app}\Assets\UltraExplorer-provenance.json')) and
+     FileExists(ExpandConstant('{app}\FileFluss.exe')) then
+    Result := Exec(ExpandConstant('{app}\FileFluss.exe'), '--dialog-recover', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
+  if not RecoverWindowsIntegration then begin
+    Result := 'FileFluss could not restore Windows integration. Setup has not stopped the recovery processes.';
+    Exit;
+  end;
   StopFileFluss;
   Result := '';
 end;
 
 function InitializeUninstall: Boolean;
 begin
+  Result := RecoverWindowsIntegration;
+  if not Result then begin
+    MsgBox('FileFluss could not restore Windows integration. Uninstall has been cancelled.', mbError, MB_OK);
+    Exit;
+  end;
   StopFileFluss;
-  Result := True;
 end;

@@ -47,6 +47,7 @@ public sealed class SettingsWindow : Window
         ("storage", Glyphs.HardDrive, "Storage"),
         ("index", Glyphs.Search, "Index Status"),
         ("keyboard", "", "Keyboard Map"),
+        ("windows-integration", Glyphs.Settings, "Windows Integration"),
     ];
 
     private SettingsWindow(AppServices services)
@@ -165,6 +166,7 @@ public sealed class SettingsWindow : Window
             "storage" => StoragePage(),
             "index" => new IndexStatusPage(_services),
             "keyboard" => new KeyboardMapPage(_services),
+            "windows-integration" => new WindowsIntegrationPage(),
             _ => GeneralPage(),
         };
     }

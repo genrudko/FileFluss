@@ -24,6 +24,31 @@ public sealed class OwnerReviewRegressionTests
     }
 
     [Theory]
+    [InlineData(System.Windows.Input.MouseButton.XButton1,FileFluss.Core.Commands.KeyboardCommand.HistoryBack)]
+    [InlineData(System.Windows.Input.MouseButton.XButton2,FileFluss.Core.Commands.KeyboardCommand.HistoryForward)]
+    [InlineData(System.Windows.Input.MouseButton.Left,null)]
+    [InlineData(System.Windows.Input.MouseButton.Right,null)]
+    [InlineData(System.Windows.Input.MouseButton.Middle,null)]
+    public void MouseHistoryMapsOnlySideButtons(System.Windows.Input.MouseButton button,FileFluss.Core.Commands.KeyboardCommand? command)
+        =>Assert.Equal(command,MainWindow.MouseHistoryCommand(button));
+
+    [Theory]
+    [InlineData("copy",true)]
+    [InlineData("Open",true)]
+    [InlineData("WinRAR",false)]
+    [InlineData("7zip",false)]
+    [InlineData(null,false)]
+    public void ShellProjectionSuppressesOnlyExistingCanonicalVerbs(string? verb,bool own)
+        =>Assert.Equal(own,NativeContextMenu.IsOwnVerb(verb));
+
+    [Theory]
+    [InlineData("&WinRAR","WinRAR")]
+    [InlineData("A && B\tCtrl+A","A & B")]
+    [InlineData("File_name","File_name")]
+    public void ShellProjectionRetainsLiteralLabels(string title,string expected)
+        =>Assert.Equal(expected,NativeContextMenu.DisplayMenuTitle(title));
+
+    [Theory]
     [InlineData("Send with Quick Share",true)]
     [InlineData("Отправить через Quick Share",true)]
     [InlineData("Uninstall Quick Share",false)]

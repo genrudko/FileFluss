@@ -5787,4 +5787,175 @@ RAR 是 RARLAB 的試用軟體：最多可使用 40 天，之後需要在 rarlab
   <data name="More commands" xml:space="preserve">
     <value>更多命令</value>
   </data>
+  <data name="Active panel" xml:space="preserve">
+    <value>作用中面板</value>
+  </data>
+  <data name="Inactive panel" xml:space="preserve">
+    <value>非作用中面板</value>
+  </data>
+  <data name="Windows Integration" xml:space="preserve">
+    <value>Windows 整合</value>
+  </data>
+  <data name="Add Open in FileFluss to the context menu" xml:space="preserve">
+    <value>在右鍵選單中加入「在 FileFluss 中開啟」</value>
+  </data>
+  <data name="Add application" xml:space="preserve">
+    <value>新增應用程式</value>
+  </data>
+  <data name="Already exists" xml:space="preserve">
+    <value>已存在</value>
+  </data>
+  <data name="Always use Windows for {0}" xml:space="preserve">
+    <value>一律為 {0} 使用 Windows</value>
+  </data>
+  <data name="Application exceptions" xml:space="preserve">
+    <value>應用程式例外</value>
+  </data>
+  <data name="Background integration" xml:space="preserve">
+    <value>背景整合</value>
+  </data>
+  <data name="Choose a file or folder" xml:space="preserve">
+    <value>選取檔案或資料夾</value>
+  </data>
+  <data name="Choosing a folder for {0}" xml:space="preserve">
+    <value>為 {0} 選取資料夾</value>
+  </data>
+  <data name="Continue with Windows options" xml:space="preserve">
+    <value>開啟 Windows 選項</value>
+  </data>
+  <data name="File dialogs" xml:space="preserve">
+    <value>檔案對話框</value>
+  </data>
+  <data name="File manager" xml:space="preserve">
+    <value>檔案管理員</value>
+  </data>
+  <data name="Files of type" xml:space="preserve">
+    <value>檔案類型</value>
+  </data>
+  <data name="Folder could not be read" xml:space="preserve">
+    <value>無法讀取資料夾</value>
+  </data>
+  <data name="Folder selection dialogs" xml:space="preserve">
+    <value>資料夾選取對話框</value>
+  </data>
+  <data name="Integration process is not running." xml:space="preserve">
+    <value>整合程序未執行。</value>
+  </data>
+  <data name="Integration process is running." xml:space="preserve">
+    <value>整合程序正在執行。</value>
+  </data>
+  <data name="Invalid name" xml:space="preserve">
+    <value>名稱無效</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>個項目</value>
+  </data>
+  <data name="Keep a prepared dialog worker" xml:space="preserve">
+    <value>預先啟動對話框程序</value>
+  </data>
+  <data name="Large Icons~2" xml:space="preserve">
+    <value>大型圖示</value>
+  </data>
+  <data name="Only filesystem paths are returned to other applications: local drives, mapped drives and UNC shares. Internal cloud paths are not supported." xml:space="preserve">
+    <value>僅向其他應用程式傳回檔案系統路徑：本機磁碟機、對應磁碟機及 UNC 共用。不支援內部雲端路徑。</value>
+  </data>
+  <data name="Open FileFluss with Win + E" xml:space="preserve">
+    <value>按 Win + E 開啟 FileFluss</value>
+  </data>
+  <data name="Open external folders in a new tab" xml:space="preserve">
+    <value>在新分頁中開啟外部資料夾</value>
+  </data>
+  <data name="Open file dialogs" xml:space="preserve">
+    <value>開啟檔案對話框</value>
+  </data>
+  <data name="Open folders and drives in FileFluss" xml:space="preserve">
+    <value>在 FileFluss 中開啟資料夾及磁碟機</value>
+  </data>
+  <data name="Opening for {0}" xml:space="preserve">
+    <value>為 {0} 開啟</value>
+  </data>
+  <data name="Optional Windows integration. All changes require Apply. The desktop and taskbar remain managed by Windows Explorer." xml:space="preserve">
+    <value>選用的 Windows 整合。所有變更均須按「套用」。桌面及工作列仍由 Windows 檔案總管管理。</value>
+  </data>
+  <data name="Optional: keep one worker ready to reduce startup time, using additional memory." xml:space="preserve">
+    <value>選用：保留一個預先啟動的程序以縮短開啟時間，會使用額外記憶體。</value>
+  </data>
+  <data name="Options from {0}" xml:space="preserve">
+    <value>{0} 的選項</value>
+  </data>
+  <data name="Options of the application" xml:space="preserve">
+    <value>應用程式選項</value>
+  </data>
+  <data name="Recovery" xml:space="preserve">
+    <value>復原</value>
+  </data>
+  <data name="Replace compatible Windows file dialogs" xml:space="preserve">
+    <value>取代相容的 Windows 檔案對話框</value>
+  </data>
+  <data name="Restore Windows file dialogs, folder commands and Win + E?" xml:space="preserve">
+    <value>復原 Windows 檔案對話框、資料夾命令及 Win + E？</value>
+  </data>
+  <data name="Restore Windows integration" xml:space="preserve">
+    <value>復原 Windows 整合</value>
+  </data>
+  <data name="Returned to Windows." xml:space="preserve">
+    <value>已返回 Windows。</value>
+  </data>
+  <data name="Save file dialogs" xml:space="preserve">
+    <value>儲存檔案對話框</value>
+  </data>
+  <data name="Saving for {0}" xml:space="preserve">
+    <value>為 {0} 儲存</value>
+  </data>
+  <data name="Search did not finish" xml:space="preserve">
+    <value>搜尋未完成</value>
+  </data>
+  <data name="Search results" xml:space="preserve">
+    <value>搜尋結果</value>
+  </data>
+  <data name="Settings applied." xml:space="preserve">
+    <value>設定已套用。</value>
+  </data>
+  <data name="Start integration with Windows" xml:space="preserve">
+    <value>隨 Windows 啟動整合</value>
+  </data>
+  <data name="The calling application still validates the choice, file type and overwrite confirmation. Unsupported and elevated dialogs remain native." xml:space="preserve">
+    <value>呼叫的應用程式仍負責驗證選擇、檔案類型及覆寫確認。不相容及提高權限的對話框仍使用原生介面。</value>
+  </data>
+  <data name="The filesystem did not answer in time." xml:space="preserve">
+    <value>檔案系統未及時回應。</value>
+  </data>
+  <data name="The resident integration must be running. Windows keeps its shortcut if the registration fails." xml:space="preserve">
+    <value>整合程序必須執行。如果註冊失敗，Windows 將保留其快速鍵。</value>
+  </data>
+  <data name="These applications always use their Windows dialogs." xml:space="preserve">
+    <value>這些應用程式一律使用 Windows 對話框。</value>
+  </data>
+  <data name="Use FileFluss for ordinary filesystem folder requests. Keep the executable at a permanent location." xml:space="preserve">
+    <value>使用 FileFluss 開啟一般檔案系統資料夾。請將執行檔保存在固定位置。</value>
+  </data>
+  <data name="Use the FileFluss tray menu or Ctrl + Alt + Shift + Esc to restore Windows. Before moving or deleting a portable copy, restore Windows first." xml:space="preserve">
+    <value>使用 FileFluss 系統匣選單或 Ctrl + Alt + Shift + Esc 復原 Windows。移動或刪除可攜版之前請先復原 Windows。</value>
+  </data>
+  <data name="Use the Windows dialog this time" xml:space="preserve">
+    <value>這次使用 Windows 對話框</value>
+  </data>
+  <data name="Win + E is registered." xml:space="preserve">
+    <value>Win + E 已註冊。</value>
+  </data>
+  <data name="Win + E is not registered." xml:space="preserve">
+    <value>Win + E 未註冊。</value>
+  </data>
+  <data name="Reload integration settings" xml:space="preserve">
+    <value>重新載入整合設定</value>
+  </data>
+  <data name="Windows integration is enabled" xml:space="preserve">
+    <value>Windows 整合已啟用</value>
+  </data>
+  <data name="Open settings" xml:space="preserve">
+    <value>開啟設定</value>
+  </data>
+  <data name="Integration settings changed. Reload this page before applying." xml:space="preserve">
+    <value>整合設定已變更。套用前請重新載入此頁面。</value>
+  </data>
 </root>

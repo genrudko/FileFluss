@@ -71,3 +71,41 @@ are recorded against the candidate commit in the project qualification evidence.
   delegate foreground privilege through documented CoAllowSetForegroundWindow
   when FileFluss owns foreground; a denied grant is not a handoff failure.
   Actual window activation remains dependent on the Google client.
+
+## RC6 Windows integration and owner feedback
+
+The optional per-user integration adapts pinned MIT UltraExplorer
+d78bb1495783fd5bdae0d23a780b9326664a1016. Provenance and notices are under
+ThirdParty/UltraExplorer. Existing main-manager startup and account access are
+not used by picker/agent/recovery helpers. No system binaries or desktop shell
+are replaced. Folder/disks and context-menu registration use transactional
+receipts; the resident Win+E option is independent. All integration is opt-in.
+Before moving an enabled portable installation, restore Windows integration.
+
+The picker returns local/mapped/UNC filesystem paths through the original
+dialog, preserving caller validation and overwrite prompts. Unsupported,
+higher-integrity, foreign-user, protected and incompatible dialogs stay native.
+Native-window recovery must be armed before hiding; retain a recovery receipt
+until the original is restored. Cloud provider paths are not OS filesystem
+paths. Warm worker is optional and does not pre-hide a picker.
+
+RC6 owner corrections:
+- XButton1/XButton2 use the existing independent navigation history. The pane
+  under the pointer becomes active; shared controls use the active pane.
+- Active pane uses a two-DIP perimeter, three-DIP top marker, tinted header and
+  accent selected tab, independent of file selection and the OS accent color.
+- Local selection context menus project the actual IContextMenu with a live
+  selection, command identifiers, lazy submenus, enabled state and available
+  bitmap icons. Canonical duplicates of FileFluss built-ins are removed. A
+  native full menu remains for owner-drawn or incompatible entries.
+  Explorer-only modern packaged commands are not promised by the legacy COM
+  menu binding. No registry command text is parsed or executed by FileFluss.
+  This may load third-party Shell handlers just like a native classic menu;
+  a misbehaving extension can still affect menu responsiveness.
+
+Qualification: disposable Windows fixtures exercise actual caller results,
+recovery, independent modes, physical side buttons, pane visuals and a unique
+per-user test file type with a real Shell cascade. Registry transaction tests
+use isolated roots. No real user profile or installed user application has
+been modified or tested. Vendor-specific compatibility and actual Win+E
+ownership remain field checks unless separately qualified.

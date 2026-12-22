@@ -60,6 +60,7 @@ public partial class PanelView : UserControl
         List.SizeChanged += (_, _) => FitNameColumn();
         List.PreviewKeyDown += OnMarkingKeyDown;
         Gallery.PreviewKeyDown += OnMarkingKeyDown;
+        PreviewGotKeyboardFocus += (_, _) => { if (Vm is {} vm && Main is not null && IsVisible) Main.ActiveSide=vm.Side; };
         InitializeColumns();
         InitializePathSuggestions();
     }
@@ -207,7 +208,17 @@ public partial class PanelView : UserControl
     private ScrollViewer? _scroller;
     private double? _offsetBeforeRows;
 
-    public void SetActive(bool active) => ActiveLine.Opacity = active ? 1 : 0;
+    public static readonly DependencyProperty IsNavigationActiveProperty=DependencyProperty.Register(
+        nameof(IsNavigationActive),typeof(bool),typeof(PanelView),new PropertyMetadata(false));
+    public bool IsNavigationActive {get=>(bool)GetValue(IsNavigationActiveProperty);private set=>SetValue(IsNavigationActiveProperty,value);}
+    public void SetActive(bool active)
+    {
+        IsNavigationActive=active;
+        ActiveLine.Opacity=active?1:0;
+        if(active)NavigationHeader.SetResourceReference(Panel.BackgroundProperty,"ActivePanelHeaderBrush");
+        else NavigationHeader.Background=Brushes.Transparent;
+        System.Windows.Automation.AutomationProperties.SetItemStatus(this,L(active?"Active panel":"Inactive panel"));
+    }
 
     // MARK: - Selection and focus
 
@@ -945,6 +956,7 @@ public partial class PanelView : UserControl
             menu.Items.Add(item);
         }
 
+        ShellMenus.InsertExtensions(menu,Main,vm);
         if (menu.Items.Count == 0)
         {
             e.Handled = true;

@@ -84,10 +84,12 @@ public partial class MainWindow : Window, IShell
         };
 
         PreviewKeyDown += OnPreviewKeyDown;
+        PreviewMouseDown += OnNavigationMouseDown;
+        PreviewMouseUp += (_, e) => { if (MouseHistoryCommand(e.ChangedButton) is not null) e.Handled = true; };
         Loaded += (_, _) =>
         {
             ApplyActivePanel();
-            View(PanelSide.Left).FocusList();
+            View(_vm.ActiveSide).FocusList();
         };
         var storageTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
         storageTimer.Tick += (_, _) =>
@@ -545,7 +547,7 @@ public partial class MainWindow : Window, IShell
         RightSidebar.Visibility = RightCard.Visibility = showRight ? Visibility.Visible : Visibility.Collapsed;
         MiddleSplitter.Visibility = single ? Visibility.Collapsed : Visibility.Visible;
         PanesButton.SetCurrentValue(ToggleButton.IsCheckedProperty,single);
-        UpdateToolbar();
+        ApplyActivePanel();
     }
 
     /// <summary>Stored widths, snapped to the icon-only / narrowest detents; icon-only mode follows the width.</summary>
@@ -616,11 +618,8 @@ public partial class MainWindow : Window, IShell
     {
         if (e.PropertyName is nameof(MainViewModel.ActiveSide) or "")
         {
-            ApplyActivePanel();
-            if (_vm.SinglePaneMode)
-            {
-                ApplyPaneMode();
-            }
+            if (_vm.SinglePaneMode) ApplyPaneMode();
+            else ApplyActivePanel();
         }
     }
 
@@ -636,10 +635,38 @@ public partial class MainWindow : Window, IShell
         }
     }
 
+    private bool _mouseHistoryPending;
+    internal static KeyboardCommand? MouseHistoryCommand(MouseButton button) => button switch
+    {
+        MouseButton.XButton1 => KeyboardCommand.HistoryBack,
+        MouseButton.XButton2 => KeyboardCommand.HistoryForward,
+        _ => null
+    };
+
+    private async void OnNavigationMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        // Buttons, tabs, whitespace and the file list all belong to the pane
+        // under the pointer. The shared toolbar uses the already active pane.
+        if (LeftPanel.IsVisible && LeftPanel.IsMouseOver) _vm.ActiveSide=PanelSide.Left;
+        else if (RightPanel.IsVisible && RightPanel.IsMouseOver) _vm.ActiveSide=PanelSide.Right;
+        if (MouseHistoryCommand(e.ChangedButton) is not {} command) return;
+        e.Handled=true;
+        if (_mouseHistoryPending || !_vm.IsCommandEnabled(command)) return;
+        try
+        {
+            _mouseHistoryPending=true;
+            await _vm.ExecuteAsync(command);
+        }
+        finally { _mouseHistoryPending=false; }
+    }
+
     private void ApplyActivePanel()
     {
-        LeftPanel.SetActive(!_vm.SinglePaneMode && _vm.ActiveSide == PanelSide.Left);
-        RightPanel.SetActive(!_vm.SinglePaneMode && _vm.ActiveSide == PanelSide.Right);
+        bool left=_vm.ActiveSide == PanelSide.Left;
+        LeftPanel.SetActive(left);
+        RightPanel.SetActive(!left);
+        LeftCard.SetResourceReference(Border.BorderBrushProperty,left?"ActivePanelBrush":"CardStrokeColorDefaultBrush");
+        RightCard.SetResourceReference(Border.BorderBrushProperty,!left?"ActivePanelBrush":"CardStrokeColorDefaultBrush");
         UpdateToolbar();
     }
 

@@ -1,0 +1,88 @@
+<!-- Adapted from UltraExplorer (MIT), Copyright (c) 2026 UltraExplorer contributors. -->
+<UserControl x:Class="FileFluss.WindowsIntegration.Picker.Integration.NativeOptionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:u="clr-namespace:FileFluss.App.Services" xmlns:local="clr-namespace:FileFluss.WindowsIntegration.Picker.Integration"
+             AutomationProperties.AutomationId="NativeDialogOptions">
+    <!--
+        The calling application's own options (check boxes, choices, lists,
+        text), mirrored from its hidden Windows dialog in the window's dark
+        surfaces, and the way back to that dialog.
+    -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="NativeCheck">
+            <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}" IsThreeState="{Binding IsThreeState}"
+                      IsEnabled="{Binding IsEnabled}" FontSize="12" Margin="0,5,22,5" Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                      AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Label}" />
+        </DataTemplate>
+        <DataTemplate x:Key="NativeRadio">
+            <RadioButton Content="{Binding Label}" GroupName="{Binding RadioGroup}" IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding IsEnabled}"
+                         FontSize="12" Margin="0,5,22,5" Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                         AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Label}" />
+        </DataTemplate>
+        <DataTemplate x:Key="NativeCombo">
+            <StackPanel Margin="0,4,22,4" MinWidth="180" MaxWidth="320">
+                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="11.5" Margin="0,0,0,4" TextWrapping="Wrap" />
+                <ComboBox ItemsSource="{Binding Choices}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" IsEnabled="{Binding IsEnabled}"
+                          AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Label}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="NativeText">
+            <StackPanel Margin="0,4,22,4" MinWidth="180" MaxWidth="320">
+                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="11.5" Margin="0,0,0,4" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Label}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEnabled}"
+                         Height="30" Padding="8,3" VerticalContentAlignment="Center"
+                         AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Label}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="NativeLabel">
+            <TextBlock Text="{Binding Label}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,5,22,5" TextWrapping="Wrap" MaxWidth="420" />
+        </DataTemplate>
+        <DataTemplate x:Key="NativeButton">
+            <Button Content="{Binding Label}" Command="{Binding ActionCommand}" IsEnabled="{Binding IsEnabled}"
+                    FontSize="12" Margin="0,4,22,4"
+                    ToolTip="{u:Loc 'Continue with Windows options'}"
+                    AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Label}" />
+        </DataTemplate>
+        <local:NativeOptionTemplateSelector x:Key="NativeTemplates" />
+    </UserControl.Resources>
+    <StackPanel>
+        <Border x:Name="OptionsPanel" Margin="0,10,0,0" Padding="12,8,12,6" CornerRadius="6" Visibility="Collapsed"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <StackPanel>
+                <TextBlock x:Name="OptionsHeading" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,2" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="160">
+                    <ItemsControl x:Name="OptionsList" ItemTemplateSelector="{StaticResource NativeTemplates}" Focusable="False"
+                                  AutomationProperties.Name="{u:Loc 'Options of the application'}">
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+        <DockPanel Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="UseWindowsButton" Click="UseWindows_Click" Margin="12,0,0,0"
+                        AutomationProperties.AutomationId="UseNativeDialog" AutomationProperties.Name="{u:Loc 'Use the Windows dialog this time'}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="{u:Loc 'Use the Windows dialog this time'}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ExcludeButton" Click="Exclude_Click" Margin="8,0,0,0"
+                        AutomationProperties.AutomationId="ExcludeNativeDialogApp" />
+            </StackPanel>
+            <TextBlock x:Name="ApplicationLabel" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" />
+        </DockPanel>
+    </StackPanel>
+</UserControl>

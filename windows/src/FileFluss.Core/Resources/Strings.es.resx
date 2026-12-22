@@ -5787,4 +5787,175 @@ Ahora: {2}
   <data name="More commands" xml:space="preserve">
     <value>Más comandos</value>
   </data>
+  <data name="Active panel" xml:space="preserve">
+    <value>Panel activo</value>
+  </data>
+  <data name="Inactive panel" xml:space="preserve">
+    <value>Panel inactivo</value>
+  </data>
+  <data name="Windows Integration" xml:space="preserve">
+    <value>Integración con Windows</value>
+  </data>
+  <data name="Add Open in FileFluss to the context menu" xml:space="preserve">
+    <value>Añadir «Abrir en FileFluss» al menú contextual</value>
+  </data>
+  <data name="Add application" xml:space="preserve">
+    <value>Añadir aplicación</value>
+  </data>
+  <data name="Already exists" xml:space="preserve">
+    <value>Ya existe</value>
+  </data>
+  <data name="Always use Windows for {0}" xml:space="preserve">
+    <value>Usar siempre Windows para {0}</value>
+  </data>
+  <data name="Application exceptions" xml:space="preserve">
+    <value>Excepciones de aplicaciones</value>
+  </data>
+  <data name="Background integration" xml:space="preserve">
+    <value>Integración en segundo plano</value>
+  </data>
+  <data name="Choose a file or folder" xml:space="preserve">
+    <value>Elegir un archivo o carpeta</value>
+  </data>
+  <data name="Choosing a folder for {0}" xml:space="preserve">
+    <value>Selección de carpeta para {0}</value>
+  </data>
+  <data name="Continue with Windows options" xml:space="preserve">
+    <value>Abrir opciones de Windows</value>
+  </data>
+  <data name="File dialogs" xml:space="preserve">
+    <value>Diálogos de archivos</value>
+  </data>
+  <data name="File manager" xml:space="preserve">
+    <value>Gestor de archivos</value>
+  </data>
+  <data name="Files of type" xml:space="preserve">
+    <value>Tipo de archivos</value>
+  </data>
+  <data name="Folder could not be read" xml:space="preserve">
+    <value>No se pudo leer la carpeta</value>
+  </data>
+  <data name="Folder selection dialogs" xml:space="preserve">
+    <value>Diálogos de selección de carpetas</value>
+  </data>
+  <data name="Integration process is not running." xml:space="preserve">
+    <value>El proceso de integración no está en ejecución.</value>
+  </data>
+  <data name="Integration process is running." xml:space="preserve">
+    <value>El proceso de integración está en ejecución.</value>
+  </data>
+  <data name="Invalid name" xml:space="preserve">
+    <value>Nombre no válido</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>elementos</value>
+  </data>
+  <data name="Keep a prepared dialog worker" xml:space="preserve">
+    <value>Mantener preparado un proceso de diálogo</value>
+  </data>
+  <data name="Large Icons~2" xml:space="preserve">
+    <value>Iconos grandes</value>
+  </data>
+  <data name="Only filesystem paths are returned to other applications: local drives, mapped drives and UNC shares. Internal cloud paths are not supported." xml:space="preserve">
+    <value>Solo se devuelven rutas del sistema de archivos a otras aplicaciones: unidades locales, unidades asignadas y recursos compartidos UNC. No se admiten rutas internas de la nube.</value>
+  </data>
+  <data name="Open FileFluss with Win + E" xml:space="preserve">
+    <value>Abrir FileFluss con Win + E</value>
+  </data>
+  <data name="Open external folders in a new tab" xml:space="preserve">
+    <value>Abrir carpetas externas en una pestaña nueva</value>
+  </data>
+  <data name="Open file dialogs" xml:space="preserve">
+    <value>Diálogos de apertura de archivos</value>
+  </data>
+  <data name="Open folders and drives in FileFluss" xml:space="preserve">
+    <value>Abrir carpetas y unidades en FileFluss</value>
+  </data>
+  <data name="Opening for {0}" xml:space="preserve">
+    <value>Apertura para {0}</value>
+  </data>
+  <data name="Optional Windows integration. All changes require Apply. The desktop and taskbar remain managed by Windows Explorer." xml:space="preserve">
+    <value>Integración opcional con Windows. Todos los cambios requieren pulsar Aplicar. El escritorio y la barra de tareas siguen gestionados por el Explorador de Windows.</value>
+  </data>
+  <data name="Optional: keep one worker ready to reduce startup time, using additional memory." xml:space="preserve">
+    <value>Opcional: mantener un proceso preparado para reducir el tiempo de inicio, utilizando memoria adicional.</value>
+  </data>
+  <data name="Options from {0}" xml:space="preserve">
+    <value>Opciones de {0}</value>
+  </data>
+  <data name="Options of the application" xml:space="preserve">
+    <value>Opciones de la aplicación</value>
+  </data>
+  <data name="Recovery" xml:space="preserve">
+    <value>Restauración</value>
+  </data>
+  <data name="Replace compatible Windows file dialogs" xml:space="preserve">
+    <value>Reemplazar los diálogos de archivos compatibles de Windows</value>
+  </data>
+  <data name="Restore Windows file dialogs, folder commands and Win + E?" xml:space="preserve">
+    <value>¿Restaurar los diálogos de Windows, los comandos de carpeta y Win + E?</value>
+  </data>
+  <data name="Restore Windows integration" xml:space="preserve">
+    <value>Restaurar integración con Windows</value>
+  </data>
+  <data name="Returned to Windows." xml:space="preserve">
+    <value>Se ha vuelto a Windows.</value>
+  </data>
+  <data name="Save file dialogs" xml:space="preserve">
+    <value>Diálogos para guardar archivos</value>
+  </data>
+  <data name="Saving for {0}" xml:space="preserve">
+    <value>Guardado para {0}</value>
+  </data>
+  <data name="Search did not finish" xml:space="preserve">
+    <value>La búsqueda no terminó</value>
+  </data>
+  <data name="Search results" xml:space="preserve">
+    <value>Resultados de búsqueda</value>
+  </data>
+  <data name="Settings applied." xml:space="preserve">
+    <value>Configuración aplicada.</value>
+  </data>
+  <data name="Start integration with Windows" xml:space="preserve">
+    <value>Iniciar la integración con Windows</value>
+  </data>
+  <data name="The calling application still validates the choice, file type and overwrite confirmation. Unsupported and elevated dialogs remain native." xml:space="preserve">
+    <value>La aplicación que abre el diálogo sigue validando la selección, el tipo de archivo y la confirmación de sobrescritura. Los diálogos no compatibles o con privilegios elevados siguen siendo nativos.</value>
+  </data>
+  <data name="The filesystem did not answer in time." xml:space="preserve">
+    <value>El sistema de archivos no respondió a tiempo.</value>
+  </data>
+  <data name="The resident integration must be running. Windows keeps its shortcut if the registration fails." xml:space="preserve">
+    <value>El proceso de integración debe estar en ejecución. Windows conserva su atajo si falla el registro.</value>
+  </data>
+  <data name="These applications always use their Windows dialogs." xml:space="preserve">
+    <value>Estas aplicaciones siempre usan sus diálogos de Windows.</value>
+  </data>
+  <data name="Use FileFluss for ordinary filesystem folder requests. Keep the executable at a permanent location." xml:space="preserve">
+    <value>Usar FileFluss para las carpetas normales del sistema de archivos. Mantener el ejecutable en una ubicación permanente.</value>
+  </data>
+  <data name="Use the FileFluss tray menu or Ctrl + Alt + Shift + Esc to restore Windows. Before moving or deleting a portable copy, restore Windows first." xml:space="preserve">
+    <value>Usar el menú de FileFluss en la bandeja o Ctrl + Alt + Mayús + Esc para restaurar Windows. Restaurar Windows antes de mover o borrar una copia portátil.</value>
+  </data>
+  <data name="Use the Windows dialog this time" xml:space="preserve">
+    <value>Usar el diálogo de Windows esta vez</value>
+  </data>
+  <data name="Win + E is registered." xml:space="preserve">
+    <value>Win + E está registrado.</value>
+  </data>
+  <data name="Win + E is not registered." xml:space="preserve">
+    <value>Win + E no está registrado.</value>
+  </data>
+  <data name="Reload integration settings" xml:space="preserve">
+    <value>Recargar la configuración de integración</value>
+  </data>
+  <data name="Windows integration is enabled" xml:space="preserve">
+    <value>La integración con Windows está activada</value>
+  </data>
+  <data name="Open settings" xml:space="preserve">
+    <value>Abrir configuración</value>
+  </data>
+  <data name="Integration settings changed. Reload this page before applying." xml:space="preserve">
+    <value>La configuración de integración ha cambiado. Recargar esta página antes de aplicar.</value>
+  </data>
 </root>

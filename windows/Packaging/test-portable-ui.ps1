@@ -1,6 +1,6 @@
 ﻿# Smoke the actual unpacked Release application on a disposable Windows CI runner.
 # Never run against a developer's real account store.
-param([Parameter(Mandatory=$true)][string]$Archive, [Parameter(Mandatory=$true)][string]$Evidence)
+param([Parameter(Mandatory=$true)][string]$Archive, [Parameter(Mandatory=$true)][string]$Evidence,[string]$ShellFixture)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable GitHub-hosted CI runner required.' }
 $data = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FileFluss'
@@ -16,6 +16,7 @@ $process = $null
 $themeKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 $themeChanged = $false
 $previousTheme = $null
+$shellTestKeys=@()
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -60,6 +61,20 @@ public static class SmokeWindow {
         try { System.Threading.Thread.Sleep(60); }
         finally { mouse_event(0x40,0,0,0,UIntPtr.Zero); }
     }
+    public static void SideClick(int x,int y,uint pid,uint button) {
+        if(button!=1&&button!=2)throw new ArgumentOutOfRangeException("button");
+        CheckPoint(x,y,pid);SetCursorPos(x,y);
+        mouse_event(0x80,0,0,button,UIntPtr.Zero);
+        try { System.Threading.Thread.Sleep(60); }
+        finally { mouse_event(0x100,0,0,button,UIntPtr.Zero); }
+    }
+    public static void RightClick(int x,int y,uint pid) {
+        CheckPoint(x,y,pid);SetCursorPos(x,y);
+        mouse_event(8,0,0,0,UIntPtr.Zero);
+        try { System.Threading.Thread.Sleep(60); }
+        finally { mouse_event(0x10,0,0,0,UIntPtr.Zero); }
+    }
+    [DllImport("shell32.dll")] public static extern void SHChangeNotify(uint eventId,uint flags,IntPtr item1,IntPtr item2);
     public static void Drag(int sx,int sy,int dx,int dy,uint pid) {
         CheckPoint(sx,sy,pid); CheckPoint(dx,dy,pid);
         SetCursorPos(sx,sy); System.Threading.Thread.Sleep(120);
@@ -336,10 +351,13 @@ try {
     Wait-Row $left 'ff-pin-target'
     Send-TabKey '%{LEFT}' ([uint32]$process.Id)
     Wait-Row $left 'marker.txt'
-    Send-TabKey '%{RIGHT}' ([uint32]$process.Id)
+    $listRect=(Find-Id $left 'NavigationFileList').Current.BoundingRectangle
+    [SmokeWindow]::SideClick([int]($listRect.X+$listRect.Width/2),[int]($listRect.Y+$listRect.Height/2),[uint32]$process.Id,2)
     Wait-Row $left 'ff-pin-target'
-    Send-TabKey '%{LEFT}' ([uint32]$process.Id)
+    $listRect=(Find-Id $left 'NavigationFileList').Current.BoundingRectangle
+    [SmokeWindow]::SideClick([int]($listRect.X+$listRect.Width/2),[int]($listRect.Y+$listRect.Height/2),[uint32]$process.Id,1)
     Wait-Row $left 'marker.txt'
+    Write-Host 'PASS: physical XButton2 forward and XButton1 back.'
     Send-TabKey '^2' ([uint32]$process.Id)
     Send-TabKey '^+2' ([uint32]$process.Id)
     Wait-Row $left 'marker.txt' 'NavigationFileGallery'
@@ -373,14 +391,73 @@ try {
     Wait-Tabs $right 'ui-fixture|ff-pin-target'
     Wait-Row $right 'marker.txt'
     Wait-Tabs $left 'ff-pin-row|ui-fixture'
+    Wait-Until { $right.Current.ItemStatus -eq 'Активная панель' -and $left.Current.ItemStatus -eq 'Неактивная панель' } 'Right pane active state missing.'
+    $r=$right.Current.BoundingRectangle
+    Check-Color ([int]($r.X+$r.Width/2)) ([int]($r.Y+1)) @(54,179,236) 'right pane actual active line'
     Save-Window $main 'tabs-dual.png'
     Select-Tab $left 0
+    Wait-Until { $left.Current.ItemStatus -eq 'Активная панель' -and $right.Current.ItemStatus -eq 'Неактивная панель' } 'Left pane active state missing.'
+    $r=$left.Current.BoundingRectangle
+    Check-Color ([int]($r.X+$r.Width/2)) ([int]($r.Y+1)) @(54,179,236) 'left pane actual active line'
+    Save-Window $main 'active-left-dark-ru.png'
     Wait-Row $left 'marker.txt' 'NavigationFileGallery'
     Toggle-Panes $main
     Wait-Tabs $left 'ff-pin-row|ui-fixture'
     Save-Window $main 'main-ru.png'
     Write-Host 'PASS: independent left/right tab groups and single-pane mode.'
     Write-Host 'PASS: unpacked application displays Russian main controls.'
+    if($ShellFixture){
+        $ShellFixture=(Resolve-Path $ShellFixture).Path
+        $suffix=[Guid]::NewGuid().ToString('N')
+        $ext='.ffsmoke'+$suffix
+        $progid='FileFluss.Smoke.'+$suffix
+        $extKey='HKCU:\Software\Classes\'+$ext
+        $classKey='HKCU:\Software\Classes\'+$progid
+        $shellTestKeys=@($extKey,$classKey)
+        New-Item $extKey -Force | Out-Null
+        Set-Item $extKey $progid
+        New-Item ($classKey+'\shell\FFSmokeCascade\ExtendedSubCommandsKey\shell\probe\command') -Force | Out-Null
+        $cascade=$classKey+'\shell\FFSmokeCascade'
+        New-ItemProperty $cascade -Name MUIVerb -Value 'FileFluss shell test tools' -PropertyType String -Force | Out-Null
+        $sub=$cascade+'\ExtendedSubCommandsKey\shell\probe'
+        New-ItemProperty $sub -Name MUIVerb -Value 'FileFluss shell test selection' -PropertyType String -Force | Out-Null
+        Set-Item ($sub+'\command') ('"'+$ShellFixture+'" --shell-probe "%1"')
+        [SmokeWindow]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)
+        $file=Join-Path $fixture ('selection'+$ext)
+        Set-Content -LiteralPath $file 'shell integration fixture'
+        Select-Tab $left 1
+        Send-TabKey '{F5}' ([uint32]$process.Id)
+        Wait-Row $left ([IO.Path]::GetFileName($file))
+        $row=Find-Named (Find-Id $left 'NavigationFileList') ([IO.Path]::GetFileName($file))
+        $row.GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView()
+        $rect=$row.Current.BoundingRectangle
+        [SmokeWindow]::RightClick([int]($rect.X+[Math]::Min(50,$rect.Width/2)),[int]($rect.Y+$rect.Height/2),[uint32]$process.Id)
+        $condition=[System.Windows.Automation.AndCondition]::new(
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'FileFluss shell test tools'),
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id))
+        Wait-Until {
+            $script:shellCascade=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+            $script:shellCascade -and -not $script:shellCascade.Current.IsOffscreen
+        } 'Registered Shell cascade is not visible directly in FileFluss.' 20
+        $shellCascade.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        $condition=[System.Windows.Automation.AndCondition]::new(
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'FileFluss shell test selection'),
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$process.Id))
+        Wait-Until {
+            $script:shellLeaf=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+            $script:shellLeaf -and -not $script:shellLeaf.Current.IsOffscreen
+        } 'Registered Shell submenu did not populate.' 20
+        $shellLeaf.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $receipt=$file+'.shell-receipt.json'
+        Wait-Until {Test-Path -LiteralPath $receipt} 'Actual Shell command did not receive selection.' 20
+        if((Get-Content -Raw -LiteralPath $receipt | ConvertFrom-Json).Selected -ne $file){throw 'Shell command received another selection.'}
+        Remove-Item -LiteralPath $file,$receipt -Force
+        foreach($key in $shellTestKeys){Remove-Item $key -Recurse -Force}
+        $shellTestKeys=@()
+        [SmokeWindow]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)
+        Select-Tab $left 0
+        Write-Host 'PASS: genuine registered Shell cascade shown inline and invoked with exact selected file.'
+    }
     $add = Find-Named $main 'Добавить облачный аккаунт…'
     if (-not $add) { throw 'Add account button missing.' }
     $add.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -815,7 +892,7 @@ try {
     Write-Host 'PASS: new ribbon renders in both Windows color themes.'
     $log = Join-Path $data 'logs\errors.log'
     if (Test-Path $log) { Copy-Item $log (Join-Path $Evidence 'errors.log'); throw 'Application recorded startup/runtime errors.' }
-    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
+    @{status='PASS';archive=(Get-FileHash $Archive -Algorithm SHA256).Hash;language='ru';sidebarCapacity=$true;darkCapacityPixels=$true;favoritesDragDrop=$true;navigationTabs=$true;tabRestart=$true;ribbonSmoke=$true;modernizationUi=$true;verifiedCopy=$true;liveRateCopy=$true;visibleFileGrids=$true;darkRibbon=$true;modeRoundTrip=$true;unifiedTree=$true;quickShareHandoff=$true;inlineFolderSearch=$true;globalAddress=$true;customQuickToolbar=$true;sideMouseHistory=$true;activePane=$true;registeredShellCascade=[bool]$ShellFixture;providers=@('Yandex Disk','SMB','NFS');exitCode=0;commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $Evidence 'receipt.json')
 } catch {
     $failure=$_
     if ($main) { try { Save-Window $main 'smoke-failure.png' } catch { Write-Host ('Failure screenshot unavailable: ' + $_.Exception.Message) } }
@@ -823,6 +900,8 @@ try {
     Write-Host "SMOKE FAILED: $($failure.Exception.Message)"
     throw $failure
 } finally {
+    foreach($key in $shellTestKeys){Remove-Item $key -Recurse -Force -ErrorAction SilentlyContinue}
+    if($shellTestKeys.Count -gt 0){[SmokeWindow]::SHChangeNotify(0x08000000,0,[IntPtr]::Zero,[IntPtr]::Zero)}
     if ($themeChanged) {
         if ($null -ne $previousTheme) {
             Set-ItemProperty -Path $themeKey -Name AppsUseLightTheme -Value $previousTheme.AppsUseLightTheme -Type DWord -ErrorAction SilentlyContinue

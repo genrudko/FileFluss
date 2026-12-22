@@ -1,0 +1,118 @@
+{
+  "repository": "https://github.com/So2K/UltraExplorer",
+  "commit": "d78bb1495783fd5bdae0d23a780b9326664a1016",
+  "license": "MIT",
+  "files": [
+    {
+      "upstream": "src/UltraExplorer/Picker/FileDialogModels.cs",
+      "original_sha256": "3b308fe2d9a30bbe74ffd291c45effbf4391806acf592dd599b331d116b0934b",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/FileDialogModels.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/FileDialogFilter.cs",
+      "original_sha256": "3bfb3b73608bf114fee92b1ea03ad24a0a0dc8599b2c5c96312262df6c75d1db",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/FileDialogFilter.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/FileDialogNaming.cs",
+      "original_sha256": "467afbbba5bde5f93d00d3952855b61afff4ea76ae10216f95f03c72c501dec6",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/FileDialogNaming.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/FileDialogSession.cs",
+      "original_sha256": "a7eaea53af7610c6995a6d896acc124aeb712937c041c45f55df8d1b062f3d8e",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/FileDialogSession.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/FileDialogValidator.cs",
+      "original_sha256": "3048b5aedfb3327640df65137c3504b13f17869c1369501ddb88dc1ab899cd43",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/FileDialogValidator.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/FileDialogClientStore.cs",
+      "original_sha256": "d70e86401f43d9a4fed3b7abc134479a62b088da12647f0ce3c008f78619211e",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/FileDialogClientStore.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/ShellLinkResolver.cs",
+      "original_sha256": "77d469d0f5bb44f83d81d1805ecd740d406174278224b04d68ccbfbd94764424",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/ShellLinkResolver.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/AutomationThread.cs",
+      "original_sha256": "ce6bae0acca872eca6dabbf8aeda34c930f0f3dcc1b03ab9121beee9623e9f7e",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/AutomationThread.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/DialogNative.cs",
+      "original_sha256": "9f47eb3f90420388f0fc9c8b72a2823130a3c7e57525bc2c45ce979162cc5c1f",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/DialogNative.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/DialogLease.cs",
+      "original_sha256": "6961038546422070388acce14e1543eb03238e0fc531dd9b826a43c228e18cf1",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/DialogLease.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/NativeDialogAutomation.cs",
+      "original_sha256": "d58ece2285a4ecdf97d2e5bf28fee55e48b5d527cd4350a6e9ac829a7b0478fa",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/NativeDialogAutomation.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/NativeDialogChrome.cs",
+      "original_sha256": "7b08ff8d79fe59d4c885c03aa8fd5ed69b7c780512d679b2d02be62da134ad5a",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/NativeDialogChrome.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/NativeDialogRules.cs",
+      "original_sha256": "5dc45fffe160d62a053773ddcc832a0477552870609f32783dc8ed33bb87df16",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/NativeDialogRules.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/NativeOptionViewModel.cs",
+      "original_sha256": "1ec761766337aea383483907e8b8f997bba318f3299194d88816bd77fcac9819",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/NativeOptionViewModel.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Infrastructure/ObservableObject.cs",
+      "original_sha256": "6944da4baddffef2cef5942d3ee1ded0ccb379a678cc2911d5b55713def375be",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Infrastructure/ObservableObject.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Infrastructure/RelayCommand.cs",
+      "original_sha256": "24dcd8534e636acc0554b807677520f618b18e1d22e6ab0d677596aa5d389a3f",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Infrastructure/RelayCommand.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Services/ShellReplacementRegistration.cs",
+      "original_sha256": "9ea1af797bac5732dc262595a720972fabf43aeb64ecebfd5ef5e42b93c2682b",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Services/ShellReplacementRegistration.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/DialogAgent.cs",
+      "original_sha256": "f41bac1a7d42c7791a59df6e0a5ffa5c679fdd6d557a0d93d6f83bb4dbd69410",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/DialogListener.cs",
+      "selection": "DialogEventThread and DialogAgentTray"
+    },
+    {
+      "upstream": "src/UltraExplorer/Services/WinExplorerShortcutService.cs",
+      "original_sha256": "67220bf7941d80994eb84e9384ab4e710524e89f42a721cb6e1a280784be3ec5",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Services/WinExplorerShortcutService.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/DialogWarmWorker.cs",
+      "original_sha256": "2b046293f98cdcb9f63a91a994ac8bd879f327346d5a5efa4175abedd1c980cb",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/DialogWarmWorker.cs"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/NativeOptionsView.xaml",
+      "original_sha256": "fc8424e4b0efad6a5a9a9b4a342be76d339d822828b4ac84c0acd675a25a6fe7",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/NativeOptionsView.xaml"
+    },
+    {
+      "upstream": "src/UltraExplorer/Picker/Integration/NativeOptionsView.xaml.cs",
+      "original_sha256": "b6d206c152a1c97855b90aaa69f7de28d28bc0ae0bb231cafdeb2f5912781eb7",
+      "local": "windows/src/FileFluss.App/WindowsIntegration/Imported/Picker/Integration/NativeOptionsView.xaml.cs"
+    }
+  ]
+}

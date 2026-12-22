@@ -152,7 +152,21 @@ internal static class Features
 
     private static async Task OpenArgumentAsync(MainViewModel vm, string[] args)
     {
-        var path = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
+        if(args.SequenceEqual(new[]{"--settings","windows-integration"}))
+        {
+            if(System.Windows.Application.Current.MainWindow is MainWindow window)window.ShowSettings("windows-integration");
+            return;
+        }
+        var shellRequest=args.Length>0&&args[0]=="--shell-request";
+        var newTab=shellRequest&&FileFluss.WindowsIntegration.Picker.Integration.DialogIntegrationStore.Read().ExternalNewTab;
+        if(shellRequest&&args.SequenceEqual(new[]{"--shell-request","--home"}))
+        {
+            if(newTab)await vm.ActivePanel.NewTabAsync(PanelLocation.Local(""));
+            else await vm.ActivePanel.NavigateAsync(PanelLocation.Local(""));
+            return;
+        }
+        if(shellRequest&&(args.Length!=3||args[1]!="--open-folder"))return;
+        var path = shellRequest?args[2]:args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
         if (path is null)
         {
             return;
@@ -176,7 +190,8 @@ internal static class Features
             var kind = await Task.Run(() => TypedPath.Probe(target));
             if (kind == TypedPathKind.Folder)
             {
-                await vm.ActivePanel.NavigateAsync(PanelLocation.Local(path));
+                if(newTab)await vm.ActivePanel.NewTabAsync(PanelLocation.Local(path));
+                else await vm.ActivePanel.NavigateAsync(PanelLocation.Local(path));
             }
             else if (kind == TypedPathKind.File)
             {

@@ -184,7 +184,12 @@ public static class ContextMenus
         }
 
         if(WindowsShare.CanShare(panel))items.Add(ShellMenus.Share(main,panel));
-        if(panel.IsLocal)items.Add(Item(L("Windows commands"),null,null,()=>ShellMenus.ShowNative(main,panel)));
+        if(panel.IsLocal)
+        {
+            var native=Item(L("Windows commands"),null,null,()=>ShellMenus.ShowNative(main,panel));
+            AutomationProperties.SetAutomationId(native,"NativeWindowsCommands");
+            items.Add(native);
+        }
         items.Add(new Separator());
         items.Add(Item(L("Copy Path"), Glyphs.Link, Shortcut(KeyboardCommand.CopyPath), () => main.CopyPaths(panel)));
         if (single is not null)

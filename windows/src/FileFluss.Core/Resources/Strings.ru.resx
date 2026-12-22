@@ -5787,4 +5787,175 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="More commands" xml:space="preserve">
     <value>Другие команды</value>
   </data>
+  <data name="Windows Integration" xml:space="preserve">
+    <value>Интеграция с Windows</value>
+  </data>
+  <data name="Add Open in FileFluss to the context menu" xml:space="preserve">
+    <value>Добавить «Открыть в FileFluss» в контекстное меню</value>
+  </data>
+  <data name="Add application" xml:space="preserve">
+    <value>Добавить приложение</value>
+  </data>
+  <data name="Already exists" xml:space="preserve">
+    <value>Уже существует</value>
+  </data>
+  <data name="Always use Windows for {0}" xml:space="preserve">
+    <value>Всегда использовать Windows для {0}</value>
+  </data>
+  <data name="Application exceptions" xml:space="preserve">
+    <value>Исключения приложений</value>
+  </data>
+  <data name="Background integration" xml:space="preserve">
+    <value>Фоновая интеграция</value>
+  </data>
+  <data name="Choose a file or folder" xml:space="preserve">
+    <value>Выбери файл или папку</value>
+  </data>
+  <data name="Choosing a folder for {0}" xml:space="preserve">
+    <value>Выбор папки для {0}</value>
+  </data>
+  <data name="Continue with Windows options" xml:space="preserve">
+    <value>Открыть параметры Windows</value>
+  </data>
+  <data name="File dialogs" xml:space="preserve">
+    <value>Файловые диалоги</value>
+  </data>
+  <data name="File manager" xml:space="preserve">
+    <value>Файловый менеджер</value>
+  </data>
+  <data name="Files of type" xml:space="preserve">
+    <value>Тип файлов</value>
+  </data>
+  <data name="Folder could not be read" xml:space="preserve">
+    <value>Не удалось прочитать папку</value>
+  </data>
+  <data name="Folder selection dialogs" xml:space="preserve">
+    <value>Диалоги выбора папки</value>
+  </data>
+  <data name="Integration process is not running." xml:space="preserve">
+    <value>Процесс интеграции не запущен.</value>
+  </data>
+  <data name="Integration process is running." xml:space="preserve">
+    <value>Процесс интеграции запущен.</value>
+  </data>
+  <data name="Invalid name" xml:space="preserve">
+    <value>Недопустимое имя</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>элементов</value>
+  </data>
+  <data name="Keep a prepared dialog worker" xml:space="preserve">
+    <value>Держать процесс диалогов наготове</value>
+  </data>
+  <data name="Large Icons~2" xml:space="preserve">
+    <value>Крупные значки</value>
+  </data>
+  <data name="Only filesystem paths are returned to other applications: local drives, mapped drives and UNC shares. Internal cloud paths are not supported." xml:space="preserve">
+    <value>Другим приложениям передаются только пути файловой системы: локальные и подключённые диски, сетевые папки UNC. Внутренние облачные пути не поддерживаются.</value>
+  </data>
+  <data name="Open FileFluss with Win + E" xml:space="preserve">
+    <value>Открывать FileFluss по Win + E</value>
+  </data>
+  <data name="Open external folders in a new tab" xml:space="preserve">
+    <value>Открывать внешние папки в новой вкладке</value>
+  </data>
+  <data name="Open file dialogs" xml:space="preserve">
+    <value>Диалоги открытия файлов</value>
+  </data>
+  <data name="Open folders and drives in FileFluss" xml:space="preserve">
+    <value>Открывать папки и диски в FileFluss</value>
+  </data>
+  <data name="Opening for {0}" xml:space="preserve">
+    <value>Открытие для {0}</value>
+  </data>
+  <data name="Optional Windows integration. All changes require Apply. The desktop and taskbar remain managed by Windows Explorer." xml:space="preserve">
+    <value>Дополнительная интеграция с Windows. Для изменения настроек нажми «Применить». Рабочий стол и панель задач остаются под управлением Проводника Windows.</value>
+  </data>
+  <data name="Optional: keep one worker ready to reduce startup time, using additional memory." xml:space="preserve">
+    <value>Необязательно: заранее запускает один процесс для сокращения задержки открытия. Требует дополнительной памяти.</value>
+  </data>
+  <data name="Options from {0}" xml:space="preserve">
+    <value>Параметры {0}</value>
+  </data>
+  <data name="Options of the application" xml:space="preserve">
+    <value>Параметры приложения</value>
+  </data>
+  <data name="Recovery" xml:space="preserve">
+    <value>Восстановление</value>
+  </data>
+  <data name="Replace compatible Windows file dialogs" xml:space="preserve">
+    <value>Заменять совместимые файловые диалоги Windows</value>
+  </data>
+  <data name="Restore Windows file dialogs, folder commands and Win + E?" xml:space="preserve">
+    <value>Восстановить штатные файловые диалоги, команды папок и Win + E?</value>
+  </data>
+  <data name="Restore Windows integration" xml:space="preserve">
+    <value>Восстановить штатное поведение Windows</value>
+  </data>
+  <data name="Returned to Windows." xml:space="preserve">
+    <value>Возврат к штатному диалогу Windows.</value>
+  </data>
+  <data name="Save file dialogs" xml:space="preserve">
+    <value>Диалоги сохранения файлов</value>
+  </data>
+  <data name="Saving for {0}" xml:space="preserve">
+    <value>Сохранение для {0}</value>
+  </data>
+  <data name="Search did not finish" xml:space="preserve">
+    <value>Поиск не завершён</value>
+  </data>
+  <data name="Search results" xml:space="preserve">
+    <value>Результаты поиска</value>
+  </data>
+  <data name="Settings applied." xml:space="preserve">
+    <value>Настройки применены.</value>
+  </data>
+  <data name="Start integration with Windows" xml:space="preserve">
+    <value>Запускать интеграцию вместе с Windows</value>
+  </data>
+  <data name="The calling application still validates the choice, file type and overwrite confirmation. Unsupported and elevated dialogs remain native." xml:space="preserve">
+    <value>Проверка выбранного файла, типа и подтверждение перезаписи остаются за вызывающим приложением. Несовместимые диалоги и диалоги приложений с повышенными правами не заменяются.</value>
+  </data>
+  <data name="The filesystem did not answer in time." xml:space="preserve">
+    <value>Файловая система не ответила вовремя.</value>
+  </data>
+  <data name="The resident integration must be running. Windows keeps its shortcut if the registration fails." xml:space="preserve">
+    <value>Необходим запущенный фоновый процесс. При ошибке регистрации сохраняется штатное сочетание клавиш Windows.</value>
+  </data>
+  <data name="These applications always use their Windows dialogs." xml:space="preserve">
+    <value>Эти приложения всегда используют штатные диалоги Windows.</value>
+  </data>
+  <data name="Use FileFluss for ordinary filesystem folder requests. Keep the executable at a permanent location." xml:space="preserve">
+    <value>FileFluss будет открывать обычные папки файловой системы. Используй постоянное расположение исполняемого файла.</value>
+  </data>
+  <data name="Use the FileFluss tray menu or Ctrl + Alt + Shift + Esc to restore Windows. Before moving or deleting a portable copy, restore Windows first." xml:space="preserve">
+    <value>Для восстановления используй меню FileFluss в трее или Ctrl + Alt + Shift + Esc. Перед перемещением или удалением portable-версии сначала восстанови Windows.</value>
+  </data>
+  <data name="Use the Windows dialog this time" xml:space="preserve">
+    <value>Открыть штатный диалог Windows</value>
+  </data>
+  <data name="Win + E is registered." xml:space="preserve">
+    <value>Сочетание Win + E зарегистрировано.</value>
+  </data>
+  <data name="Win + E is not registered." xml:space="preserve">
+    <value>Сочетание Win + E не зарегистрировано.</value>
+  </data>
+  <data name="Reload integration settings" xml:space="preserve">
+    <value>Обновить настройки интеграции</value>
+  </data>
+  <data name="Windows integration is enabled" xml:space="preserve">
+    <value>Интеграция с Windows включена</value>
+  </data>
+  <data name="Open settings" xml:space="preserve">
+    <value>Открыть настройки</value>
+  </data>
+  <data name="Integration settings changed. Reload this page before applying." xml:space="preserve">
+    <value>Настройки интеграции изменились. Обнови страницу перед применением.</value>
+  </data>
+  <data name="Active panel" xml:space="preserve">
+    <value>Активная панель</value>
+  </data>
+  <data name="Inactive panel" xml:space="preserve">
+    <value>Неактивная панель</value>
+  </data>
 </root>
