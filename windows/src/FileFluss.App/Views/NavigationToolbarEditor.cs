@@ -35,15 +35,21 @@ internal sealed class NavigationToolbarEditor:Window
         {
             var style=new Style(typeof(ListBoxItem));
             style.Setters.Add(new Setter(AutomationProperties.NameProperty,new System.Windows.Data.Binding("Title")));
+            style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,new System.Windows.Data.Binding("Id")));
             list.ItemContainerStyle=style;
+            // At most a few dozen entries. Keep the full command catalog accessible
+            // to assistive technology even when an item is outside the viewport.
+            VirtualizingPanel.SetIsVirtualizing(list,false);
         }
         AutomationProperties.SetAutomationId(_available,"QuickToolbarAvailable");
         AutomationProperties.SetAutomationId(_selected,"QuickToolbarSelected");
         AutomationProperties.SetAutomationId(_labels,"QuickToolbarLabels");
         _labels.IsChecked=labels;
         var root=new DockPanel{Margin=new Thickness(14)};
-        var footer=new DockPanel{Margin=new Thickness(0,12,0,0)};
-        DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);
+        var footerArea=new StackPanel{Margin=new Thickness(0,12,0,0)};
+        DockPanel.SetDock(footerArea,Dock.Bottom);root.Children.Add(footerArea);
+        _labels.Margin=new Thickness(4,0,4,8);footerArea.Children.Add(_labels);
+        var footer=new DockPanel();footerArea.Children.Add(footer);
         var save=new Button{Content=L("Save"),IsDefault=true,MinWidth=92,Margin=new Thickness(4)};
         AutomationProperties.SetAutomationId(save,"QuickToolbarSave");
         var cancel=new Button{Content=L("Cancel"),IsCancel=true,MinWidth=92,Margin=new Thickness(4)};
@@ -51,7 +57,7 @@ internal sealed class NavigationToolbarEditor:Window
         DockPanel.SetDock(save,Dock.Right);footer.Children.Add(save);
         var reset=new Button{Content=L("Restore defaults"),Margin=new Thickness(4)};
         AutomationProperties.SetAutomationId(reset,"QuickToolbarReset");
-        DockPanel.SetDock(reset,Dock.Left);footer.Children.Add(reset);footer.Children.Add(_labels);
+        DockPanel.SetDock(reset,Dock.Left);footer.Children.Add(reset);
         save.Click+=(_,_)=>DialogResult=true;
         reset.Click+=(_,_)=>{Fill(_defaults);_labels.IsChecked=false;UseDefaults=true;};
         var grid=new Grid();
