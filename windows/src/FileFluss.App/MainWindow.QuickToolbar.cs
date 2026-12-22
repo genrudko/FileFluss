@@ -64,8 +64,11 @@ public partial class MainWindow
         NavigationQuickToolbar.SinglePane=>"Single Pane",
         NavigationQuickToolbar.CopyMode=>"Copy Mode",
         NavigationQuickToolbar.MoveMode=>"Move Mode",
-        NavigationQuickToolbar.Cloud=>"Cloud Accounts",
+        NavigationQuickToolbar.Cloud=>"Cloud",
         nameof(KeyboardCommand.RefreshAll)=>"Refresh",
+        nameof(KeyboardCommand.SyncPanels)=>"Sync",
+        nameof(KeyboardCommand.CompareFolders)=>"Compare",
+        nameof(KeyboardCommand.ToggleHiddenFiles)=>"Hidden Files",
         _=>Enum.TryParse<KeyboardCommand>(id,out var command)?command.DisplayName():id
     });
     private void FitQuickToolbar()
