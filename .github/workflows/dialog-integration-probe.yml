@@ -10,28 +10,42 @@ jobs:
   native-dialog:
     runs-on: windows-2022
     timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [native, ui]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: "10.0.x"
-      - name: Recover original RC6 portable artifact for diagnosis
+      - name: Download exact second RC6 candidate
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh run download 51145890566 --repo $env:GITHUB_REPOSITORY --name FileFluss-win-x64-candidate --dir candidate
+          gh run download 51147168760 --repo $env:GITHUB_REPOSITORY --name FileFluss-win-x64-candidate --dir candidate
           if($LASTEXITCODE -ne 0){exit 1}
           Get-ChildItem candidate
       - name: Build independent fixture
-        run: dotnet build windows/tests/DialogFixture/DialogFixture.csproj -c Release
+        shell: pwsh
+        run: |
+          Copy-Item .github/qualification/rc6/*.cs windows/tests/DialogFixture/
+          Copy-Item .github/qualification/rc6/*.ps1 windows/Packaging/
+          dotnet build windows/tests/DialogFixture/DialogFixture.csproj -c Release
       - name: Exercise actual native file dialogs and recovery
+        if: matrix.probe == 'native'
         shell: powershell
         timeout-minutes: 12
         run: ./windows/Packaging/test-windows-integration.ps1 -Archive (Get-ChildItem candidate/*portable.zip | Select-Object -First 1 -ExpandProperty FullName) -Fixture windows/tests/DialogFixture/bin/Release/net10.0-windows10.0.19041.0/DialogFixture.exe -Evidence artifacts/integration-smoke
+      - name: Exercise actual portable UI and registered cascade
+        if: matrix.probe == 'ui'
+        shell: powershell
+        timeout-minutes: 12
+        run: ./windows/Packaging/test-portable-ui.ps1 -Archive (Get-ChildItem candidate/*portable.zip | Select-Object -First 1 -ExpandProperty FullName) -ShellFixture windows/tests/DialogFixture/bin/Release/net10.0-windows10.0.19041.0/DialogFixture.exe -Evidence artifacts/ui-smoke
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: rc6-dialog-diagnostic-evidence
-          path: artifacts/integration-smoke
+          name: rc6-${{ matrix.probe }}-diagnostic-evidence
+          path: artifacts/
           if-no-files-found: warn
