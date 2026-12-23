@@ -114,7 +114,7 @@ public partial class PanelView
             var folders=rows.Where(i=>i.IsDirectory&&!i.IsSymlink&&i.Role==CloudItemRole.Normal).OrderBy(i=>i.Name,provider.NameComparer).Take(201).ToList();
             foreach(var folder in folders.Take(200))
             {
-                var item=new MenuItem{Header=folder.Name};item.Click+=async (_,_)=>{Main.ActiveSide=vm.Side;await vm.NavigateAsync(segment.Location with{Path=folder.Path});FocusList();};
+                var item=new MenuItem{Header=folder.Name};item.Click+=async (_,_)=>{Main.ActiveSide=vm.Side;await vm.NavigateAsync(segment.Location.AtItem(folder));FocusList();};
                 menu.Items.Add(item);
             }
             if(folders.Count>200)menu.Items.Add(new MenuItem{Header=L("More folders — open this location"),IsEnabled=false});

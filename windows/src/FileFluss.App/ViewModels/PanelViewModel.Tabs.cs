@@ -90,6 +90,7 @@ public sealed partial class PanelViewModel
             if (l.Path == account.EffectiveRootPath || l.Path is "" or "/") return account.DisplayName;
         }
         if (!string.IsNullOrWhiteSpace(state.TitleHint)) return state.TitleHint;
+        if (l.IsPortableDevice && l.Path == "/") return (_services.Hub.For(l) as FileFluss.Core.Providers.PortableDeviceFileProvider)?.Name ?? L("Portable device");
         if (l.IsArchive) return l.ArchiveName;
         if (l.IsLocal && l.Path.Length == 0) return L("This PC");
         var trimmed = l.Path.TrimEnd('/', '\\');

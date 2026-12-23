@@ -38,7 +38,7 @@ public sealed class CloudFileExport
 
     /// <summary>Whether a panel's selection can go to other apps as virtual files: a connected cloud (not an offline index), or the inside of an archive — each entry unpacked as the other app reads it.</summary>
     public static bool CanExport(PanelViewModel panel)
-        => (panel.IsCloud || panel.IsArchive) && panel.Provider is { } provider && VirtualFileSource.CanProvideContents(provider) && panel.Account is not { IsEffectivelyOffline: true };
+        => (panel.IsCloud || panel.IsArchive || panel.Location.IsPortableDevice) && panel.Provider is { } provider && VirtualFileSource.CanProvideContents(provider) && panel.Account is not { IsEffectivelyOffline: true };
 
     // MARK: - Drag
 

@@ -28,6 +28,7 @@ public sealed class AppServices
         Journal=new OperationJournal(dataDirectory);
         Credentials = new DpapiCredentialStore(Path.Combine(dataDirectory, "credentials"));
         Hub = new ProviderHub();
+        PortableDevices = new PortableDeviceCatalog(Hub);
         Accounts = new AccountsService(new AccountStore(Path.Combine(dataDirectory, "accounts.json")), Hub, Credentials);
         Transfers = new TransferCenter();
         Export = new CloudFileExport(Transfers);
@@ -70,6 +71,7 @@ public sealed class AppServices
     public DpapiCredentialStore Credentials { get; }
 
     public ProviderHub Hub { get; }
+    public PortableDeviceCatalog PortableDevices { get; }
 
     public AccountsService Accounts { get; }
 
@@ -101,6 +103,7 @@ public sealed class AppServices
     /// </summary>
     public FileProvider? ProviderFor(PanelLocation location)
     {
+        if (location.IsPortableDevice) return Hub.For(location);
         if (location.IsArchive)
         {
             return Archives.Find(location);

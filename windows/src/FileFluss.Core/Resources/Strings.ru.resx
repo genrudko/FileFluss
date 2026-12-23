@@ -6021,4 +6021,25 @@ RAR — пробное ПО компании RARLAB. После 40 дней ис
   <data name="The update will be verified before installation." xml:space="preserve">
     <value>Перед установкой обновление будет проверено.</value>
   </data>
+  <data name="Portable device" xml:space="preserve">
+    <value>Портативное устройство</value>
+  </data>
+  <data name="Portable device not connected." xml:space="preserve">
+    <value>Портативное устройство не подключено.</value>
+  </data>
+  <data name="Unsupported or ambiguous device file name." xml:space="preserve">
+    <value>Неподдерживаемое или неоднозначное имя файла на устройстве.</value>
+  </data>
+  <data name="Choose a storage folder on the portable device." xml:space="preserve">
+    <value>Выбери папку хранилища портативного устройства.</value>
+  </data>
+  <data name="Incomplete portable device transfer." xml:space="preserve">
+    <value>Передача файла на портативном устройстве не завершена.</value>
+  </data>
+  <data name="File already exists." xml:space="preserve">
+    <value>Файл уже существует.</value>
+  </data>
+  <data name="Directory is not empty." xml:space="preserve">
+    <value>Папка не пуста.</value>
+  </data>
 </root>

@@ -95,7 +95,7 @@ public static class TransferEngine
     {
         var progress = new TransferProgress(OperationFor(request.Source, request.Destination, request.IsMove), request.Items.Count, panel)
         {
-            IsCloudToCloud = !request.Source.IsLocal && !request.Destination.IsLocal && (!ReferenceEquals(request.Source,request.Destination)||request.Options?.VerifyIntegrity==true||(request.Options?.BytesPerSecond??0)>0),
+            IsCloudToCloud = !request.Source.IsLocal && !request.Destination.IsLocal && (!ReferenceEquals(request.Source,request.Destination)||request.Options?.VerifyIntegrity==true||(request.Options?.BytesPerSecond??0)>0||request.Source is PortableDeviceFileProvider),
         };
         progress.SetItems(request.Items);
         progress.ConfigureControls(request.Options?.Normalize().BytesPerSecond??0);
@@ -162,6 +162,9 @@ public static class TransferEngine
         var source = request.Source;
         var destination = request.Destination;
         var sameProvider = ReferenceEquals(source, destination);
+        if (request.Source is PortableDeviceFileProvider || request.Destination is PortableDeviceFileProvider)
+            request = request with { Options = (request.Options ?? new TransferOptions(new TransferFilter())) with
+                { ParallelFiles = 1, VerifyIntegrity = request.IsMove || request.Options?.VerifyIntegrity == true } };
         var options=request.Options?.Normalize();
         using var conflicts=new SemaphoreSlim(1);
         if(options is not null&&request.ResolveConflict is {} ask)

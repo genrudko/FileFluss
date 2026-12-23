@@ -331,7 +331,7 @@ public partial class SidebarView : UserControl
                 menu.Items.Add(new Separator());
                 menu.Items.Add(ContextMenus.Item(L("Remove from Favorites"), Glyphs.Delete, null, () => vm.RemoveFavorite(id)));
                 break;
-            case SidebarEntryKind.Drive when entry.Location is { IsOfflineDrive: false } drive:
+            case SidebarEntryKind.Drive when entry.Location is { IsLocal: true } drive:
                 menu.Items.Add(new Separator());
                 menu.Items.Add(ContextMenus.Item(L("Show in Explorer"), Glyphs.OpenFolder, null, () => ShellFileOperations.OpenFolderInExplorer(drive.Path)));
                 menu.Items.Add(ContextMenus.Item(L("Storage Analysis"), Glyphs.Pie, null, () => Main.Shell.ShowStorageAnalysis(drive)));

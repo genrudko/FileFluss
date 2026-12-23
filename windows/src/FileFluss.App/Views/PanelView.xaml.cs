@@ -956,7 +956,7 @@ public partial class PanelView : UserControl
             menu.Items.Add(item);
         }
 
-        ShellMenus.InsertExtensions(menu,Main,vm);
+        if (!vm.Selection.Any(r => r.Item.NavigationLocation is not null)) ShellMenus.InsertExtensions(menu,Main,vm);
         if (menu.Items.Count == 0)
         {
             e.Handled = true;
@@ -1050,7 +1050,7 @@ public partial class PanelView : UserControl
                 return null;
             }
 
-            return (vm.Location with { Path = row.Path }, row.Name, row);
+            return (vm.Location.AtItem(row.Item), row.Name, row);
         }
 
         if (vm.IsLocal && vm.CurrentPath.Length == 0)
@@ -1110,7 +1110,7 @@ public partial class PanelView : UserControl
         {
             _springRow = null;
             ClearDropHighlight();
-            await vm.NavigateAsync(vm.Location with { Path = row.Path });
+            await vm.NavigateAsync(vm.Location.AtItem(row.Item));
         }
     }
 

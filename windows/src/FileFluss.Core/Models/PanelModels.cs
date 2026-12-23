@@ -74,7 +74,15 @@ public sealed record PanelLocation
 
     /// <summary>A folder on disk (not a cloud account, not an unplugged drive, not inside an archive).</summary>
     [JsonIgnore]
-    public bool IsLocal => !IsCloud && !IsOfflineDrive && !IsArchive;
+    public bool IsPortableDevice => Kind == "portable-device" && DriveId is not null;
+
+    [JsonIgnore]
+    public bool IsLocal => !IsCloud && !IsOfflineDrive && !IsArchive && Kind != "portable-device";
+
+    public static PanelLocation PortableDevice(string id, string path = "/")
+        => new() { Kind = "portable-device", DriveId = id, Path = path };
+
+    public PanelLocation AtItem(CloudFileItem item) => item.NavigationLocation ?? this with { Path = item.Path };
 
     /// <summary>The folder an archive sits in, for "up" out of its root and for what a session remembers.</summary>
     [JsonIgnore]

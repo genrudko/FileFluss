@@ -6021,4 +6021,25 @@ RAR 是 RARLAB 的試用軟體：最多可使用 40 天，之後需要在 rarlab
   <data name="The update will be verified before installation." xml:space="preserve">
     <value>安裝前將驗證更新。</value>
   </data>
+  <data name="Portable device" xml:space="preserve">
+    <value>可攜式裝置</value>
+  </data>
+  <data name="Portable device not connected." xml:space="preserve">
+    <value>可攜式裝置未連線。</value>
+  </data>
+  <data name="Unsupported or ambiguous device file name." xml:space="preserve">
+    <value>裝置上的檔案名稱不受支援或有歧義。</value>
+  </data>
+  <data name="Choose a storage folder on the portable device." xml:space="preserve">
+    <value>請選擇可攜式裝置上的儲存資料夾。</value>
+  </data>
+  <data name="Incomplete portable device transfer." xml:space="preserve">
+    <value>可攜式裝置傳輸未完成。</value>
+  </data>
+  <data name="File already exists." xml:space="preserve">
+    <value>檔案已存在。</value>
+  </data>
+  <data name="Directory is not empty." xml:space="preserve">
+    <value>資料夾非空。</value>
+  </data>
 </root>

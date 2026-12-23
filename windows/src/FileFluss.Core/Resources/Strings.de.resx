@@ -6021,4 +6021,25 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="The update will be verified before installation." xml:space="preserve">
     <value>Das Update wird vor der Installation überprüft.</value>
   </data>
+  <data name="Portable device" xml:space="preserve">
+    <value>Tragbares Gerät</value>
+  </data>
+  <data name="Portable device not connected." xml:space="preserve">
+    <value>Tragbares Gerät nicht verbunden.</value>
+  </data>
+  <data name="Unsupported or ambiguous device file name." xml:space="preserve">
+    <value>Nicht unterstützter oder mehrdeutiger Dateiname auf dem Gerät.</value>
+  </data>
+  <data name="Choose a storage folder on the portable device." xml:space="preserve">
+    <value>Wähle einen Speicherordner auf dem tragbaren Gerät.</value>
+  </data>
+  <data name="Incomplete portable device transfer." xml:space="preserve">
+    <value>Unvollständige Übertragung auf dem tragbaren Gerät.</value>
+  </data>
+  <data name="File already exists." xml:space="preserve">
+    <value>Die Datei existiert bereits.</value>
+  </data>
+  <data name="Directory is not empty." xml:space="preserve">
+    <value>Das Verzeichnis ist nicht leer.</value>
+  </data>
 </root>

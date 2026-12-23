@@ -1095,3 +1095,10 @@
 "Select the portable ZIP with its matching signed JSON manifest in the same folder." = "請選取可攜版 ZIP 檔案，並確保同一資料夾內有對應的已簽章 JSON 資訊清單。";
 "No signed portable package is available. You can open the release page, but automatic installation is disabled." = "沒有可用的已簽章可攜版套件。可以開啟發行頁面，但自動安裝已停用。";
 "The update will be verified before installation." = "安裝前將驗證更新。";
+"Portable device" = "可攜式裝置";
+"Portable device not connected." = "可攜式裝置未連線。";
+"Unsupported or ambiguous device file name." = "裝置上的檔案名稱不受支援或有歧義。";
+"Choose a storage folder on the portable device." = "請選擇可攜式裝置上的儲存資料夾。";
+"Incomplete portable device transfer." = "可攜式裝置傳輸未完成。";
+"File already exists." = "檔案已存在。";
+"Directory is not empty." = "資料夾非空。";

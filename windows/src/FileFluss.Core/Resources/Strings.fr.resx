@@ -6021,4 +6021,25 @@ Faire confiance à cette clé et se connecter ?</value>
   <data name="The update will be verified before installation." xml:space="preserve">
     <value>La mise à jour sera vérifiée avant son installation.</value>
   </data>
+  <data name="Portable device" xml:space="preserve">
+    <value>Appareil portable</value>
+  </data>
+  <data name="Portable device not connected." xml:space="preserve">
+    <value>Appareil portable non connecté.</value>
+  </data>
+  <data name="Unsupported or ambiguous device file name." xml:space="preserve">
+    <value>Nom de fichier non pris en charge ou ambigu sur l’appareil.</value>
+  </data>
+  <data name="Choose a storage folder on the portable device." xml:space="preserve">
+    <value>Choisissez un dossier de stockage sur l’appareil portable.</value>
+  </data>
+  <data name="Incomplete portable device transfer." xml:space="preserve">
+    <value>Transfert incomplet sur l’appareil portable.</value>
+  </data>
+  <data name="File already exists." xml:space="preserve">
+    <value>Le fichier existe déjà.</value>
+  </data>
+  <data name="Directory is not empty." xml:space="preserve">
+    <value>Le dossier n’est pas vide.</value>
+  </data>
 </root>

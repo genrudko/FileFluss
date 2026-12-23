@@ -126,7 +126,7 @@ public sealed class SidebarEntry : Observable
     /// <summary>A vault takes drops only while it is unlocked on a connected account (macOS too).</summary>
     public bool IsVaultOpen { get; init; }
 
-    public bool AcceptsDrops => Location is not null && Kind != SidebarEntryKind.AddAccount && !(Account?.ProviderType.IsReadOnly() ?? false) && !IsOffline
+    public bool AcceptsDrops => Location is not null && !(Location.IsPortableDevice && Location.Path == "/") && Kind != SidebarEntryKind.AddAccount && !(Account?.ProviderType.IsReadOnly() ?? false) && !IsOffline
                                 && (Kind != SidebarEntryKind.Vault || IsVaultOpen);
 
     /// <summary>What screen readers announce for the row.</summary>
@@ -320,6 +320,8 @@ public sealed class SidebarViewModel : Observable
             SidebarFavorite entry;
             if (location.IsCloud && _services.Accounts.Find(location.AccountId!.Value) is { } account)
                 entry = SidebarFavorite.ForCloud($"{name} ({account.ProviderType.DisplayName()})", account.ProviderType, account.Id, location.Path);
+            else if (location.IsPortableDevice)
+                entry = new SidebarFavorite { DisplayName = name, Location = location, Icon = "folder" };
             else if (location.IsLocal)
                 entry = SidebarFavorite.ForLocal(name, "folder", location.Path);
             else
@@ -529,7 +531,21 @@ public sealed class SidebarViewModel : Observable
             });
         }
 
+        RefreshPortableRows();
         UpdateIndexingBadges();
+        UpdateSelection();
+    }
+
+    internal void RefreshPortableRows()
+    {
+        foreach (var entry in Drives.Where(e => e.Location?.IsPortableDevice == true).ToArray())
+            Drives.Remove(entry);
+        foreach (var device in _services.Hub.PortableDevices)
+            Drives.Add(new SidebarEntry
+            {
+                Kind = SidebarEntryKind.Drive, Title = device.Name, Glyph = Glyphs.Usb,
+                Location = PanelLocation.PortableDevice(device.DeviceId), ToolTip = L("Portable device"),
+            });
         UpdateSelection();
     }
 
@@ -653,12 +669,14 @@ public sealed class SidebarViewModel : Observable
         foreach (var entry in Favorites.Concat(Drives).Concat(Accounts).Concat(Vaults))
         {
             entry.IsSelected = false;
-            if (entry.Location is not { } target || target.AccountId != location.AccountId || target.IsOfflineDrive != location.IsOfflineDrive)
+            if (entry.Location is not { } target || target.AccountId != location.AccountId || target.IsOfflineDrive != location.IsOfflineDrive || target.IsPortableDevice != location.IsPortableDevice)
             {
                 continue;
             }
 
-            var matches = location.IsOfflineDrive ? target.DriveId == location.DriveId
+            var matches = location.IsPortableDevice ? target.DriveId == location.DriveId &&
+                (target.Path == "/" || target.Path.Equals(location.Path, StringComparison.OrdinalIgnoreCase) || location.Path.StartsWith(target.Path.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase))
+                : location.IsOfflineDrive ? target.DriveId == location.DriveId
                 : location.IsCloud
                 ? (entry.Kind == SidebarEntryKind.Account || string.Equals(Core.IO.CloudPath.Normalize(target.Path), Core.IO.CloudPath.Normalize(location.Path), StringComparison.Ordinal))
                 : IsSameOrParentLocal(target.Path, location.Path);

@@ -406,15 +406,17 @@ public sealed partial class PanelViewModel : Observable
     public string CurrentPath => _location.Path;
 
     /// <summary>Read-only: a camera, a source that is offline, the inside of an archive.</summary>
-    public bool IsReadOnly => IsOffline || _location.IsOfflineDrive || _location.IsArchive || (Account is { } account && (account.ProviderType.IsReadOnly() || account.IsEffectivelyOffline));
+    public bool IsReadOnly => (_location.IsPortableDevice && (_provider is null || CurrentPath == "/")) || IsOffline || _location.IsOfflineDrive || _location.IsArchive || (Account is { } account && (account.ProviderType.IsReadOnly() || account.IsEffectivelyOffline));
 
     private bool _folderSearchActive;
     public bool FolderSearchActive {get=>_folderSearchActive;internal set{if(Set(ref _folderSearchActive,value))OnPropertyChanged(nameof(CanCreateFolders));}}
 
-    public bool CanCreateFolders => !FolderSearchActive && ( IsLocal ? CurrentPath.Length > 0 : Account?.ProviderType.CanCreateFolders() == true && !IsReadOnly);
+    public bool CanCreateFolders => !FolderSearchActive && ( IsLocal ? CurrentPath.Length > 0 : (_location.IsPortableDevice || Account?.ProviderType.CanCreateFolders() == true) && !IsReadOnly);
 
     /// <summary>The current folder's name, for window titles and prompts.</summary>
-    public string Title => _provider is null ? string.Empty
+    public string Title => _location.IsPortableDevice && (CurrentPath == "/" || _provider is null)
+        ? (_provider as PortableDeviceFileProvider)?.Name ?? L("Portable device")
+        : _provider is null ? string.Empty
         : IsCloud && _provider.IsRoot(CurrentPath) ? Account?.DisplayName ?? string.Empty
         : _location.IsOfflineDrive && _provider.IsRoot(CurrentPath) ? OfflineDriveName
         : _location.IsArchive && _provider.IsRoot(CurrentPath) ? _location.ArchiveName
@@ -816,7 +818,7 @@ public sealed partial class PanelViewModel : Observable
 
     public bool CanGoForward => _historyIndex >= 0 && _historyIndex < _history.Count - 1;
 
-    public bool CanGoUp => _provider is not null && (!_provider.IsRoot(CurrentPath) || _location.IsArchive);
+    public bool CanGoUp => _location.IsPortableDevice || _provider is not null && (!_provider.IsRoot(CurrentPath) || _location.IsArchive);
 
     // MARK: - Navigation
 
@@ -920,10 +922,37 @@ public sealed partial class PanelViewModel : Observable
     /// arrives, not when it was asked for: on a slow share the user may have moved on meanwhile.
     /// </summary>
     public async Task RefreshAsync(bool quiet = false)
-        => await LoadAsync(null, quiet);
+    {
+        if (!quiet && (_location.IsPortableDevice || (_location.IsLocal && CurrentPath.Length == 0)))
+            _ = _services.PortableDevices.RefreshAsync();
+        if (_location.IsPortableDevice) _provider = _services.ProviderFor(_location);
+        await LoadAsync(null, quiet);
+    }
+
+    internal async Task PortableDevicesChangedAsync()
+    {
+        if (_location.IsPortableDevice)
+        {
+            var next = _services.ProviderFor(_location);
+            if (!ReferenceEquals(next, _provider))
+            {
+                _provider = next;
+                OnPropertyChanged(nameof(Provider));
+                OnPropertyChanged(nameof(Breadcrumbs));
+                OnPropertyChanged(nameof(Title));
+                UpdateActiveTabTitle();
+                OnPropertyChanged(nameof(CanCreateFolders));
+                OnPropertyChanged(nameof(IsReadOnly));
+                await LoadAsync(null, false);
+            }
+        }
+        else if (_location.IsLocal && CurrentPath.Length == 0) await LoadAsync(null, true);
+    }
 
     public Task GoUpAsync()
     {
+        if (_location.IsPortableDevice && (CurrentPath == "/" || _provider is null))
+            return NavigateCoreAsync(PanelLocation.Local(string.Empty), addToHistory: true, []);
         if (_location.IsArchive && (_provider is null || _provider.IsRoot(CurrentPath)))
         {
             // Out of the archive's root: back to its folder, with the archive selected.
@@ -1022,7 +1051,7 @@ public sealed partial class PanelViewModel : Observable
             {
                 // Local panels always have a provider; this is an account removed meanwhile.
                 NeedsReauthentication = false;
-                Error = IsCloud ? L("Cloud account not connected") : null;
+                Error = _location.IsPortableDevice ? L("Portable device not connected.") : IsCloud ? L("Cloud account not connected") : null;
                 ClearRows();
                 IsLoading = false;
                 return;
@@ -1081,6 +1110,10 @@ public sealed partial class PanelViewModel : Observable
             // Started on the thread pool: a provider's synchronous first steps (reading its
             // credentials, a token refresh, an SSH handshake) must not run on the UI thread.
             var items = await Task.Run(() => provider.ListDirectoryAsync(location.Path, ct), ct);
+            if (location.IsLocal && location.Path.Length == 0)
+                items = items.Concat(_services.Hub.PortableDevices.Select(d =>
+                    new CloudFileItem(d.DeviceId, d.Name, d.DeviceId, true, 0, CloudFileItem.UnknownDate)
+                    { NavigationLocation = PanelLocation.PortableDevice(d.DeviceId), Role = CloudItemRole.VirtualContainer, KindOverride = L("Portable device") })).ToArray();
             if (generation != _loadGeneration)
             {
                 return;
@@ -1536,13 +1569,14 @@ public sealed partial class PanelViewModel : Observable
         var rows = new List<FileRowViewModel>(items.Count);
         foreach (var item in items)
         {
-            if (byName.TryGetValue(item.Name, out var old) && old.CanReuseFor(item, isLocal, hideExtension, previewSource))
+            bool localItem = isLocal && item.NavigationLocation is null;
+            if (byName.TryGetValue(item.Name, out var old) && old.CanReuseFor(item, localItem, hideExtension, previewSource))
             {
                 rows.Add(old);
             }
             else
             {
-                rows.Add(new FileRowViewModel(item, isLocal, hideExtension, previewSource) { FolderSize = old?.FolderSize });
+                rows.Add(new FileRowViewModel(item, localItem, hideExtension, previewSource) { FolderSize = old?.FolderSize });
             }
         }
 
@@ -1596,6 +1630,11 @@ public sealed partial class PanelViewModel : Observable
             if (IsOffline || location.IsOfflineDrive)
             {
                 // Nothing to ask: the source is not reachable, and that is the point.
+            }
+            else if (location.IsPortableDevice && _provider is PortableDeviceFileProvider device && location.Path != "/")
+            {
+                if (await device.CapacityAsync(location.Path) is { } capacity)
+                    text = LocalVolumeFormatter.Summary(capacity.Free, capacity.Total);
             }
             else if (location.AccountId is { } id)
             {
@@ -1792,7 +1831,18 @@ public sealed partial class PanelViewModel : Observable
     private List<(string Title, PanelLocation Location)> CrumbsFor(PanelLocation location)
     {
         var segments = new List<(string Title, PanelLocation Location)>();
-        if (location.IsOfflineDrive)
+        if (location.IsPortableDevice)
+        {
+            segments.Add((L("This PC"), PanelLocation.Local(string.Empty)));
+            segments.Add(((_services.Hub.For(location) as PortableDeviceFileProvider)?.Name ?? L("Portable device"), location with { Path = "/" }));
+            var accumulated = "/";
+            foreach (var part in Core.IO.CloudPath.Components(location.Path))
+            {
+                accumulated = Core.IO.CloudPath.Combine(accumulated, part);
+                segments.Add((part, location with { Path = accumulated }));
+            }
+        }
+        else if (location.IsOfflineDrive)
         {
             var root = location with { Path = "/" };
             segments.Add((OfflineDriveName, root));

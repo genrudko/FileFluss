@@ -84,6 +84,13 @@ public sealed partial class MainViewModel : Observable
         Right = new PanelViewModel(PanelSide.Right, services);
         LeftSidebar = new SidebarViewModel(PanelSide.Left, Left, services);
         RightSidebar = new SidebarViewModel(PanelSide.Right, Right, services);
+        services.PortableDevices.Changed += (_, _) =>
+        {
+            LeftSidebar.RefreshPortableRows();
+            RightSidebar.RefreshPortableRows();
+            _ = Left.PortableDevicesChangedAsync();
+            _ = Right.PortableDevicesChangedAsync();
+        };
         Left.ReloadAccountPanels = Right.ReloadAccountPanels = ReloadCloudPanelsAsync;
         services.Transfers.All.CollectionChanged += (_, _) => OnPropertyChanged(nameof(Transfers));
         services.Accounts.AccountRemoved += (_, id) => OnAccountRemovedAsync(id).Forget("leaving a removed account");
@@ -273,6 +280,7 @@ public sealed partial class MainViewModel : Observable
                 var drives = _services.Search.Drives;
                 usable = await Task.Run(() => drives.Find(target.DriveId!) is not null);
             }
+            else if (target.IsPortableDevice) usable = true;
             else if (target.IsCloud)
             {
                 usable = _services.Hub.Get(target.AccountId!.Value) is not null;
@@ -324,6 +332,7 @@ public sealed partial class MainViewModel : Observable
     {
         var panel = ActivePanel;
         var selected = panel.Selection.Count;
+        if (panel.Selection.Any(r => r.Item.NavigationLocation is not null) && command is KeyboardCommand.Rename or KeyboardCommand.Duplicate or KeyboardCommand.CutFiles or KeyboardCommand.MoveToOtherPanel or KeyboardCommand.DeleteToTrash or KeyboardCommand.CopyFiles or KeyboardCommand.CopyToOtherPanel) return false;
         return CanExecute(command) && command switch
         {
             KeyboardCommand.NewFolder => panel.CanCreateFolders,
@@ -352,6 +361,7 @@ public sealed partial class MainViewModel : Observable
         }
 
         var panel = ActivePanel;
+        if (panel.Selection.Any(r => r.Item.NavigationLocation is not null) && command is KeyboardCommand.Rename or KeyboardCommand.Duplicate or KeyboardCommand.CutFiles or KeyboardCommand.MoveToOtherPanel or KeyboardCommand.DeleteToTrash or KeyboardCommand.CopyFiles or KeyboardCommand.CopyToOtherPanel) return;
         try
         {
             switch (command)
@@ -399,7 +409,7 @@ public sealed partial class MainViewModel : Observable
                 case KeyboardCommand.OpenInOtherPanel:
                     if (panel.Selection.FirstOrDefault() is { IsDirectory: true } folder)
                     {
-                        await OtherPanel.NavigateAsync(panel.Location with { Path = folder.Path });
+                        await OtherPanel.NavigateAsync(panel.Location.AtItem(folder.Item));
                     }
 
                     break;
@@ -550,7 +560,7 @@ public sealed partial class MainViewModel : Observable
 
         if (row.IsDirectory)
         {
-            await panel.NavigateAsync(panel.Location with { Path = row.Path });
+            await panel.NavigateAsync(panel.Location.AtItem(row.Item));
             Shell.FocusPanel(panel.Side);
             return;
         }
@@ -860,7 +870,7 @@ public sealed partial class MainViewModel : Observable
     /// </summary>
     private async Task<OpenedCopy?> SharedCachedCopyAsync(PanelViewModel panel, CloudFileItem item, CancellationToken cancellationToken)
     {
-        if (panel.Location.AccountId is not { } accountId)
+        if ((panel.Location.AccountId ?? (panel.Provider as PortableDeviceFileProvider)?.CacheId) is not { } accountId)
         {
             return null;
         }
@@ -912,7 +922,7 @@ public sealed partial class MainViewModel : Observable
             {
                 foreach (var shown in new[] { Left, Right })
                 {
-                    if (shown.Location.AccountId == accountId && !shown.Location.IsArchive && shown.CurrentPath == folder)
+                    if ((ReferenceEquals(shown.Provider,provider) || accountId is not null && shown.Location.AccountId == accountId) && !shown.Location.IsArchive && shown.CurrentPath == folder)
                     {
                         _ = shown.RefreshAsync(quiet: true);
                     }
@@ -943,7 +953,7 @@ public sealed partial class MainViewModel : Observable
     /// </summary>
     private async Task<OpenedCopy?> CachedCopyAsync(PanelViewModel panel, CloudFileItem item, CancellationToken cancellationToken)
     {
-        if (panel.Provider is not { } provider || panel.Location.AccountId is not { } accountId)
+        if (panel.Provider is not { } provider || (panel.Location.AccountId ?? (provider as PortableDeviceFileProvider)?.CacheId) is not { } accountId)
         {
             return null;
         }
@@ -1071,7 +1081,7 @@ public sealed partial class MainViewModel : Observable
     {
         var source = ActivePanel;
         var items = source.SelectedItems;
-        if (items.Count == 0)
+        if (items.Count == 0 || items.Any(i => i.NavigationLocation is not null))
         {
             return;
         }
@@ -1088,7 +1098,7 @@ public sealed partial class MainViewModel : Observable
     /// </summary>
     public async Task TransferAsync(FileProvider? source, IReadOnlyList<CloudFileItem> items, PanelLocation destination, bool isMove, PanelSide panel,TransferOptions? options=null,bool preserveDates=true,bool showDetails=false)
     {
-        if (source is null || items.Count == 0)
+        if (source is null || items.Count == 0 || items.Any(i => i.NavigationLocation is not null))
         {
             return;
         }
@@ -1099,7 +1109,7 @@ public sealed partial class MainViewModel : Observable
             isMove = false;
         }
 
-        if (destination.IsOfflineDrive || destination.IsArchive)
+        if (destination.IsOfflineDrive || destination.IsArchive || destination.IsPortableDevice && destination.Path == "/")
         {
             MessageDialog.Error(Shell.Window, L("Transfer"), L("This location is read-only."));
             return;
@@ -1108,7 +1118,7 @@ public sealed partial class MainViewModel : Observable
         var target = _services.Hub.For(destination);
         if (target is null)
         {
-            MessageDialog.Error(Shell.Window, L("Transfer"), L("Cloud account not connected"));
+            MessageDialog.Error(Shell.Window, L("Transfer"), destination.IsPortableDevice ? L("Portable device not connected.") : L("Cloud account not connected"));
             return;
         }
 
@@ -1235,7 +1245,7 @@ public sealed partial class MainViewModel : Observable
     {
         foreach (var panel in new[] { Left, Right })
         {
-            if (ReferenceEquals(panel.Provider, source) || panel.Location.AccountId == destination.AccountId)
+            if (ReferenceEquals(panel.Provider, source) || ReferenceEquals(panel.Provider, _services.Hub.For(destination)) || destination.AccountId is not null && panel.Location.AccountId == destination.AccountId)
             {
                 _ = panel.RefreshAsync(quiet: true);
             }
@@ -1414,7 +1424,7 @@ public sealed partial class MainViewModel : Observable
     public void CaptureClipboard(PanelViewModel panel, bool isCut)
     {
         var items = panel.SelectedItems;
-        if (items.Count == 0 || panel.Provider is null)
+        if (items.Count == 0 || panel.Provider is null || items.Any(i => i.NavigationLocation is not null))
         {
             return;
         }

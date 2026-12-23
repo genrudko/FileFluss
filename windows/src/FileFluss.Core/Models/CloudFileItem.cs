@@ -74,6 +74,8 @@ public sealed record CloudFileItem
     /// <summary>Overrides the default folder/file glyph for synthetic entries (e.g. "drive").</summary>
     public string? IconOverride { get; init; }
 
+    public PanelLocation? NavigationLocation { get; init; }
+
     public CloudItemRole Role { get; init; } = CloudItemRole.Normal;
 
     /// <summary>

@@ -90,6 +90,7 @@ public partial class MainWindow : Window, IShell
         {
             ApplyActivePanel();
             View(_vm.ActiveSide).FocusList();
+            _ = services.PortableDevices.RefreshAsync();
         };
         var storageTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
         storageTimer.Tick += (_, _) =>
@@ -107,6 +108,7 @@ public partial class MainWindow : Window, IShell
         Closing += OnClosing;
         SourceInitialized += (_, _) => DeviceNotifications.Register(this, () =>
         {
+            _ = services.PortableDevices.RefreshAsync();
             vm.LeftSidebar.RebuildDrives();
             vm.RightSidebar.RebuildDrives();
 

@@ -6021,4 +6021,25 @@ Ahora: {2}
   <data name="The update will be verified before installation." xml:space="preserve">
     <value>La actualización se verificará antes de instalarla.</value>
   </data>
+  <data name="Portable device" xml:space="preserve">
+    <value>Dispositivo portátil</value>
+  </data>
+  <data name="Portable device not connected." xml:space="preserve">
+    <value>Dispositivo portátil no conectado.</value>
+  </data>
+  <data name="Unsupported or ambiguous device file name." xml:space="preserve">
+    <value>Nombre de archivo no compatible o ambiguo en el dispositivo.</value>
+  </data>
+  <data name="Choose a storage folder on the portable device." xml:space="preserve">
+    <value>Elige una carpeta de almacenamiento del dispositivo portátil.</value>
+  </data>
+  <data name="Incomplete portable device transfer." xml:space="preserve">
+    <value>Transferencia incompleta en el dispositivo portátil.</value>
+  </data>
+  <data name="File already exists." xml:space="preserve">
+    <value>El archivo ya existe.</value>
+  </data>
+  <data name="Directory is not empty." xml:space="preserve">
+    <value>La carpeta no está vacía.</value>
+  </data>
 </root>

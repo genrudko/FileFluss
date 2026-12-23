@@ -1086,3 +1086,10 @@
 "Select the portable ZIP with its matching signed JSON manifest in the same folder." = "Select the portable ZIP with its matching signed JSON manifest in the same folder.";
 "No signed portable package is available. You can open the release page, but automatic installation is disabled." = "No signed portable package is available. You can open the release page, but automatic installation is disabled.";
 "The update will be verified before installation." = "The update will be verified before installation.";
+"Portable device" = "Portable device";
+"Portable device not connected." = "Portable device not connected.";
+"Unsupported or ambiguous device file name." = "Unsupported or ambiguous device file name.";
+"Choose a storage folder on the portable device." = "Choose a storage folder on the portable device.";
+"Incomplete portable device transfer." = "Incomplete portable device transfer.";
+"File already exists." = "File already exists.";
+"Directory is not empty." = "Directory is not empty.";

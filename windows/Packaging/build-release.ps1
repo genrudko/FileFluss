@@ -90,6 +90,8 @@ function Assert-Publish([string] $Folder, [string] $Arch) {
         'FileFluss.Core.dll',
         'FileFluss.Updater.exe',
         'SMBLibrary.dll',
+        'MediaDevices.dll',
+        'Assets\MediaDevices-LICENSE.txt',
         'libnfs.dll',
         'filefluss_nfs.dll',
         'ThirdParty\NETWORK-NOTICES.txt',

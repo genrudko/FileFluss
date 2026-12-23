@@ -1086,3 +1086,10 @@
 "Select the portable ZIP with its matching signed JSON manifest in the same folder." = "Selecciona el ZIP portátil con su manifiesto JSON firmado correspondiente en la misma carpeta.";
 "No signed portable package is available. You can open the release page, but automatic installation is disabled." = "No hay un paquete portátil firmado disponible. Puedes abrir la página de la versión, pero la instalación automática está desactivada.";
 "The update will be verified before installation." = "La actualización se verificará antes de instalarla.";
+"Portable device" = "Dispositivo portátil";
+"Portable device not connected." = "Dispositivo portátil no conectado.";
+"Unsupported or ambiguous device file name." = "Nombre de archivo no compatible o ambiguo en el dispositivo.";
+"Choose a storage folder on the portable device." = "Elige una carpeta de almacenamiento del dispositivo portátil.";
+"Incomplete portable device transfer." = "Transferencia incompleta en el dispositivo portátil.";
+"File already exists." = "El archivo ya existe.";
+"Directory is not empty." = "La carpeta no está vacía.";

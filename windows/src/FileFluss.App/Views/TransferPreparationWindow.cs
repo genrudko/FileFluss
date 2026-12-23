@@ -15,7 +15,7 @@ namespace FileFluss.App.Views;
 internal sealed record PreparedTransfer(PanelLocation Destination,bool IsMove,bool PreserveDates,TransferOptions Options);
 internal sealed class TransferPreparationWindow : Window
 {
-    private sealed record Target(string Name,Guid? Id,FileProvider Provider);
+    private sealed record Target(string Name,Guid? Id,FileProvider Provider,string? DeviceId=null);
     private readonly FileProvider _source;
     private readonly IReadOnlyList<CloudFileItem> _items;
     private readonly ComboBox _target=new(){DisplayMemberPath="Name",MinWidth=220};
@@ -52,7 +52,10 @@ internal sealed class TransferPreparationWindow : Window
         foreach(var account in main.Services.Accounts.Accounts)
             if(!account.IsEffectivelyOffline&&!account.ProviderType.IsReadOnly()&&main.Services.Accounts.ProviderFor(account.Id) is {} p)
                 targets.Add(new(account.DisplayName,account.Id,p));
-        _target.ItemsSource=targets;_target.SelectedItem=targets.FirstOrDefault(x=>x.Id==initial.AccountId)??targets[0];
+        foreach (var device in main.Services.Hub.PortableDevices)
+            targets.Add(new(device.Name,null,device,device.DeviceId));
+        bool SameTarget(Target t) => t.Id == initial.AccountId && t.DeviceId == (initial.IsPortableDevice ? initial.DriveId : null);
+        _target.ItemsSource=targets;_target.SelectedItem=targets.FirstOrDefault(SameTarget)??targets[0];
         _path.Text=initial.IsLocal&&initial.Path.Length==0?Environment.GetFolderPath(Environment.SpecialFolder.UserProfile):initial.Path;
         foreach(var (value,key) in new[]{(TransferConflictPolicy.Ask,"Ask each time"),(TransferConflictPolicy.Replace,"Replace"),(TransferConflictPolicy.Skip,"Skip"),(TransferConflictPolicy.KeepBoth,"Keep Both"),(TransferConflictPolicy.Newer,"Replace if newer")})
             _policy.Items.Add(new ComboBoxItem{Content=L(key),Tag=value});
@@ -73,10 +76,10 @@ internal sealed class TransferPreparationWindow : Window
         var root=new DockPanel();var footer=new WrapPanel{Margin=new Thickness(12),HorizontalAlignment=HorizontalAlignment.Right};
         foreach(var b in new[]{_calculate,_queue,_start,_cancel}){b.Margin=new Thickness(4);b.Padding=new Thickness(12,6,12,6);footer.Children.Add(b);}
         DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);root.Children.Add(new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});Content=root;
-        _target.SelectionChanged+=(_,_)=>{_path.Text=(_target.SelectedItem as Target)?.Id is {} id?(id==_initial.AccountId?_initial.Path:"/"):(initial.IsLocal&&initial.Path.Length>0?initial.Path:Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));_browse.IsEnabled=(_target.SelectedItem as Target)?.Id is null;Invalidate();};
+        _target.SelectionChanged+=(_,_)=>{if(_target.SelectedItem is Target t){_path.Text=t.Provider.IsLocal?(initial.IsLocal&&initial.Path.Length>0?initial.Path:Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)):(SameTarget(t)?_initial.Path:"/");_browse.IsEnabled=t.Provider.IsLocal;}Invalidate();};
         void UpdateParallel(){_parallel.IsEnabled=_target.SelectedItem is Target t&&_source.IsLocal!=t.Provider.IsLocal&&(_source is CloudProvider||t.Provider is CloudProvider);}
         _target.SelectionChanged+=(_,_)=>UpdateParallel();UpdateParallel();
-        _browse.IsEnabled=(_target.SelectedItem as Target)?.Id is null;
+        _browse.IsEnabled=(_target.SelectedItem as Target)?.Provider.IsLocal == true;
         _browse.Click+=(_,_)=>{var d=new Microsoft.Win32.OpenFolderDialog();if(Directory.Exists(_path.Text))d.InitialDirectory=_path.Text;if(d.ShowDialog(this)==true)_path.Text=d.FolderName;};
         foreach(var t in new[]{_path,_include,_exclude,_min,_max,_rate})t.TextChanged+=(_,_)=>Invalidate();
         _after.SelectedDateChanged+=(_,_)=>Invalidate();_before.SelectedDateChanged+=(_,_)=>Invalidate();
@@ -91,8 +94,9 @@ internal sealed class TransferPreparationWindow : Window
     {
         var t=(Target?)_target.SelectedItem??throw new InvalidOperationException(L("Select a destination."));
         string path=_path.Text.Trim();
-        if(t.Id is null){if(!Path.IsPathFullyQualified(path))throw new ArgumentException(L("Enter an absolute path."));path=Path.GetFullPath(path);}
+        if(t.Provider.IsLocal){if(!Path.IsPathFullyQualified(path))throw new ArgumentException(L("Enter an absolute path."));path=Path.GetFullPath(path);}
         else{if(!path.StartsWith('/')||CloudPath.IsTraversalName(path)||path.Any(char.IsControl))throw new ArgumentException(L("Enter an absolute path."));path=CloudPath.Normalize(path);}
+        if(t.DeviceId is not null && path == "/") throw new ArgumentException(L("Choose a storage folder on the portable device."));
         long? Num(TextBox b){if(string.IsNullOrWhiteSpace(b.Text))return null;if(!long.TryParse(b.Text,out long n)||n<0)throw new ArgumentException(L("Invalid number."));return n;}
         var filter=new TransferFilter(_include.Text,_exclude.Text,Num(_min),Num(_max),_after.SelectedDate is {} a?new DateTimeOffset(a):null,_before.SelectedDate is {} z?new DateTimeOffset(z.Date.AddTicks(TimeSpan.TicksPerDay-1)):null);
         _=filter.Compile();
@@ -102,7 +106,7 @@ internal sealed class TransferPreparationWindow : Window
         long rate=Num(_rate)??0;if(rate>10L*1024*1024)throw new ArgumentException(L("Invalid number."));
         var opt=new TransferOptions(filter,_verify.IsChecked==true,(int)(_parallel.SelectedItem??4),rate*1024,
             (TransferConflictPolicy)((ComboBoxItem)_policy.SelectedItem).Tag,queue);
-        return (t,new(t.Id is {} id?PanelLocation.Cloud(id,path):PanelLocation.Local(path),move,_preserve.IsChecked==true,opt));
+        return (t,new(t.DeviceId is {} deviceId?PanelLocation.PortableDevice(deviceId,path):t.Id is {} id?PanelLocation.Cloud(id,path):PanelLocation.Local(path),move,_preserve.IsChecked==true,opt));
     }
     private async Task CalculateAsync()
     {

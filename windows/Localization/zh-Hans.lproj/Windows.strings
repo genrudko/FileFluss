@@ -1094,3 +1094,10 @@
 "Select the portable ZIP with its matching signed JSON manifest in the same folder." = "请选择便携版 ZIP 文件，并确保同一文件夹内有对应的已签名 JSON 清单。";
 "No signed portable package is available. You can open the release page, but automatic installation is disabled." = "没有可用的已签名便携版软件包。可以打开发行页面，但自动安装已禁用。";
 "The update will be verified before installation." = "安装前将验证更新。";
+"Portable device" = "便携设备";
+"Portable device not connected." = "便携设备未连接。";
+"Unsupported or ambiguous device file name." = "设备上的文件名不受支持或有歧义。";
+"Choose a storage folder on the portable device." = "请选择便携设备上的存储文件夹。";
+"Incomplete portable device transfer." = "便携设备传输未完成。";
+"File already exists." = "文件已存在。";
+"Directory is not empty." = "文件夹非空。";

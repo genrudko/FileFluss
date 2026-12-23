@@ -2026,3 +2026,10 @@
 "Select the portable ZIP with its matching signed JSON manifest in the same folder." = "Выбери ZIP-архив portable-версии. Соответствующий подписанный манифест JSON должен находиться в той же папке.";
 "No signed portable package is available. You can open the release page, but automatic installation is disabled." = "Подписанный пакет portable-версии недоступен. Можно открыть страницу выпуска, но автоматическая установка отключена.";
 "The update will be verified before installation." = "Перед установкой обновление будет проверено.";
+"Portable device" = "Портативное устройство";
+"Portable device not connected." = "Портативное устройство не подключено.";
+"Unsupported or ambiguous device file name." = "Неподдерживаемое или неоднозначное имя файла на устройстве.";
+"Choose a storage folder on the portable device." = "Выбери папку хранилища портативного устройства.";
+"Incomplete portable device transfer." = "Передача файла на портативном устройстве не завершена.";
+"File already exists." = "Файл уже существует.";
+"Directory is not empty." = "Папка не пуста.";

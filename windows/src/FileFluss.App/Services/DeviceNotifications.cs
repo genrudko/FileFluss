@@ -13,6 +13,7 @@ namespace FileFluss.App.Services;
 public static class DeviceNotifications
 {
     private const int WmDeviceChange = 0x0219;
+    private const int DbtDevnodesChanged = 7;
     private const int DbtDeviceArrival = 0x8000;
     private const int DbtDeviceRemoveComplete = 0x8004;
 
@@ -36,7 +37,7 @@ public static class DeviceNotifications
         var source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle);
         source?.AddHook((nint hwnd, int message, nint wParam, nint lParam, ref bool handled) =>
         {
-            if (message == WmDeviceChange && (wParam == DbtDeviceArrival || wParam == DbtDeviceRemoveComplete))
+            if (message == WmDeviceChange && (wParam == DbtDeviceArrival || wParam == DbtDeviceRemoveComplete || wParam == DbtDevnodesChanged))
             {
                 debounce.Stop();
                 debounce.Start();

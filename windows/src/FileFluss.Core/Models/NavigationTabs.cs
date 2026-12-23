@@ -72,6 +72,7 @@ public sealed record NavigationTabState
             "local" => location.AccountId is null && (location.Path.Length == 0 || System.IO.Path.IsPathFullyQualified(location.Path)),
             "cloud" => location.AccountId is { } id && id != Guid.Empty,
             "offline-drive" => !string.IsNullOrEmpty(location.DriveId),
+            "portable-device" => location.AccountId is null && location.DriveId?.StartsWith("wpd:", StringComparison.Ordinal) == true && location.Path.StartsWith('/'),
             "archive" => !string.IsNullOrEmpty(location.ArchivePath),
             _ => false
         };

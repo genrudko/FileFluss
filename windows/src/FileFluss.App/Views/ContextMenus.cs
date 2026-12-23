@@ -63,6 +63,15 @@ public static class ContextMenus
         }
 
         var single = selection.Count == 1 ? selection[0] : null;
+        if (selection.Any(r => r.Item.NavigationLocation is not null))
+        {
+            if (single is not null)
+            {
+                items.Add(Item(L("Open"), Glyphs.OpenInNew, null, () => _ = main.OpenAsync(panel, single)));
+                items.Add(Item(L("Open in New Tab"), null, null, () => _ = panel.NewTabAsync(panel.Location.AtItem(single.Item))));
+            }
+            return TrimSeparators(items);
+        }
         var modifiable = selection.All(r => r.Item.IsModifiable) && !panel.IsReadOnly;
         var toLeft = panel.Side == PanelSide.Right;
 
@@ -84,13 +93,13 @@ public static class ContextMenus
                 items.Add(Item(L("Open in New Tab"), null, null, async () =>
                 {
                     main.ActiveSide = panel.Side;
-                    await panel.NewTabAsync(panel.Location with { Path = single.Path });
+                    await panel.NewTabAsync(panel.Location.AtItem(single.Item));
                     main.Shell.FocusPanel(panel.Side);
                 }));
             }
             if (!main.SinglePaneMode && single.IsDirectory)
             {
-                items.Add(Item(L("Open in Other Panel"), null, Shortcut(KeyboardCommand.OpenInOtherPanel), () => _ = main.OtherPanel.NavigateAsync(panel.Location with { Path = single.Path })));
+                items.Add(Item(L("Open in Other Panel"), null, Shortcut(KeyboardCommand.OpenInOtherPanel), () => _ = main.OtherPanel.NavigateAsync(panel.Location.AtItem(single.Item))));
             }
 
             items.Add(Item(L("Quick Look"), Glyphs.Eye, Shortcut(KeyboardCommand.QuickLook), () => main.Shell.ShowQuickLook(panel)));

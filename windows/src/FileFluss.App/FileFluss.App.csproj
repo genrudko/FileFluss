@@ -35,6 +35,7 @@
     <Content Include="..\..\ThirdParty\UltraExplorer\LICENSE" Link="Assets\UltraExplorer-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\ThirdParty\UltraExplorer\provenance.json" Link="Assets\UltraExplorer-provenance.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\ThirdParty\FluentRibbon\LICENSE" Link="Assets\FluentRibbon-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\ThirdParty\MediaDevices\LICENSE" Link="Assets\MediaDevices-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

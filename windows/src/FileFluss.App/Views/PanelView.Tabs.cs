@@ -130,7 +130,7 @@ public partial class PanelView
             || RowAt(e.GetPosition(Shown)) is not { IsDirectory: true } row) return;
         e.Handled = true;
         Main.ActiveSide = vm.Side;
-        await vm.NewTabAsync(vm.Location with { Path = row.Path });
+        await vm.NewTabAsync(vm.Location.AtItem(row.Item));
         FocusList();
     }
 }

@@ -60,6 +60,8 @@ public static class LocalDriveProbe
         {
             if (!drive.IsReady)
             {
+                if (drive.DriveType == DriveType.Network)
+                    return new LocalDriveInfo(drive.RootDirectory.FullName, LocalFileProvider.CachedDriveLabel(drive.RootDirectory.FullName), DriveType.Network, null, null);
                 return null;
             }
 

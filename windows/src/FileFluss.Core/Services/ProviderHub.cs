@@ -22,6 +22,12 @@ public sealed class ProviderHub
     private readonly Dictionary<Guid, Dictionary<string, CryptomatorVaultProvider>> _vaults = [];
     private readonly ConcurrentDictionary<Guid, CryptomatorOverlayProvider> _overlays = new();
 
+    private volatile IReadOnlyDictionary<string, PortableDeviceFileProvider> _portable =
+        new Dictionary<string, PortableDeviceFileProvider>();
+    public IReadOnlyList<PortableDeviceFileProvider> PortableDevices => _portable.Values.ToArray();
+    public void SetPortableDevices(IEnumerable<PortableDeviceFileProvider> devices) =>
+        _portable = devices.ToDictionary(d => d.DeviceId, StringComparer.Ordinal);
+
     public event EventHandler<Guid>? ProviderChanged;
 
     public void Register(Guid accountId, CloudProvider provider)
@@ -70,7 +76,8 @@ public sealed class ProviderHub
 
     /// <summary>The provider for a location: the local disk, or the account's provider (null when not connected, and for offline drives, which the app serves from the index).</summary>
     public FileProvider? For(Models.PanelLocation location)
-        => location.IsCloud ? Get(location.AccountId!.Value) : location.IsLocal ? LocalFileProvider.Shared : null;
+        => location.IsPortableDevice ? _portable.GetValueOrDefault(location.DriveId!)
+            : location.IsCloud ? Get(location.AccountId!.Value) : location.IsLocal ? LocalFileProvider.Shared : null;
 
     // MARK: - Cryptomator vaults
 

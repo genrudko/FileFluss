@@ -356,7 +356,7 @@ public sealed class LocalFileProvider : FileProvider
 
         if (!ready)
         {
-            return null;
+            return drive.DriveType == DriveType.Network ? SlowDrive(drive) : null;
         }
 
         long used = 0;
