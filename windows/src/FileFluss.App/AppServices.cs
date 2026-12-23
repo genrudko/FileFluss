@@ -101,6 +101,10 @@ public sealed class AppServices
     /// offline mode or an unplugged drive, the read-only view of its index — or the inside of
     /// an archive opened this session.
     /// </summary>
+    public IReadOnlyList<CloudFileItem> PortableDeviceRows() => Hub.PortableDevices.Select(d =>
+        new CloudFileItem(d.DeviceId, d.Name, d.DeviceId, true, 0, CloudFileItem.UnknownDate)
+        { NavigationLocation = PanelLocation.PortableDevice(d.DeviceId), Role = CloudItemRole.VirtualContainer, KindOverride = Core.Localization.L("Portable device") }).ToArray();
+
     public FileProvider? ProviderFor(PanelLocation location)
     {
         if (location.IsPortableDevice) return Hub.For(location);

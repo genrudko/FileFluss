@@ -1101,3 +1101,4 @@
 "Incomplete portable device transfer." = "便携设备传输未完成。";
 "File already exists." = "文件已存在。";
 "Directory is not empty." = "文件夹非空。";
+"This file is opened as a local copy. Save changes to a local folder and copy it back to the device." = "此文件将作为本地副本打开。请将修改保存到本地文件夹，然后将文件复制回设备。";

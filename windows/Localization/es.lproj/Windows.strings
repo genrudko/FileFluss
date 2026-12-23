@@ -1093,3 +1093,4 @@
 "Incomplete portable device transfer." = "Transferencia incompleta en el dispositivo portátil.";
 "File already exists." = "El archivo ya existe.";
 "Directory is not empty." = "La carpeta no está vacía.";
+"This file is opened as a local copy. Save changes to a local folder and copy it back to the device." = "Este archivo se abre como copia local. Guarda los cambios en una carpeta local y copia el archivo de vuelta al dispositivo.";

@@ -72,7 +72,7 @@ public partial class PanelView
             {
                 if(CloudPath.IsTraversalName(query)||query.Any(char.IsControl))return;
                 string absolute=query.StartsWith('/')?query:CloudPath.Combine(location.Path,query);
-                parent=absolute.EndsWith('/')?absolute:CloudPath.Parent(absolute);prefix=absolute.EndsWith('/')?"":CloudPath.Name(absolute);
+                parent=CloudPath.Normalize(absolute.EndsWith('/')?absolute:CloudPath.Parent(absolute));prefix=absolute.EndsWith('/')?"":CloudPath.Name(absolute);
             }
             // One outstanding operation per panel, including a provider that ignores cancellation.
             if(!await _pathLookupSlot.WaitAsync(0,token))return;
@@ -102,16 +102,18 @@ public partial class PanelView
 
     private async void OnCrumbChildrenClick(object sender,RoutedEventArgs e)
     {
-        if(sender is not Button button||button.Tag is not BreadcrumbSegment segment||Vm is not {} vm||vm.Provider is not {} provider)return;
+        if(sender is not Button button||button.Tag is not BreadcrumbSegment segment||Vm is not {} vm||Main.Services.ProviderFor(segment.Location) is not {} provider)return;
         var menu=new ContextMenu{PlacementTarget=button,Placement=PlacementMode.Bottom};
         menu.Items.Add(new MenuItem{Header=L("Loading…"),IsEnabled=false});menu.IsOpen=true;button.ContextMenu=menu;
         using var cts=new CancellationTokenSource(TimeSpan.FromSeconds(15));
         menu.Closed+=(_,_)=>{try{cts.Cancel();}catch(ObjectDisposedException){}};
         try{
             var rows=await Task.Run(()=>provider.ListDirectoryAsync(segment.Location.Path,cts.Token),cts.Token);
+            if(segment.Location.IsLocal&&segment.Location.Path.Length==0)
+                rows=rows.Concat(Main.Services.PortableDeviceRows()).ToArray();
             if(cts.IsCancellationRequested||!menu.IsOpen||Vm!=vm)return;
             menu.Items.Clear();
-            var folders=rows.Where(i=>i.IsDirectory&&!i.IsSymlink&&i.Role==CloudItemRole.Normal).OrderBy(i=>i.Name,provider.NameComparer).Take(201).ToList();
+            var folders=rows.Where(i=>i.IsDirectory&&!i.IsSymlink&&(i.Role!=CloudItemRole.VirtualContainer||i.NavigationLocation is not null)).OrderBy(i=>i.Name,provider.NameComparer).Take(201).ToList();
             foreach(var folder in folders.Take(200))
             {
                 var item=new MenuItem{Header=folder.Name};item.Click+=async (_,_)=>{Main.ActiveSide=vm.Side;await vm.NavigateAsync(segment.Location.AtItem(folder));FocusList();};

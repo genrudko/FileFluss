@@ -941,6 +941,8 @@ public sealed partial class PanelViewModel : Observable
                 OnPropertyChanged(nameof(Breadcrumbs));
                 OnPropertyChanged(nameof(Title));
                 UpdateActiveTabTitle();
+                QuotaText = string.Empty;
+                _ = UpdateQuotaAsync();
                 OnPropertyChanged(nameof(CanCreateFolders));
                 OnPropertyChanged(nameof(IsReadOnly));
                 await LoadAsync(null, false);
@@ -1111,9 +1113,7 @@ public sealed partial class PanelViewModel : Observable
             // credentials, a token refresh, an SSH handshake) must not run on the UI thread.
             var items = await Task.Run(() => provider.ListDirectoryAsync(location.Path, ct), ct);
             if (location.IsLocal && location.Path.Length == 0)
-                items = items.Concat(_services.Hub.PortableDevices.Select(d =>
-                    new CloudFileItem(d.DeviceId, d.Name, d.DeviceId, true, 0, CloudFileItem.UnknownDate)
-                    { NavigationLocation = PanelLocation.PortableDevice(d.DeviceId), Role = CloudItemRole.VirtualContainer, KindOverride = L("Portable device") })).ToArray();
+                items = items.Concat(_services.PortableDeviceRows()).ToArray();
             if (generation != _loadGeneration)
             {
                 return;

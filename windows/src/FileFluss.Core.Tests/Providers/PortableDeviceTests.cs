@@ -95,6 +95,11 @@ public sealed class PortableDeviceTests : IDisposable
         Assert.Equal(0,device.Deletes);
         hub.SetPortableDevices([]);
         Assert.Null(hub.For(location));
+        await Assert.ThrowsAsync<CloudProviderException>(() => provider.ListDirectoryAsync("/"));
+        var replacement = device.Provider();
+        hub.SetPortableDevices([replacement]);
+        Assert.Single(await replacement.ListDirectoryAsync("/"));
+        await Assert.ThrowsAsync<CloudProviderException>(() => provider.ListDirectoryAsync("/"));
     }
 
     [Fact]
@@ -143,6 +148,16 @@ public sealed class PortableDeviceTests : IDisposable
         d.Add("/Storage/Books/BOOK.EPUB",false,[7]);
         await Assert.ThrowsAsync<CloudProviderException>(()=>p.DeleteItemAsync("/Storage/Books/book.epub"));
         Assert.Equal(0,d.Deletes);
+    }
+
+    [Fact]
+    public async Task DeviceHashUsesStreamNotASecondStagedCopy()
+    {
+        var d=new Device();var p=d.Provider();
+        var item=Assert.Single(await p.ListDirectoryAsync("/Storage/Books"));
+        string hash=await FileInspection.Sha256Async(p,item,_tmp,remoteLimit:1);
+        Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(new byte[]{1,2,3,4})),hash);
+        Assert.Empty(Directory.GetFiles(_tmp));
     }
 
     [Fact]

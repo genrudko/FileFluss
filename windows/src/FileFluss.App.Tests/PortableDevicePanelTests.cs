@@ -31,9 +31,10 @@ public sealed class PortableDevicePanelTests
         Assert.Null(panel.Provider);
         Assert.Empty(panel.Rows);
         Assert.NotNull(panel.Error);
-        services.Hub.SetPortableDevices([provider]);
+        var reconnected = new PortableDeviceFileProvider(id, "Reader", _ => new Session());
+        services.Hub.SetPortableDevices([reconnected]);
         await panel.PortableDevicesChangedAsync();
-        Assert.Same(provider,panel.Provider);
+        Assert.Same(reconnected,panel.Provider);
         await panel.NavigateAsync(PanelLocation.PortableDevice(id));
         await panel.GoUpAsync();
         Assert.Equal(PanelLocation.Local(string.Empty),panel.Location);

@@ -1093,3 +1093,4 @@
 "Incomplete portable device transfer." = "Incomplete portable device transfer.";
 "File already exists." = "File already exists.";
 "Directory is not empty." = "Directory is not empty.";
+"This file is opened as a local copy. Save changes to a local folder and copy it back to the device." = "This file is opened as a local copy. Save changes to a local folder and copy it back to the device.";

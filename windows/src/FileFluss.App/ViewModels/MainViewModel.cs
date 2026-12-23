@@ -601,6 +601,8 @@ public sealed partial class MainViewModel : Observable
     /// downloaded to the open cache first (<see cref="CachedCopyAsync"/>). With
     /// <paramref name="launch"/> false (Quick Look) it only fetches the cached copy.
     /// </summary>
+    private void WarnPortableCopy() => MessageDialog.Info(Shell.Window, L("Portable device"), L("This file is opened as a local copy. Save changes to a local folder and copy it back to the device."));
+
     public async Task<string?> OpenCloudFileAsync(PanelViewModel panel, CloudFileItem item, bool launch = true, CancellationToken cancellationToken = default)
     {
         if (launch && OpensOnTheDrive(item.Name) && await MountedPathsAsync(panel, [item]) is [var mounted])
@@ -631,6 +633,7 @@ public sealed partial class MainViewModel : Observable
                 // Downloaded from someone's server: SmartScreen and Protected View apply, as to
                 // a browser download. (Quick Look's own preview stays unmarked.)
                 var opened = await MarkedForOpeningAsync(target, item.Name);
+                if (panel.Location.IsPortableDevice) WarnPortableCopy();
                 await WatchForEditsAsync(panel, item, target, opened);
                 await ShellFileOperations.OpenAsync(opened);
             }
@@ -715,6 +718,7 @@ public sealed partial class MainViewModel : Observable
                 var target = copy.Path;
                 var keptAt = copy.TakeKept();
                 var opened = await MarkedForOpeningAsync(target, item.Name);
+                if (panel.Location.IsPortableDevice && paths.Count == 0) WarnPortableCopy();
                 await WatchForEditsAsync(panel, item, target, opened);
                 paths.Add(opened);
                 if (keptAt is not null)
@@ -897,7 +901,7 @@ public sealed partial class MainViewModel : Observable
         if (!string.Equals(cached, opened, StringComparison.OrdinalIgnoreCase)
             || panel.IsReadOnly
             || panel.Provider is not { } provider
-            || provider is Core.Archives.ArchiveProvider)
+            || provider is Core.Archives.ArchiveProvider or PortableDeviceFileProvider)
         {
             return;
         }

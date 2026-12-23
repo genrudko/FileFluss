@@ -26,6 +26,12 @@ public sealed class PortableDeviceFileProvider : FileProvider
 {
     private readonly Func<bool, IPortableDeviceSession> _open;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private volatile bool _retired;
+    internal void Retire() => _retired = true;
+    private void RequireConnected()
+    {
+        if (_retired) throw CloudProviderException.CommandFailed(L("Portable device not connected."));
+    }
     public string DeviceId { get; }
     public string Name { get; }
     public Guid CacheId { get; }
@@ -82,11 +88,16 @@ public sealed class PortableDeviceFileProvider : FileProvider
             return await Task.Run(() =>
             {
                 ct.ThrowIfCancellationRequested();
+                RequireConnected();
                 using var session = _open(write);
-                return action(session);
+                RequireConnected();
+                var result = action(session);
+                RequireConnected();
+                return result;
             }, ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException) { throw; }
+        catch (Exception) when (ct.IsCancellationRequested) { throw new OperationCanceledException(ct); }
         catch (CloudProviderException) { throw; }
         catch (Exception ex) { throw CloudProviderException.CommandFailed(ex.Message, ex); }
         finally { _gate.Release(); }
@@ -165,11 +176,12 @@ public sealed class PortableDeviceFileProvider : FileProvider
             {
                 using (var stream = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
-                    s.Download(row.Path, new ProgressStream(stream, onBytes, cancellationToken));
+                    s.Download(row.Path, new ProgressStream(stream, onBytes, cancellationToken, row.Entry.Size));
                     cancellationToken.ThrowIfCancellationRequested();
                     if (stream.Length != row.Entry.Size) throw new IOException(L("Incomplete portable device transfer."));
                 }
                 cancellationToken.ThrowIfCancellationRequested();
+                RequireConnected();
                 File.Move(partial, localPath, true);
             }
             finally { if (File.Exists(partial)) File.Delete(partial); }
@@ -249,7 +261,42 @@ public sealed class PortableDeviceFileProvider : FileProvider
     public override async Task<long?> AvailableSpaceAsync(string path, CancellationToken cancellationToken = default)
         => (await CapacityAsync(path, cancellationToken).ConfigureAwait(false))?.Free;
 
-    private sealed class ProgressStream(Stream inner, ByteProgress? progress, CancellationToken ct) : Stream
+    internal Task<string> HashAsync(string path, Action<long>? progress, CancellationToken ct)
+        => Run(false, s =>
+        {
+            var row = Require(s, path, ct);
+            if (row.Entry.IsDirectory || row.Entry.Size < 0) throw CloudProviderException.NotFound(path);
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            using var sink = new HashSink(hash, row.Entry.Size, progress, ct);
+            s.Download(row.Path, sink);
+            ct.ThrowIfCancellationRequested();
+            if (sink.Length != row.Entry.Size) throw new IOException(L("Incomplete portable device transfer."));
+            return Convert.ToHexStringLower(hash.GetHashAndReset());
+        }, ct);
+
+    private sealed class HashSink(IncrementalHash hash, long expected, Action<long>? progress, CancellationToken ct) : Stream
+    {
+        private long _total;
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => _total;
+        public override long Position { get => _total; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (count > expected - _total) throw new IOException(L("Incomplete portable device transfer."));
+            hash.AppendData(buffer, offset, count);
+            _total += count;
+            progress?.Invoke(_total);
+        }
+    }
+
+    private sealed class ProgressStream(Stream inner, ByteProgress? progress, CancellationToken ct, long? expectedBytes = null) : Stream
     {
         public override bool CanRead => inner.CanRead;
         public override bool CanSeek => inner.CanSeek;
@@ -269,6 +316,8 @@ public sealed class PortableDeviceFileProvider : FileProvider
         public override void Write(byte[] buffer, int offset, int count)
         {
             ct.ThrowIfCancellationRequested();
+            if (expectedBytes is { } limit && count > limit - inner.Position)
+                throw new IOException(L("Incomplete portable device transfer."));
             inner.Write(buffer, offset, count);
             progress?.Invoke(count);
         }

@@ -1102,3 +1102,4 @@
 "Incomplete portable device transfer." = "可攜式裝置傳輸未完成。";
 "File already exists." = "檔案已存在。";
 "Directory is not empty." = "資料夾非空。";
+"This file is opened as a local copy. Save changes to a local folder and copy it back to the device." = "此檔案將以本機副本開啟。請將修改儲存到本機資料夾，再將檔案複製回裝置。";

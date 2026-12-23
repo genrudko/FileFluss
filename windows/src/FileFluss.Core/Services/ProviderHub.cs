@@ -25,8 +25,13 @@ public sealed class ProviderHub
     private volatile IReadOnlyDictionary<string, PortableDeviceFileProvider> _portable =
         new Dictionary<string, PortableDeviceFileProvider>();
     public IReadOnlyList<PortableDeviceFileProvider> PortableDevices => _portable.Values.ToArray();
-    public void SetPortableDevices(IEnumerable<PortableDeviceFileProvider> devices) =>
-        _portable = devices.ToDictionary(d => d.DeviceId, StringComparer.Ordinal);
+    public void SetPortableDevices(IEnumerable<PortableDeviceFileProvider> devices)
+    {
+        var next = devices.ToDictionary(d => d.DeviceId, StringComparer.Ordinal);
+        foreach (var old in _portable)
+            if (!next.TryGetValue(old.Key, out var current) || !ReferenceEquals(current, old.Value)) old.Value.Retire();
+        _portable = next;
+    }
 
     public event EventHandler<Guid>? ProviderChanged;
 

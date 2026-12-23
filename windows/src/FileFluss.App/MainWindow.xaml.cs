@@ -96,6 +96,7 @@ public partial class MainWindow : Window, IShell
         storageTimer.Tick += (_, _) =>
         {
             if (!IsVisible || WindowState == WindowState.Minimized) return;
+            _ = services.PortableDevices.RefreshAsync();
             foreach (var sidebar in new[] { vm.LeftSidebar, vm.RightSidebar })
             {
                 if (sidebar.IsCompact) continue;

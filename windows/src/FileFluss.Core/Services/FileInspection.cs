@@ -78,6 +78,13 @@ public static class FileInspection
     {
         var before=await provider.GetFileMetadataAsync(item.Path,ct).ConfigureAwait(false);
         if(!SameFile(item,before))throw new IOException(Localization.L("File changed during inspection."));
+        if (provider is PortableDeviceFileProvider device)
+        {
+            var digest = await device.HashAsync(item.Path, progress, ct).ConfigureAwait(false);
+            var after = await provider.GetFileMetadataAsync(item.Path, ct).ConfigureAwait(false);
+            if (!SameFile(before, after)) throw new IOException(Localization.L("File changed during inspection."));
+            return digest;
+        }
         string? staged=null;
         try
         {

@@ -6042,4 +6042,7 @@ RAR 是 RARLAB 的试用软件：最多可使用 40 天，之后需要在 rarlab
   <data name="Directory is not empty." xml:space="preserve">
     <value>文件夹非空。</value>
   </data>
+  <data name="This file is opened as a local copy. Save changes to a local folder and copy it back to the device." xml:space="preserve">
+    <value>此文件将作为本地副本打开。请将修改保存到本地文件夹，然后将文件复制回设备。</value>
+  </data>
 </root>

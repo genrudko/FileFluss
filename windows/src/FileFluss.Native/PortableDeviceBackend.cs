@@ -19,7 +19,8 @@ public static class PortableDeviceBackend
         {
             using (device)
             {
-                string name = device.FriendlyName ?? device.Description ?? L("Portable device");
+                string name = !string.IsNullOrWhiteSpace(device.FriendlyName) ? device.FriendlyName :
+                    !string.IsNullOrWhiteSpace(device.Description) ? device.Description : L("Portable device");
                 if (!string.IsNullOrEmpty(device.DeviceId))
                     result.Add(new(PortableDeviceFileProvider.KeyFor(device.DeviceId), name, device.DeviceId));
             }

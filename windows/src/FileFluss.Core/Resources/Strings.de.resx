@@ -6042,4 +6042,7 @@ Diesem Schlüssel vertrauen und verbinden?</value>
   <data name="Directory is not empty." xml:space="preserve">
     <value>Das Verzeichnis ist nicht leer.</value>
   </data>
+  <data name="This file is opened as a local copy. Save changes to a local folder and copy it back to the device." xml:space="preserve">
+    <value>Diese Datei wird als lokale Kopie geöffnet. Speichere Änderungen in einem lokalen Ordner und kopiere die Datei zurück auf das Gerät.</value>
+  </data>
 </root>

@@ -1830,7 +1830,7 @@ public static class TransferEngine
             {
                 if(request.Options?.VerifyIntegrity==true)
                 {
-                    if(item.Size<0||(!request.Source.IsLocal||!request.Destination.IsLocal)&&item.Size>512L*1024*1024)
+                    if(item.Size<0||((!request.Source.IsLocal&&request.Source is not PortableDeviceFileProvider)||(!request.Destination.IsLocal&&request.Destination is not PortableDeviceFileProvider))&&item.Size>512L*1024*1024)
                         throw new IOException(L("File exceeds the inspection limit."));
                     verifyFolder=StagingLocation.StagingDirectory("verify");
                     progress.SetPhase(TransferPhase.Verifying);
